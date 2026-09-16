@@ -1,0 +1,35 @@
+{
+  "task": "CORONARY-CD8-END-TO-END-AUDIT-01",
+  "checked_at_utc": "2026-09-16T09:39:54.990450+00:00",
+  "status": "UPLOADED_AND_REMOTE_VERIFIED",
+  "repository": "https://github.com/GGX355/coronary-cd8-reproducibility",
+  "visibility": "PRIVATE",
+  "branch": "codex/coronary-cd8-audit-01",
+  "code_payload_commit": "21bae00167212655dcf808efbfeb6271db77564c",
+  "verified_delivery_commit": "21bae00167212655dcf808efbfeb6271db77564c",
+  "committed_files": 68,
+  "checks": {
+    "private": true,
+    "remote_commit_matches": true,
+    "remote_tree_complete": true,
+    "all_committed_file_blobs_match": true,
+    "clean_staging_worktree": true
+  },
+  "critical_files": {
+    "README.md": "4c418e9f7c13f83f6284eaeb214e91e86a6bf26d",
+    "audit/audit_report_zh.md": "7516178640f9fbae0836f7bae6e60a4f0179a66c",
+    "audit/workflow.svg": "192d75305a96600da481225a351e207c5e46045a",
+    "audit/issue_register.csv": "1371e81ab8b92aafead89c3aa7ba01116699d23d",
+    "analysis/scripts/atlas/07_cd8_only_atlas.R": "5c08e53344dd579e12aea51692c94c6596926514",
+    "provenance/code_manifest.csv": "170be8959e0d386d5131d08257d86f5cf2175e2f",
+    "provenance/test_results.json": "e79216307875f3dad3349c381b7292ec25aac6cb"
+  },
+  "scientific_source_files": 40,
+  "source_manifest_rows": 41,
+  "excluded_private_or_connection_sources": 5,
+  "staging_tests": "9/9 PASS; 0 skipped",
+  "full_end_to_end_rerun": "NOT_VERIFIED",
+  "scientific_followup_started": false,
+  "original_project_scientific_files_modified": false,
+  "history": "New clean private repository; no source project git history, no force push."
+}

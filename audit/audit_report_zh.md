@@ -29,7 +29,7 @@
 |状态注释与 Tpex 解释|REVIEW PASS WITH LIMITATION|可保留工作图谱和参考标签探索；Tpex 身份确证为 INSUFFICIENT EVIDENCE。|
 |临床/统计结论|REVIEW PASS WITH LIMITATION|限既有 working-unit 描述；疾病效应、机制和因果为 INSUFFICIENT EVIDENCE。|
 |技术可复现性|REVIEW PASS WITH LIMITATION|有真实运行链、代码核查、小测试和部分结果独立复核；全链重跑未验证。|
-|GitHub 交付|单独按 publication_receipt.json 判定|只有远端私有性、commit 和关键文件核实后才记上传完成；上传成功不等于科学结论通过。|
+|GitHub 交付|REVIEW PASS WITH LIMITATION|已实际推送私有代码仓库；远端 commit/文件验证详见 publication_receipt.json。隐私排除和输入/环境缺口明确，完整重跑未验证；上传成功不等于科学结论通过。|
 
 对需要修订的方法项，本轮裁决为 **RETURN FOR TARGETED REVISION**，不是项目失败或生物学阴性。数据不足、技术问题和身份未确证分别登记。
 
@@ -47,6 +47,8 @@
 |GSE218166|plate-seq 独立映射/敏感性分支|27,899 被映射，现有 T-like 口径 3,467；不并入当前 262,773/49,783/16,323 主链。历史其他 T-like 口径不能混算。|
 
 四队列 QC 数相加为 **262,773**，整合后 32 个工作群；3,594 个 mixed 细胞从组成分析排除，组成分母为 259,179，不等于所有步骤都删除这批细胞。经审阅提取 T：41,401 + 973 + 5,684 + 402 = **48,460**，再加富集来源 1,323 = **49,783**，得到 16 群/15 个工作标签。
+
+组织/技术再核：GSE184073 的既有已审来源记录为冠脉罪犯斑块、两组活 CD45+ 混池，不是颈动脉；GSE131778 为人右冠脉粥样硬化，GSE317680 涉及 RCA/LCx 等血管及多种来源标签。后二者既有登记为 10x scRNA/whole-tissue，但本轮未取得足以独立重新认证 whole-cell 与 nucleus 的原始 Methods，保留技术细节未核标记。GSE314596 原文缓存 `HUMAN_CLINICAL_METADATA_TRACE_01_v1/run01/sources/S03_readable.txt:327–335` 直接支持活细胞 CITE-seq、10x 3′ v3.1/NovaSeq6000；不能套用同论文其他冷冻组织/snRNA 方法，也不能把本项目 RNA 重整合说成复现作者 dsb/SCTransform/WNN 多模态整合。GSE198750 既有登记为 10x 5′ scRNA；GSE218166 代码区分 FL/3DE plate-seq，与 10x 链分开。其他来源粒度记录见 `HUMAN-DISEASE-DESIGN-01_parameters_v2.md:18–23,70–73`、final02 `sample_comparability.csv`；继承 metadata 不是本轮原文重新验证。
 
 CD8 入口不是单一 CD8A 阈值，也不是早期 11,628 个高候选表达细胞。正式规则结合 T 证据、CD8 context、骨架群与混合/状态群：KEEP 16,323；HOLD 8,869；HOLD_MAIT 2,663；DROP 21,928，四类合计 49,783。其中 **1,711 个 CD8A/B 双 dropout** 因骨架群规则保留；因此“低 CD8 转录读出全部被剔除”不符合代码。另一方面，操作性 CD8 入口不等于每个细胞都确证为纯 αβ CD8；NK/NKT/MAIT/γδ、污染及注释歧义仍须依照既有证据保留边界。
 
@@ -124,6 +126,8 @@ E2E-02 的 DF 问题先做源码版本和匹配参数的合成等价性闭合，
 代码仓库采用新建干净目录，不导入原项目 Git 历史，不包含 RDS/表达矩阵、逐患者临床数据、身份 crosswalk、私人对话、凭据或服务器连接信息。实际科学源代码与整理包装分开，机器路径替换保留脱敏 diff 和源/副本 hash。历史 source 行号用于回查项目原文件，不代表原结果文件全部上传。某些流程绑定私有输入或历史环境，代码包不声称新机器一键全重现；记录能确认的版本，不虚构完整依赖锁或许可证。
 
 最终私有仓库、branch、commit、远端关键 blob 比对及发布扫描见 `publication_receipt.json`；运行指导在仓库 `docs/run_order.md`。代码公开程度与研究者能复现的范围必须分别理解：私有代码已交付也不代表对外公开了数据或完成生物学验证。
+
+仓库：[GGX355/coronary-cd8-reproducibility](https://github.com/GGX355/coronary-cd8-reproducibility)，分支 `codex/coronary-cd8-audit-01`。最终代码包有 40 份实际分析代码/配置，另有测试和文档；41 条源映射包含 1 个合成测试。5 份含真实患者关系或连接行为的原代码完整排除，列于 `provenance/excluded_sources.csv`；临床连接及六细胞链不能仅靠此包直接复现。最终 staging 小测试 9/9 通过、0 跳过，主审再次实际运行通过；初轮 12 项既有结果检查是另一测试范围，不混加成一个全链复现分数。渲染图已查看并修正文字越界；全 payload 安全检查通过。
 
 ## 附录：主要结论—证据—代码与允许措辞
 
