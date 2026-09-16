@@ -1,0 +1,11 @@
+{
+  "configuration_only_not_an_automatic_runner": true,
+  "source_matrix_root": "REQUIRED_LOCAL_AUTHORIZED_PATH",
+  "author_processed_object_root": "REQUIRED_LOCAL_AUTHORIZED_PATH",
+  "atlas_work_root": "REQUIRED_ISOLATED_DIRECTORY_NAMED_atlas",
+  "reference_root": "REQUIRED_FIXED_REFERENCE_PATH",
+  "output_root": "NEW_ISOLATED_RUN_DIRECTORY",
+  "private_metadata_root": "USER_SUPPLIED_NOT_BUNDLED",
+  "machine_placeholder": "__MACHINE_ROOT_TO_CONFIGURE__",
+  "no_automatic_network_or_scientific_execution": true
+}

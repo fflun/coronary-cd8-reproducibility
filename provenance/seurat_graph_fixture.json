@@ -1,0 +1,14 @@
+{
+  "test": "Seurat_5.5.1_single_graph_name_semantics",
+  "Seurat": "5.5.1",
+  "SeuratObject": "5.4.0",
+  "R": "R version 4.6.1 (2026-06-24 ucrt)",
+  "synthetic_cells": 30,
+  "no_real_RDS": true,
+  "no_clustering": true,
+  "single_named_graph_equals_NN": true,
+  "single_named_graph_equals_SNN": false,
+  "observed_single_weights": 1,
+  "true_SNN_has_fractional_weights": true,
+  "pass": true
+}

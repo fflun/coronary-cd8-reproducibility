@@ -1,0 +1,6 @@
+source_path,reason
+scripts/atlas/11_cd8_metadata_gate01.R,"CONTAINS_LITERAL_PATIENT_OR_CLINICAL_RELATIONSHIP; whole source excluded, no silent logic edits"
+scripts/atlas/12_cd8_metadata_gate01_r1.py,"CONTAINS_LITERAL_PATIENT_OR_CLINICAL_RELATIONSHIP; whole source excluded, no silent logic edits"
+scripts/atlas/HUMAN_REFERENCE18_DISTRIBUTION_01_executor_v3.py,"CONTAINS_LITERAL_PATIENT_OR_CLINICAL_RELATIONSHIP; whole source excluded, no silent logic edits"
+scripts/governance/HUMAN_REFERENCE6_DESCRIBE_01_executor_v1.py,"CONTAINS_LITERAL_PATIENT_OR_CLINICAL_RELATIONSHIP; whole source excluded, no silent logic edits"
+scripts/governance/HUMAN_CLINICAL_CROSSWALK_02_executor_v1.py,CONTAINS_CONNECTION_CODE_OR_SERVER_IDENTITY

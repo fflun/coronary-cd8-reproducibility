@@ -1,0 +1,14 @@
+{
+  "tests_run": 9,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "successful": true,
+  "Python": "3.12.10",
+  "coverage": "AST/R parse and synthetic/static checks only",
+  "RDS_reads": 0,
+  "SSH_calls": 0,
+  "formal_scientific_entries_executed": 0,
+  "full_end_to_end_rerun": "NOT_VERIFIED",
+  "console": "test_R_parse_only (test_archive.ArchiveTests.test_R_parse_only) ... ok\ntest_actual_contract_empty_inputs_rejected (test_archive.ArchiveTests.test_actual_contract_empty_inputs_rejected) ... ok\ntest_manifest_and_digests (test_archive.ArchiveTests.test_manifest_and_digests) ... ok\ntest_no_expression_payload_or_secrets (test_archive.ArchiveTests.test_no_expression_payload_or_secrets) ... ok\ntest_no_literal_patient_mapping_in_packaged_code (test_archive.ArchiveTests.test_no_literal_patient_mapping_in_packaged_code) ... ok\ntest_python_ast_only (test_archive.ArchiveTests.test_python_ast_only) ... ok\ntest_synthetic_NA_distinct_from_zero (test_archive.ArchiveTests.test_synthetic_NA_distinct_from_zero) ... ok\ntest_synthetic_Seurat_graph_contract (test_archive.ArchiveTests.test_synthetic_Seurat_graph_contract) ... ok\ntest_synthetic_support_is_weighted_votes_not_probability_calibration (test_archive.ArchiveTests.test_synthetic_support_is_weighted_votes_not_probability_calibration) ... ok\n\n----------------------------------------------------------------------\nRan 9 tests in 4.551s\n\nOK\n"
+}

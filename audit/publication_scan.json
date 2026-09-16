@@ -1,0 +1,13 @@
+{
+  "payload_files_scanned": 65,
+  "findings": [],
+  "passed": true,
+  "images_reviewed": [
+    "audit/workflow.png"
+  ],
+  "no_notebooks_html_archives_or_expression_payload": true,
+  "patient_linkage_sources_excluded": 5,
+  "report_has_no_cell_barcode_or_patient_identity_table": true,
+  "original_repository_history_included": false,
+  "full_rerun": "NOT_VERIFIED"
+}

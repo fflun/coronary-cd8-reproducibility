@@ -1,0 +1,59 @@
+{
+  "audit": "CORONARY-CD8-END-TO-END-AUDIT-01",
+  "scope": "static/synthetic/101 saved-result samples only",
+  "RDS_reads": 0,
+  "SSH_calls": 0,
+  "formal_writes": 0,
+  "full_end_to_end_rerun_verified": false,
+  "checks": [
+    {
+      "test": "historical_high_confidence_predicate_reachability",
+      "passed": true
+    },
+    {
+      "test": "empty_manifest_rejected",
+      "passed": true
+    },
+    {
+      "test": "empty_input_integrity_rejected",
+      "passed": true
+    },
+    {
+      "test": "path_traversal_rejected",
+      "passed": true
+    },
+    {
+      "test": "absolute_path_rejected",
+      "passed": true
+    },
+    {
+      "test": "unregistered_required_file_rejected",
+      "passed": true
+    },
+    {
+      "test": "duplicate_manifest_path_rejected",
+      "passed": true
+    },
+    {
+      "test": "current_summary_inapplicable_counts_remain_NA",
+      "passed": true
+    },
+    {
+      "test": "author_support_101_saved_query_rows",
+      "passed": true
+    },
+    {
+      "test": "whitelist_sources_present",
+      "passed": true
+    },
+    {
+      "test": "python_AST_parse",
+      "passed": true
+    },
+    {
+      "test": "R_parse_only",
+      "passed": true
+    }
+  ],
+  "prior_tool_failures": "Windows Unicode argv parse failure repaired using relative paths; raw local stderr excluded from publication."
+}

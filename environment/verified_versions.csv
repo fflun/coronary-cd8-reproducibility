@@ -1,0 +1,20 @@
+scope,software,observed_version,evidence
+human_mapping,R,4.5.3,historical saved session / implementation lock; not reinstalled here
+human_mapping,OS,Ubuntu24.04.4,historical saved session / implementation lock; not reinstalled here
+human_mapping,Seurat,5.5.1,historical saved session / implementation lock; not reinstalled here
+human_mapping,SeuratObject,5.4.0,historical saved session / implementation lock; not reinstalled here
+human_mapping,ProjecTILs,3.7.0,historical saved session / implementation lock; not reinstalled here
+human_mapping,ProjecTILs_commit,1159e1778820180fd0233bbfc0d7f296e35bd25f,historical saved session / implementation lock; not reinstalled here
+human_mapping,STACAS,2.4.1,historical saved session / implementation lock; not reinstalled here
+human_mapping,UCell,2.17.1,historical saved session / implementation lock; not reinstalled here
+human_mapping,scGate,1.7.3,historical saved session / implementation lock; not reinstalled here
+human_mapping,BiocNeighbors,2.4.0,historical saved session / implementation lock; not reinstalled here
+human_mapping,RcppAnnoy,0.0.23,historical saved session / implementation lock; not reinstalled here
+human_mapping,Matrix,1.7-4,historical saved session / implementation lock; not reinstalled here
+human_biology_summary,R,4.5.3,historical saved session / implementation lock; not reinstalled here
+human_biology_summary,OS,Ubuntu24.04.4,historical saved session / implementation lock; not reinstalled here
+human_biology_summary,data.table,1.18.4,historical saved session / implementation lock; not reinstalled here
+human_biology_summary,jsonlite,2.0.0,historical saved session / implementation lock; not reinstalled here
+human_biology_summary,digest,0.6.39,historical saved session / implementation lock; not reinstalled here
+human_biology_summary,RhpcBLASctl,0.23-42,historical saved session / implementation lock; not reinstalled here
+human_biology_summary,RcppParallel,5.1.11-2,historical saved session / implementation lock; not reinstalled here

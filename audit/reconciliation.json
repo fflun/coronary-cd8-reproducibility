@@ -1,0 +1,270 @@
+{
+  "scope": "Existing exports, no expression recalculation; full end-to-end rerun NOT VERIFIED",
+  "independent_checks": [
+    {
+      "check": "three_16323_universes_equal",
+      "passed": true
+    },
+    {
+      "check": "old_disjoint_127_473",
+      "passed": true
+    },
+    {
+      "check": "reference_18_parallel_not_subset",
+      "passed": true
+    },
+    {
+      "check": "six_subset_of_reference18_neither",
+      "passed": true
+    },
+    {
+      "check": "crosswalk_labels_and_membership",
+      "passed": true
+    },
+    {
+      "check": "support_margin",
+      "passed": true
+    },
+    {
+      "check": "cluster_0_counts",
+      "passed": true
+    },
+    {
+      "check": "cluster_0_dominance",
+      "passed": true
+    },
+    {
+      "check": "cluster_1_counts",
+      "passed": true
+    },
+    {
+      "check": "cluster_1_dominance",
+      "passed": true
+    },
+    {
+      "check": "cluster_2_counts",
+      "passed": true
+    },
+    {
+      "check": "cluster_2_dominance",
+      "passed": true
+    },
+    {
+      "check": "cluster_3_counts",
+      "passed": true
+    },
+    {
+      "check": "cluster_3_dominance",
+      "passed": true
+    },
+    {
+      "check": "cluster_4_counts",
+      "passed": true
+    },
+    {
+      "check": "cluster_4_dominance",
+      "passed": true
+    },
+    {
+      "check": "cluster_5_counts",
+      "passed": true
+    },
+    {
+      "check": "cluster_5_dominance",
+      "passed": true
+    },
+    {
+      "check": "cluster_6_counts",
+      "passed": true
+    },
+    {
+      "check": "cluster_6_dominance",
+      "passed": true
+    },
+    {
+      "check": "cluster_7_counts",
+      "passed": true
+    },
+    {
+      "check": "cluster_7_dominance",
+      "passed": true
+    },
+    {
+      "check": "cluster_8_counts",
+      "passed": true
+    },
+    {
+      "check": "cluster_8_dominance",
+      "passed": true
+    },
+    {
+      "check": "cluster_9_counts",
+      "passed": true
+    },
+    {
+      "check": "cluster_9_dominance",
+      "passed": true
+    },
+    {
+      "check": "cluster_10_counts",
+      "passed": true
+    },
+    {
+      "check": "cluster_10_dominance",
+      "passed": true
+    }
+  ],
+  "CD8": 16323,
+  "old_candidate": 127,
+  "old_supporting": 473,
+  "reference_TPEX": 18,
+  "patient_linked_subset": 6,
+  "intersections": {
+    "candidate_supporting": 0,
+    "candidate_reference_TPEX": 0,
+    "supporting_reference_TPEX": 0,
+    "six_reference": 6
+  },
+  "labels": {
+    "CD8.EM": 7644,
+    "CD8.CM": 6443,
+    "CD8.NaiveLike": 1334,
+    "CD8.TEMRA": 657,
+    "CD8.TPEX": 18,
+    "CD8.TEX": 224,
+    "CD8.MAIT": 3
+  },
+  "CD8_by_dataset": {
+    "GSE314596": 13330,
+    "GSE131778": 282,
+    "GSE198750": 2281,
+    "GSE317680": 48,
+    "GSE184073": 382
+  },
+  "TPEX_by_dataset": {
+    "GSE314596": 12,
+    "GSE198750": 5,
+    "GSE317680": 1
+  },
+  "six_by_dataset": {
+    "GSE198750": 5,
+    "GSE317680": 1
+  },
+  "cluster_overview": [
+    {
+      "cluster": "0",
+      "n": 2917,
+      "largest_cohort": "GSE314596",
+      "cohort_fraction": 0.9598902982516284,
+      "largest_sample_fraction": 0.10284538909838875,
+      "state": "none",
+      "annotation": "GZMK_memory_effector_like"
+    },
+    {
+      "cluster": "1",
+      "n": 2596,
+      "largest_cohort": "GSE314596",
+      "cohort_fraction": 0.860939907550077,
+      "largest_sample_fraction": 0.13212634822804314,
+      "state": "none",
+      "annotation": "GZMK_cytotoxic_transition_like"
+    },
+    {
+      "cluster": "2",
+      "n": 2583,
+      "largest_cohort": "GSE314596",
+      "cohort_fraction": 0.8734030197444832,
+      "largest_sample_fraction": 0.08517228029423152,
+      "state": "activation_like",
+      "annotation": "unresolved_CD8"
+    },
+    {
+      "cluster": "3",
+      "n": 1979,
+      "largest_cohort": "GSE314596",
+      "cohort_fraction": 0.7518948964123294,
+      "largest_sample_fraction": 0.09600808489135927,
+      "state": "HLAII_rich",
+      "annotation": "GZMK_memory_effector_like"
+    },
+    {
+      "cluster": "4",
+      "n": 1747,
+      "largest_cohort": "GSE198750",
+      "cohort_fraction": 0.6805953062392673,
+      "largest_sample_fraction": 0.2220950200343446,
+      "state": "activation_metabolic_like",
+      "annotation": "unresolved_CD8"
+    },
+    {
+      "cluster": "5",
+      "n": 1706,
+      "largest_cohort": "GSE314596",
+      "cohort_fraction": 0.943728018757327,
+      "largest_sample_fraction": 0.12661195779601406,
+      "state": "immediate_early_activation",
+      "annotation": "GZMK_memory_effector_like"
+    },
+    {
+      "cluster": "6",
+      "n": 1501,
+      "largest_cohort": "GSE314596",
+      "cohort_fraction": 0.9560293137908061,
+      "largest_sample_fraction": 0.13990672884743505,
+      "state": "none",
+      "annotation": "naive_Tcm_like"
+    },
+    {
+      "cluster": "7",
+      "n": 597,
+      "largest_cohort": "GSE314596",
+      "cohort_fraction": 0.6817420435510888,
+      "largest_sample_fraction": 0.1541038525963149,
+      "state": "none",
+      "annotation": "cytotoxic_like"
+    },
+    {
+      "cluster": "8",
+      "n": 257,
+      "largest_cohort": "GSE314596",
+      "cohort_fraction": 0.77431906614786,
+      "largest_sample_fraction": 0.12840466926070038,
+      "state": "cycling",
+      "annotation": "conventional_CD8_background_unresolved"
+    },
+    {
+      "cluster": "9",
+      "n": 251,
+      "largest_cohort": "GSE314596",
+      "cohort_fraction": 0.8167330677290837,
+      "largest_sample_fraction": 0.12350597609561753,
+      "state": "activation_stress_response",
+      "annotation": "GZMK_like"
+    },
+    {
+      "cluster": "10",
+      "n": 189,
+      "largest_cohort": "GSE314596",
+      "cohort_fraction": 0.9523809523809523,
+      "largest_sample_fraction": 0.14285714285714285,
+      "state": "IFN_high",
+      "annotation": "conventional_CD8_background_unresolved"
+    }
+  ],
+  "scrublet_sidecar_rows": 16323,
+  "scrublet_sidecar_schema": [
+    "barcode",
+    "dataset",
+    "sample_batch",
+    "original_score",
+    "repaired_score",
+    "source_score_available",
+    "delivered_score_available",
+    "score_status",
+    "audit_high_gt_0_2",
+    "source_path",
+    "source_sha256",
+    "repair_operation"
+  ],
+  "privacy": "Aggregate-only receipt; no clinical identifiers, barcode list, server credentials or source expression included"
+}

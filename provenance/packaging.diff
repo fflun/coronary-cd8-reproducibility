@@ -1,0 +1,327 @@
+# Original machine-path literals are intentionally masked; no secret-bearing before-lines are preserved.
+--- original_redacted/scripts/atlas/01_integrate_annotate_major.R
++++ analysis/scripts/atlas/01_integrate_annotate_major.R
+@@ -3,7 +3,7 @@
+ # OUT of this object: GSE184073 (CD45+ sorted), GSE218166 (plate-seq)
+ # Does not overwrite author/v4/v6 RDS.
+ 
+-.libPaths("<ORIGINAL_MACHINE_ROOT_REDACTED>/R_libs")
++.libPaths("__MACHINE_ROOT_TO_CONFIGURE__/R_libs")
+ suppressPackageStartupMessages({
+   library(Seurat)
+   library(harmony)
+@@ -11,7 +11,7 @@
+ })
+ set.seed(20260815)
+ 
+-base <- "<ORIGINAL_MACHINE_ROOT_REDACTED>/coronary_Tcell"
++base <- "__MACHINE_ROOT_TO_CONFIGURE__/coronary_Tcell"
+ out <- file.path(base, "atlas")
+ dir.create(file.path(out, "objects"), recursive = TRUE, showWarnings = FALSE)
+ dir.create(file.path(out, "results", "tables"), recursive = TRUE, showWarnings = FALSE)
+--- original_redacted/scripts/atlas/02_tcell_recluster_annotate.R
++++ analysis/scripts/atlas/02_tcell_recluster_annotate.R
+@@ -1,14 +1,14 @@
+ # Unified T layer from the primary atlas PLUS GSE184073 T cells.
+ # GSE184073 is CD45+ sorted: it enters this T object, not the tissue-proportion denominator.
+ # Subtype labels are subtype_auto (provisional). Not the final atlas.
+-.libPaths("<ORIGINAL_MACHINE_ROOT_REDACTED>/R_libs")
++.libPaths("__MACHINE_ROOT_TO_CONFIGURE__/R_libs")
+ suppressPackageStartupMessages({
+   library(Seurat)
+   library(harmony)
+   library(ggplot2)
+ })
+ set.seed(20260815)
+-base <- "<ORIGINAL_MACHINE_ROOT_REDACTED>/coronary_Tcell"
++base <- "__MACHINE_ROOT_TO_CONFIGURE__/coronary_Tcell"
+ out <- file.path(base, "atlas")
+ source(file.path(base, "revision_v6", "scripts", "00_lib.R"))
+ 
+--- original_redacted/scripts/atlas/02c_finalize_tcell_labels.R
++++ analysis/scripts/atlas/02c_finalize_tcell_labels.R
+@@ -1,11 +1,11 @@
+ # Reviewed-v1 T-cell subtype labels for the unified T layer.
+ # Preserves subtype_auto and writes separate metadata; no Seurat object overwrite.
+-.libPaths("<ORIGINAL_MACHINE_ROOT_REDACTED>/R_libs")
++.libPaths("__MACHINE_ROOT_TO_CONFIGURE__/R_libs")
+ suppressPackageStartupMessages({
+   library(Seurat)
+   library(ggplot2)
+ })
+-base <- "<ORIGINAL_MACHINE_ROOT_REDACTED>/coronary_Tcell"
++base <- "__MACHINE_ROOT_TO_CONFIGURE__/coronary_Tcell"
+ out <- file.path(base, "atlas")
+ tobj <- readRDS(file.path(out, "objects", "atlas_Tcells_annotated.rds"))
+ 
+--- original_redacted/scripts/atlas/03b_finalize_major_labels.R
++++ analysis/scripts/atlas/03b_finalize_major_labels.R
+@@ -2,13 +2,13 @@
+ # This script preserves major_type_auto and writes a separate reviewed-v1 object.
+ # Cluster decisions use canonical marker prevalence, cluster-vs-rest markers,
+ # dataset concentration, and GSE314596 author labels where available.
+-.libPaths("<ORIGINAL_MACHINE_ROOT_REDACTED>/R_libs")
++.libPaths("__MACHINE_ROOT_TO_CONFIGURE__/R_libs")
+ suppressPackageStartupMessages({
+   library(Seurat)
+   library(ggplot2)
+ })
+ set.seed(20260826)
+-base <- "<ORIGINAL_MACHINE_ROOT_REDACTED>/coronary_Tcell"
++base <- "__MACHINE_ROOT_TO_CONFIGURE__/coronary_Tcell"
+ out <- file.path(base, "atlas")
+ obj <- readRDS(file.path(out, "objects", "atlas_integrated.rds"))
+ DefaultAssay(obj) <- "RNA"
+--- original_redacted/scripts/atlas/04_sample_major_proportions.R
++++ analysis/scripts/atlas/04_sample_major_proportions.R
+@@ -1,12 +1,12 @@
+ # Sample-level major-cell proportions for the primary whole-tissue atlas.
+ # GSE184073 (CD45+ sorted) and GSE218166 (plate-seq mapping) are excluded.
+ # Important: sample_batch is an analysis unit, not automatically a biological donor.
+-.libPaths("<ORIGINAL_MACHINE_ROOT_REDACTED>/R_libs")
++.libPaths("__MACHINE_ROOT_TO_CONFIGURE__/R_libs")
+ suppressPackageStartupMessages({
+   library(Seurat)
+   library(ggplot2)
+ })
+-base <- "<ORIGINAL_MACHINE_ROOT_REDACTED>/coronary_Tcell"
++base <- "__MACHINE_ROOT_TO_CONFIGURE__/coronary_Tcell"
+ out <- file.path(base, "atlas")
+ obj <- readRDS(file.path(out, "objects", "atlas_integrated.rds"))
+ reviewed <- readRDS(file.path(out, "objects", "atlas_major_reviewed_v1_metadata.rds"))
+--- original_redacted/scripts/atlas/07_cd8_only_atlas.R
++++ analysis/scripts/atlas/07_cd8_only_atlas.R
+@@ -10,7 +10,7 @@
+ task_id <- "CD8-ATLAS-01"
+ base <- normalizePath(getwd(), mustWork = TRUE)
+ if (basename(base) != "atlas") {
+-  stop("Run from <ORIGINAL_MACHINE_ROOT_REDACTED>/coronary_Tcell/atlas", call. = FALSE)
++  stop("Run from __MACHINE_ROOT_TO_CONFIGURE__/coronary_Tcell/atlas", call. = FALSE)
+ }
+ 
+ object_dir <- file.path(base, "objects")
+--- original_redacted/scripts/atlas/07_cd8_only_TR1.R
++++ analysis/scripts/atlas/07_cd8_only_TR1.R
+@@ -11,7 +11,7 @@
+ task_id <- "CD8-ATLAS-01-TR1"
+ base <- normalizePath(getwd(), mustWork = TRUE)
+ if (basename(base) != "atlas") {
+-  stop("Run from <ORIGINAL_MACHINE_ROOT_REDACTED>/coronary_Tcell/atlas", call. = FALSE)
++  stop("Run from __MACHINE_ROOT_TO_CONFIGURE__/coronary_Tcell/atlas", call. = FALSE)
+ }
+ 
+ object_dir <- file.path(base, "objects")
+--- original_redacted/scripts/atlas/08_cd8_state01.R
++++ analysis/scripts/atlas/08_cd8_state01.R
+@@ -11,7 +11,7 @@
+ 
+ task_id <- "CD8-STATE-01"
+ base <- normalizePath(getwd(), mustWork = TRUE)
+-if (basename(base) != "atlas") stop("Run from <ORIGINAL_MACHINE_ROOT_REDACTED>/coronary_Tcell/atlas", call. = FALSE)
++if (basename(base) != "atlas") stop("Run from __MACHINE_ROOT_TO_CONFIGURE__/coronary_Tcell/atlas", call. = FALSE)
+ 
+ object_dir <- file.path(base, "objects")
+ table_dir <- file.path(base, "results", "tables")
+--- original_redacted/scripts/atlas/09_cd8_identity01.R
++++ analysis/scripts/atlas/09_cd8_identity01.R
+@@ -10,7 +10,7 @@
+ 
+ task_id <- "CD8-IDENTITY-01"
+ base <- normalizePath(getwd(), mustWork = TRUE)
+-if (basename(base) != "atlas") stop("Run from <ORIGINAL_MACHINE_ROOT_REDACTED>/coronary_Tcell/atlas", call. = FALSE)
++if (basename(base) != "atlas") stop("Run from __MACHINE_ROOT_TO_CONFIGURE__/coronary_Tcell/atlas", call. = FALSE)
+ 
+ object_dir <- file.path(base, "objects")
+ table_dir <- file.path(base, "results", "tables")
+@@ -123,7 +123,7 @@
+ sample_summary_path <- file.path(table_dir, "atlas_CD8_state01_sample_program_summary.csv")
+ threshold_path <- file.path(table_dir, "atlas_CD8_state01_threshold_sensitivity.csv")
+ tier_path <- file.path(table_dir, "atlas_CD8_state01_candidate_tier_reviewed_v1.csv")
+-adt_path <- "<ORIGINAL_MACHINE_ROOT_REDACTED>/coronary_Tcell/GSE314596_CD8_purified.rds"
++adt_path <- "__MACHINE_ROOT_TO_CONFIGURE__/coronary_Tcell/GSE314596_CD8_purified.rds"
+ input_paths <- c(
+   atlas_object = object_path, frozen_partition = frozen_path, state01_scores = score_path,
+   state01_candidate_cells = candidate_path, state01_marker_dictionary = dictionary_path,
+--- original_redacted/scripts/atlas/10_cd8_target01.R
++++ analysis/scripts/atlas/10_cd8_target01.R
+@@ -4,14 +4,14 @@
+ # Executor boundary: read-only evidence and proposed status only.  No upstream
+ # object/partition/entry/broad annotation is changed and no RDS is written.
+ 
+-.libPaths(c("<ORIGINAL_MACHINE_ROOT_REDACTED>/R_libs", .libPaths()))
++.libPaths(c("__MACHINE_ROOT_TO_CONFIGURE__/R_libs", .libPaths()))
+ options(stringsAsFactors = FALSE, scipen = 999)
+ set.seed(20260827)
+ 
+ task_id <- "CD8-TARGET-01"
+ execution_status <- "EXECUTION COMPLETE / PROPOSED / AWAITING ORCHESTRATOR FREEZE"
+ base <- normalizePath(getwd(), mustWork = TRUE)
+-if (basename(base) != "atlas") stop("Run from <ORIGINAL_MACHINE_ROOT_REDACTED>/coronary_Tcell/atlas", call. = FALSE)
++if (basename(base) != "atlas") stop("Run from __MACHINE_ROOT_TO_CONFIGURE__/coronary_Tcell/atlas", call. = FALSE)
+ 
+ object_dir <- file.path(base, "objects")
+ table_dir <- file.path(base, "results", "tables")
+@@ -123,7 +123,7 @@
+ identity_marker_path <- file.path(table_dir, "atlas_CD8_identity01_marker_detection_by_population_dataset.csv")
+ working_gate_path <- file.path(table_dir, "atlas_CD8_identity01_working_class_reviewed_gate_v1.csv")
+ acceptance_path <- file.path(base, "reports", "CD8-IDENTITY-01_orchestrator_acceptance.md")
+-adt_path <- "<ORIGINAL_MACHINE_ROOT_REDACTED>/coronary_Tcell/GSE314596_CD8_purified.rds"
++adt_path <- "__MACHINE_ROOT_TO_CONFIGURE__/coronary_Tcell/GSE314596_CD8_purified.rds"
+ gse218166_object_path <- file.path(object_dir, "GSE218166_mapped_to_atlas.rds")
+ gse218166_map_path <- file.path(table_dir, "GSE218166_mapped_major_reviewed_v1.csv")
+ gse218166_sens_path <- file.path(table_dir, "GSE218166_map_sensitivity_major_reviewed_v1.csv")
+--- original_redacted/scripts/atlas/17_b1_cd8_function01_matched_reference.R
++++ analysis/scripts/atlas/17_b1_cd8_function01_matched_reference.R
+@@ -6,10 +6,10 @@
+ 
+ options(stringsAsFactors = FALSE, warn = 1)
+ args <- commandArgs(trailingOnly = TRUE)
+-project <- if (length(args) >= 1 && nzchar(args[[1]])) args[[1]] else "<ORIGINAL_MACHINE_ROOT_REDACTED>/coronary_Tcell/atlas"
+-
+-.libPaths(c("<ORIGINAL_MACHINE_ROOT_REDACTED>/R_libs",
+-            "<ORIGINAL_MACHINE_ROOT_REDACTED>/R/x86_64-pc-linux-gnu-library/4.4",
++project <- if (length(args) >= 1 && nzchar(args[[1]])) args[[1]] else "__MACHINE_ROOT_TO_CONFIGURE__/coronary_Tcell/atlas"
++
++.libPaths(c("__MACHINE_ROOT_TO_CONFIGURE__/R_libs",
++            "__MACHINE_ROOT_TO_CONFIGURE__/R/x86_64-pc-linux-gnu-library/4.4",
+             .libPaths()))
+ 
+ suppressPackageStartupMessages({
+--- original_redacted/scripts/atlas/18_b1_match_tr1_targeted_revision.R
++++ analysis/scripts/atlas/18_b1_match_tr1_targeted_revision.R
+@@ -6,8 +6,8 @@
+ 
+ options(stringsAsFactors = FALSE, warn = 1)
+ args <- commandArgs(trailingOnly = TRUE)
+-project <- if (length(args) >= 1L && nzchar(args[[1]])) args[[1]] else "<ORIGINAL_MACHINE_ROOT_REDACTED>/coronary_Tcell/atlas"
+-.libPaths(c("<ORIGINAL_MACHINE_ROOT_REDACTED>/R_libs", .libPaths()))
++project <- if (length(args) >= 1L && nzchar(args[[1]])) args[[1]] else "__MACHINE_ROOT_TO_CONFIGURE__/coronary_Tcell/atlas"
++.libPaths(c("__MACHINE_ROOT_TO_CONFIGURE__/R_libs", .libPaths()))
+ suppressPackageStartupMessages({
+   library(Seurat)
+   library(SeuratObject)
+--- original_redacted/scripts/atlas/HUMAN_CD8_BIOLOGY_01_run05_ir1_science_v2.R
++++ analysis/scripts/atlas/HUMAN_CD8_BIOLOGY_01_run05_ir1_science_v2.R
+@@ -4,7 +4,7 @@
+ Sys.setenv(OMP_NUM_THREADS=1, OPENBLAS_NUM_THREADS=1, MKL_NUM_THREADS=1)
+ suppressPackageStartupMessages({library(data.table);library(jsonlite);library(digest);library(SeuratObject)})
+ setDTthreads(1L)
+-root <- '<ORIGINAL_MACHINE_ROOT_REDACTED>/coronary_Tcell/atlas'
++root <- '__MACHINE_ROOT_TO_CONFIGURE__/coronary_Tcell/atlas'
+ input_run <- file.path(root,'results/HUMAN_CD8_BIOLOGY_01_v1/run02')
+ run <- Sys.getenv('HUMAN_BIOLOGY_AUTHORIZED_OUTPUT_ROOT',unset='')
+ source(file.path(root,'scripts/atlas/HUMAN_CD8_BIOLOGY_01_run05_ir1_core_v1.R'),encoding='UTF-8')
+--- original_redacted/scripts/atlas/HUMAN_CD8_BIOLOGY_01_run05_ir1_retry01_summary_v1.R
++++ analysis/scripts/atlas/HUMAN_CD8_BIOLOGY_01_run05_ir1_retry01_summary_v1.R
+@@ -1,7 +1,7 @@
+ # Authorized checkpoint-only recovery. No RDS load, ranking, matching or effect computation.
+ suppressPackageStartupMessages({library(data.table);library(jsonlite);library(digest)})
+ setDTthreads(1L)
+-root<-'<ORIGINAL_MACHINE_ROOT_REDACTED>/coronary_Tcell/atlas'
++root<-'__MACHINE_ROOT_TO_CONFIGURE__/coronary_Tcell/atlas'
+ oldrun<-file.path(root,'results/HUMAN_CD8_BIOLOGY_01_v1/run05')
+ run<-file.path(root,'results/HUMAN_CD8_BIOLOGY_01_v1/run05_retry01')
+ tab<-file.path(run,'tables');logs<-file.path(run,'logs')
+--- original_redacted/scripts/atlas/HUMAN_CD8_BIOLOGY_01_run05_ir1_delivery_v1.py
++++ analysis/scripts/atlas/HUMAN_CD8_BIOLOGY_01_run05_ir1_delivery_v1.py
+@@ -129,5 +129,5 @@
+         n=json.loads((run/'logs/completion.json').read_text(encoding='utf-8'))
+         _,ir=csv_rows(run/'tables/input_pre_post.csv');_,rr=csv_rows(run/'tables/RDS_pre_post.csv')
+         combined=dict(outcomes or {});combined.setdefault('figure4',c['figure4'])
+-        return validate_package(run,manifest,required,['figures/'+x for x in c['figures']],c['reports']+['tables/claim_evidence_table.csv'],figure_qa,interpretation_review,mode=mode,artifact_mode='synthetic' if (run/'logs/numerical_receipt.json').exists() else 'real',process=process,numerical_complete=str(n.get('status','')).startswith('NUMERICAL_COMPLETE'),outcomes=combined,omittable=('figure4',),input_rows=ir,expected_inputs=expected,rds_rows=rr,expected_rds={'path':'<ORIGINAL_MACHINE_ROOT_REDACTED>/coronary_Tcell/atlas/objects/atlas_CD8_only_provisional_v1.rds','sha256':'52cf5371482f82c5d12d9af7dd782252395f3ef00e100611893b40808a134634','bytes':212601105})
++        return validate_package(run,manifest,required,['figures/'+x for x in c['figures']],c['reports']+['tables/claim_evidence_table.csv'],figure_qa,interpretation_review,mode=mode,artifact_mode='synthetic' if (run/'logs/numerical_receipt.json').exists() else 'real',process=process,numerical_complete=str(n.get('status','')).startswith('NUMERICAL_COMPLETE'),outcomes=combined,omittable=('figure4',),input_rows=ir,expected_inputs=expected,rds_rows=rr,expected_rds={'path':'__MACHINE_ROOT_TO_CONFIGURE__/coronary_Tcell/atlas/objects/atlas_CD8_only_provisional_v1.rds','sha256':'52cf5371482f82c5d12d9af7dd782252395f3ef00e100611893b40808a134634','bytes':212601105})
+     except (OSError,ValueError,TypeError,KeyError) as e:return {'status':'RETURN / INCOMPLETE_EVIDENCE','evidence_package_complete':False,'controller_pass':False,'error':str(e)}
+--- original_redacted/scripts/atlas/HUMAN_CD8_BIOLOGY_01_e2e_closeout_delivery_v1.py
++++ analysis/scripts/atlas/HUMAN_CD8_BIOLOGY_01_e2e_closeout_delivery_v1.py
+@@ -129,5 +129,5 @@
+         n=json.loads((run/'logs/completion.json').read_text(encoding='utf-8'))
+         _,ir=csv_rows(run/'tables/input_pre_post.csv');_,rr=csv_rows(run/'tables/RDS_pre_post.csv')
+         combined=dict(outcomes or {});combined.setdefault('figure4',c['figure4'])
+-        return validate_package(run,manifest,required,['figures/'+x for x in c['figures']],c['reports']+['tables/claim_evidence_table.csv'],figure_qa,interpretation_review,mode=mode,artifact_mode='synthetic' if (run/'logs/numerical_receipt.json').exists() else 'real',process=process,numerical_complete=str(n.get('status','')).startswith('NUMERICAL_COMPLETE'),outcomes=combined,omittable=('figure4',),input_rows=ir,expected_inputs=expected,rds_rows=rr,expected_rds={'path':'<ORIGINAL_MACHINE_ROOT_REDACTED>/coronary_Tcell/atlas/objects/atlas_CD8_only_provisional_v1.rds','sha256':'52cf5371482f82c5d12d9af7dd782252395f3ef00e100611893b40808a134634','bytes':212601105})
++        return validate_package(run,manifest,required,['figures/'+x for x in c['figures']],c['reports']+['tables/claim_evidence_table.csv'],figure_qa,interpretation_review,mode=mode,artifact_mode='synthetic' if (run/'logs/numerical_receipt.json').exists() else 'real',process=process,numerical_complete=str(n.get('status','')).startswith('NUMERICAL_COMPLETE'),outcomes=combined,omittable=('figure4',),input_rows=ir,expected_inputs=expected,rds_rows=rr,expected_rds={'path':'__MACHINE_ROOT_TO_CONFIGURE__/coronary_Tcell/atlas/objects/atlas_CD8_only_provisional_v1.rds','sha256':'52cf5371482f82c5d12d9af7dd782252395f3ef00e100611893b40808a134634','bytes':212601105})
+     except (OSError,ValueError,TypeError,KeyError) as e:return {'status':'RETURN / INCOMPLETE_EVIDENCE','evidence_package_complete':False,'controller_pass':False,'error':str(e)}
+--- original_redacted/results/HUMAN_CD8_REFERENCE_MAP_01_v1/run01/env_ir2/resume01/version01/scripts/science.R
++++ analysis/results/HUMAN_CD8_REFERENCE_MAP_01_v1/run01/env_ir2/resume01/version01/scripts/science.R
+@@ -58,7 +58,7 @@
+  rm(tc,tr,tq,tp);gc()
+ 
+  phase<-'input'
+- qpath<-'<ORIGINAL_MACHINE_ROOT_REDACTED>/coronary_Tcell/atlas/objects/atlas_CD8_only_provisional_v1.rds';rpath<-'<ORIGINAL_MACHINE_ROOT_REDACTED>/coronary_Tcell/atlas/data/references/HUMAN_CD8_STATE_REFERENCE_01_v1/R1/CD8T_human_ref_v1.rds'
++ qpath<-'__MACHINE_ROOT_TO_CONFIGURE__/coronary_Tcell/atlas/objects/atlas_CD8_only_provisional_v1.rds';rpath<-'__MACHINE_ROOT_TO_CONFIGURE__/coronary_Tcell/atlas/data/references/HUMAN_CD8_STATE_REFERENCE_01_v1/R1/CD8T_human_ref_v1.rds'
+  hq<-digest::digest(file=qpath,algo='sha256');hr<-digest::digest(file=rpath,algo='sha256')
+  stopifnot(hq=='52cf5371482f82c5d12d9af7dd782252395f3ef00e100611893b40808a134634',hr=='03516ffdb30b6a217cae28e7988be433169731b2e1169f610bbe12b8384aee99')
+  savej(list(query_sha256=hq,reference_sha256=hr,read_count_before=0,cache_basis='Linked prior manifests contain93gene values only, no verified complete13777x16323 counts/data cache; canonical source required'),'input/source_pre.json')
+--- original_redacted/scripts/atlas/HUMAN_CD8_REFERENCE_MAP_01_class_export_ir1.R
++++ analysis/scripts/atlas/HUMAN_CD8_REFERENCE_MAP_01_class_export_ir1.R
+@@ -60,7 +60,7 @@
+  csv(predictions,'mapping/author_predictions.csv');csv(data.frame(barcode=barcodes,mat,check.names=FALSE),'mapping/class_support.csv')
+  csv(data.frame(barcode=barcodes,cap$nn.toref$index,check.names=FALSE),'mapping/nn_toref_indices.csv');csv(data.frame(barcode=barcodes,cap$nn.toref$distance,check.names=FALSE),'mapping/nn_toref_distances.csv');csv(data.frame(barcode=barcodes,cap$nn.self$index,check.names=FALSE),'mapping/nn_self_indices.csv');csv(data.frame(barcode=barcodes,cap$nn.self$distance,check.names=FALSE),'mapping/nn_self_distances.csv');csv(data.frame(index=seq_len(ncol(ref)),barcode=colnames(ref),label=ref$functional.cluster),'mapping/reference_index_labels.csv')
+  write_json(list(label_order=cap$levs,query_joint_n=16323,seed=20260911,RNG=RNGkind(),raw_support_is_probability=FALSE),file.path(run,'mapping/support_semantics.json'),auto_unbox=TRUE,pretty=TRUE)
+- qpath<-'<ORIGINAL_MACHINE_ROOT_REDACTED>/coronary_Tcell/atlas/objects/atlas_CD8_only_provisional_v1.rds';rpath<-'<ORIGINAL_MACHINE_ROOT_REDACTED>/coronary_Tcell/atlas/data/references/HUMAN_CD8_STATE_REFERENCE_01_v1/R1/CD8T_human_ref_v1.rds'
++ qpath<-'__MACHINE_ROOT_TO_CONFIGURE__/coronary_Tcell/atlas/objects/atlas_CD8_only_provisional_v1.rds';rpath<-'__MACHINE_ROOT_TO_CONFIGURE__/coronary_Tcell/atlas/data/references/HUMAN_CD8_STATE_REFERENCE_01_v1/R1/CD8T_human_ref_v1.rds'
+  hq<-digest::digest(file=qpath,algo='sha256');hr<-digest::digest(file=rpath,algo='sha256');stopifnot(hq==frozen$query_sha256,hr==frozen$reference_sha256,digest::digest(file=cp,algo='sha256')==cp_sha)
+  write_json(list(query_sha256=hq,reference_sha256=hr,unchanged=TRUE,observed_at_recovery=TRUE),file.path(run,'input/source_post.json'),auto_unbox=TRUE,pretty=TRUE)
+  write_json(list(status='M1_COMPLETE',pid=Sys.getpid(),query_n=16323,original_query_reads=1,original_reference_reads=1,recovery_checkpoint_reads=1,recovery_classifier_calls=1,source_unchanged=TRUE,no_membership_changes=TRUE),file.path(run,'mapping/sealed.json'),auto_unbox=TRUE,pretty=TRUE)
+--- original_redacted/scripts/four_dataset/load_131778.R
++++ analysis/scripts/four_dataset/load_131778.R
+@@ -1,5 +1,5 @@
+ suppressMessages(library(Seurat))
+-base <- "<ORIGINAL_MACHINE_ROOT_REDACTED>/coronary_Tcell"
++base <- "__MACHINE_ROOT_TO_CONFIGURE__/coronary_Tcell"
+ 
+ # ---------- GSE131778: single txt.gz, 8 libraries by barcode suffix ----------
+ f <- file.path(base, "GSE131778", "GSE131778_human_coronary_scRNAseq_wirka_et_al_GEO.txt.gz")
+--- original_redacted/scripts/four_dataset/load_198750.R
++++ analysis/scripts/four_dataset/load_198750.R
+@@ -1,6 +1,6 @@
+ suppressMessages(library(Seurat))
+ suppressMessages(library(Matrix))
+-base <- "<ORIGINAL_MACHINE_ROOT_REDACTED>/coronary_Tcell"
++base <- "__MACHINE_ROOT_TO_CONFIGURE__/coronary_Tcell"
+ 
+ # ---------- GSE198750: 11 samples, 10x 5' format ----------
+ load_198750 <- function() {
+--- original_redacted/scripts/four_dataset/load_184073b.R
++++ analysis/scripts/four_dataset/load_184073b.R
+@@ -2,7 +2,7 @@
+ suppressMessages(library(Matrix))
+ 
+ load_184073 <- function() {
+-  dir <- "<ORIGINAL_MACHINE_ROOT_REDACTED>/project_TLO/data_raw/ASCVD/GSE184073"
++  dir <- "__MACHINE_ROOT_TO_CONFIGURE__/project_TLO/data_raw/ASCVD/GSE184073"
+   files <- list.files(dir)
+   cat("files:\n"); print(files)
+   objs <- list()
+@@ -34,6 +34,6 @@
+ }
+ 
+ obj184 <- load_184073()
+-saveRDS(obj184, "<ORIGINAL_MACHINE_ROOT_REDACTED>/coronary_Tcell/GSE184073_merged_raw.rds")
++saveRDS(obj184, "__MACHINE_ROOT_TO_CONFIGURE__/coronary_Tcell/GSE184073_merged_raw.rds")
+ cat("SAVED GSE184073_merged_raw.rds\n")
+ cat("DONE_184073\n")
+--- original_redacted/scripts/four_dataset/subset_198750.R
++++ analysis/scripts/four_dataset/subset_198750.R
+@@ -1,5 +1,5 @@
+ suppressMessages(library(Seurat))
+-base <- "<ORIGINAL_MACHINE_ROOT_REDACTED>/coronary_Tcell"
++base <- "__MACHINE_ROOT_TO_CONFIGURE__/coronary_Tcell"
+ 
+ obj <- readRDS(file.path(base, "GSE198750_merged_raw.rds"))
+ cat("GSE198750 total:", ncol(obj), "\n")
+--- original_redacted/scripts/atlas/HUMAN_REFERENCE18_ADT_COVERAGE_01_executor_v1.py
++++ analysis/scripts/atlas/HUMAN_REFERENCE18_ADT_COVERAGE_01_executor_v1.py
+@@ -6,11 +6,11 @@
+ MAP=ROOT/'results/HUMAN_CD8_REFERENCE_MAP_01_v1/run01'
+ P=ROOT/'results/HUMAN_ADT_EXACT127_INPUT_01_v1/run02/delivery_recovery02/writer_scope_v2'
+ T=P/'collected/original/tables'
+-AUX=Path('<ORIGINAL_MACHINE_ROOT_REDACTED>/Documents/Codex/2026-09-10/realtime-voice-chat-2/outputs/reference18_feature_review')
++AUX=Path('__MACHINE_ROOT_TO_CONFIGURE__/Documents/Codex/2026-09-10/realtime-voice-chat-2/outputs/reference18_feature_review')
+ ANCHOR=ROOT/'results/HUMAN_TPEX_CLUSTER_REVIEW_01_v1/run01/resume01/tables'
+ TASK=ROOT/'reports/tasks/HUMAN-REFERENCE18-ADT-COVERAGE-01_executor_task_v1.md'
+ ROLE=ROOT/'results/HUMAN_SCRUBLET_RESTORE_01_v1/run02/tables/reference_role_repaired.csv'
+-SOURCE='<ORIGINAL_MACHINE_ROOT_REDACTED>/coronary_Tcell/GSE314596_CD8_purified.rds'
++SOURCE='__MACHINE_ROOT_TO_CONFIGURE__/coronary_Tcell/GSE314596_CD8_purified.rds'
+ PUBLIC=ROOT/'results/HUMAN_REFERENCE18_ADT_COVERAGE_01_v1/controller_review_v1/GSE314596_TotalSeqA_Amgen.feature_ref.csv'
+ def sha(p):
+  with p.open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()

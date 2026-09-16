@@ -1,0 +1,29 @@
+digraph workflow {
+  graph [rankdir=TB, bgcolor="white", pad="0.25", nodesep="0.3", ranksep="0.45", label="实际分析流程｜实线=数据处理依赖；虚线=历史/未执行建议；不是生物学谱系", labelloc=t, fontsize=19, fontname="Microsoft YaHei"];
+  node [shape=box, style="rounded,filled", fillcolor="#edf4f8", color="#597080", fontname="Microsoft YaHei", fontsize=12, width=5.2, margin="0.6,0.22"];
+  edge [fontname="Microsoft YaHei", fontsize=10, color="#56646d", arrowsize=0.7];
+  source [label="H01–02｜已有来源对象/矩阵，不是项目重跑 FASTQ\nGSE314596 / GSE131778 / GSE198750 / GSE317680\n按队列处理；作者步骤与本项目步骤分开"];
+  major [label="H03–04｜全组织工作图谱 262,773 cells\n基因交集 → RNA normalization → PCA/Harmony\n批次=sample_batch；并非证明批次已消除"];
+  cd45 [label="H05 侧入口｜GSE184073 CD45+ 两个 pool\nQC/DF + 最终 T 清理 → 1,323 clean T\n09_fix_keep 已替代旧 NK 剔除；DF 等价性未闭环",fillcolor="#fff1d9"];
+  joint [label="H05｜联合 T 工作图谱 49,783 cells\n四队列 T 48,460 + CD45入口 1,323"];
+  plate [label="H01/H14 历史分支｜GSE218166 plate-seq\n27,899 映射 / 当前 T-like 3,467\n不并入当前 CD8 分母",fillcolor="#eeeeee",style="rounded,filled,dashed"];
+  entry [label="H06｜reviewed CD8 gate\nKEEP 16,323 / HOLD 8,869\nHOLD_MAIT 2,663 / DROP 21,928\n1711 KEEP 的 CD8A/B 双 dropout 由骨架群规则救援"];
+  clusters [label="H07｜16,323 CD8 → 11 working clusters\n固定 PCA/Harmony；resolution 0.6\n实际使用 NN 图，虽命名 cd8_snn\nC2/C4未决；cycling/IFN不是独立谱系",fillcolor="#fff1d9"];
+  legacy [label="H08｜同 RNA 历史规则分支\n127 candidate 与 473 supporting 互斥\n高置信支路的逻辑空集是历史实现问题"];
+  biology [label="H10–11｜已完成有限功能相关 RNA 描述\n126 candidate : 630 reference / 60 strata\nScrublet 分数漏传已修复\n不证明功能、身份或疾病效应"];
+  atlasref [label="H12 参考输入｜固定 Human CD8 TIL reference\n10,045 cells / 7 classes\n参考版本固定；构建→RDS精确闭环未核实",fillcolor="#f6efd9"];
+  labels [label="H12｜全16,323共同 RNA query：投影+近邻传播\n参考 CD8.TPEX 标签18 = 12+5+1\n与旧127、473均无交集；支持度不是身份概率"];
+  six [label="H13｜18中的6个现可对应患者语境\nGSE198750 5 + GSE317680 1\n不是独立新发现；无现有授权同细胞ADT路线"];
+  idgap [label="证据缺口｜另12个 GSE314596 标签\n患者/临床ID连接尚未解决，交老师处理\n本轮不追补、不联系作者",fillcolor="#eeeeee"];
+  adt [label="H13｜参考标签8/18的已有同细胞ADT描述\n仅适用于对应8个；不能借给另6个\n未测/无配对路径 ≠ 蛋白阴性"];
+  clinical [label="H09/H14｜全CD8、54登记/49非零样本描述\n疾病主对比及细胞终点尚未选择\n队列/疾病/技术混杂；不作疾病检验"];
+  future [label="仅建议，未执行｜先裁决 NN 是否原意\n如要求SNN：固定上游空间做局部影子对照\n不自动改11群、候选或重新跑全链",style="rounded,filled,dashed",fillcolor="#ffffff"];
+  mouse [label="M01｜既有 Mouse 分支：新工作暂停\n1757 CD8 / 8群；旧joint13，另参考Tpex标签2\n95入口REVIEW_HOLD；29登记unit非29只鼠\n无 Human–Mouse 同源性结论",style="rounded,filled,dashed",fillcolor="#eeeeee"];
+  source->major; major->joint [label="reviewed T selection"]; cd45->joint; major->plate [style=dashed,label="外部映射参考"];
+  joint->entry; entry->clusters; clusters->legacy; legacy->biology;
+  entry->labels [label="同一RNA query"]; atlasref->labels;
+  labels->six [label="来源可追溯子集"]; labels->idgap [label="其余12"]; labels->adt [label="另一覆盖子集"];
+  clusters->clinical; labels->clinical; clusters->future [style=dashed];
+  {rank=same; six; idgap;}
+  six->adt [style=invis]; adt->clinical [style=invis]; future->mouse [style=invis];
+}
