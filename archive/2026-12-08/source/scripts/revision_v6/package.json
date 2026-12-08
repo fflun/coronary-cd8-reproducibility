@@ -1,0 +1,16 @@
+{
+  "name": "revision_v6",
+  "version": "1.0.0",
+  "description": "现行注释流水线（只写 `coronary_Tcell/revision_v6/` 和新表，不覆盖作者/v4 RDS）。",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "docx": "^9.7.1"
+  }
+}

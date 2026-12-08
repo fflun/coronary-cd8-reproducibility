@@ -1,0 +1,107 @@
+diff --git a/scripts/llm_supervisor/README.md b/scripts/llm_supervisor/README.md
+index 59c9021..b848e66 100644
+--- a/scripts/llm_supervisor/README.md
++++ b/scripts/llm_supervisor/README.md
+@@ -1,10 +1,12 @@
+-# DeepSeek + Codex 审阅器
++# DeepSeek V4 Pro + Codex 审阅器
+ 
+ 该工具把 OpenCode Go 中的以下模型作为唯一的下游执行者：
+ 
+-- `deepseek-v4-flash`
++- `deepseek-v4-pro`
+ 
+-DeepSeek 固定发送 `reasoning_effort=max`，然后由 Codex 在只读沙箱中审阅候选结果。Kimi 已停用。候选内容只写入被 Git 忽略的 `work/llm-runs/`，不会自动应用到项目。
++DeepSeek V4 Pro 固定发送 `reasoning_effort=max`，然后由 Codex 在只读沙箱中审阅候选结果。Flash 与 Kimi 均已停用。候选内容只写入被 Git 忽略的 `work/llm-runs/`，不会自动应用到项目。
++
++层级固定为：Codex/GPT 是核心规划者、决策者和验收者；DeepSeek V4 Pro 只是低成本下级执行者或参考来源。即使使用最高思考强度，也默认其质量可能较低，适合边界清晰、简单但繁杂、可以独立验证的任务，不承担研究设计、统计/生物学解释、架构决策或最终结论。
+ 
+ ## 安装
+ 
+@@ -35,7 +37,7 @@ node scripts/llm_supervisor/supervisor.mjs --task work/task.md
+ 显式指定模型（通常不需要）：
+ 
+ ```powershell
+-node scripts/llm_supervisor/supervisor.mjs --task work/task.md --model deepseek-v4-flash
++node scripts/llm_supervisor/supervisor.mjs --task work/task.md --model deepseek-v4-pro
+ ```
+ 
+ 提供必要的文本上下文：
+@@ -56,6 +58,8 @@ node scripts/llm_supervisor/supervisor.mjs --task work/task.md --no-review
+ ## 证据边界
+ 
+ - 工作模型输出始终是“待验证”。
++- DeepSeek 的自信陈述不能替代 Codex 对本地权威材料的核查。
++- 所有候选代码必须由 Codex 独立审阅、决定是否应用并运行验证；无法独立验证的任务不得委派。
+ - Codex 审阅结论仍不是生物学结果证据。
+ - 只有本地脚本、对象、metadata、日志、表格、图件和实际测试可以支持“已验证”。
+ - 模型不得直接处理或改写大型原始数据、`.rds` 或未脱敏凭据。
+diff --git a/scripts/llm_supervisor/supervisor.mjs b/scripts/llm_supervisor/supervisor.mjs
+index 7648165..656ac85 100644
+--- a/scripts/llm_supervisor/supervisor.mjs
++++ b/scripts/llm_supervisor/supervisor.mjs
+@@ -7,7 +7,7 @@ import process from "node:process";
+ import { fileURLToPath } from "node:url";
+ 
+ const ENDPOINT = "https://opencode.ai/zen/go/v1/chat/completions";
+-const ALLOWED_MODELS = new Set(["deepseek-v4-flash"]);
++const ALLOWED_MODELS = new Set(["deepseek-v4-pro"]);
+ const REASONING_EFFORT = "max";
+ const DEFAULT_MAX_TOKENS = 8192;
+ const MAX_INPUT_BYTES = 512 * 1024;
+@@ -20,7 +20,7 @@ function usage() {
+   node scripts/llm_supervisor/supervisor.mjs --task <任务文件> [选项]
+ 
+ 选项：
+-  --model deepseek-v4-flash                可省略；当前仅允许 DeepSeek
++  --model deepseek-v4-pro                  可省略；当前仅允许 DeepSeek V4 Pro
+   --context <文件>                         可重复，用于提供必要上下文
+   --max-tokens <整数>                      默认 ${DEFAULT_MAX_TOKENS}
+   --no-review                              跳过 Codex 只读审阅
+@@ -35,7 +35,7 @@ function usage() {
+ 
+ export function parseArgs(argv) {
+   const options = {
+-    model: "deepseek-v4-flash",
++    model: "deepseek-v4-pro",
+     contexts: [],
+     maxTokens: DEFAULT_MAX_TOKENS,
+     review: true,
+diff --git a/scripts/llm_supervisor/supervisor.test.mjs b/scripts/llm_supervisor/supervisor.test.mjs
+index 5fc19d4..6eaf0c5 100644
+--- a/scripts/llm_supervisor/supervisor.test.mjs
++++ b/scripts/llm_supervisor/supervisor.test.mjs
+@@ -3,26 +3,26 @@ import test from "node:test";
+ 
+ import { buildPayload, modelsForSelection, parseArgs } from "./supervisor.mjs";
+ 
+-test("仅允许 DeepSeek V4 Flash", () => {
+-  assert.deepEqual(modelsForSelection("deepseek-v4-flash"), ["deepseek-v4-flash"]);
+-  assert.throws(() => modelsForSelection("kimi-k3"), /不允许的模型/);
++test("仅允许 DeepSeek V4 Pro", () => {
++  assert.deepEqual(modelsForSelection("deepseek-v4-pro"), ["deepseek-v4-pro"]);
++  assert.throws(() => modelsForSelection("deepseek-v4-flash"), /不允许的模型/);
+ });
+ 
+-test("DeepSeek 请求固定 max 思考且不发送 temperature", () => {
+-  const payload = buildPayload({ model: "deepseek-v4-flash", prompt: "test", maxTokens: 256 });
++test("DeepSeek V4 Pro 请求固定 max 思考且不发送 temperature", () => {
++  const payload = buildPayload({ model: "deepseek-v4-pro", prompt: "test", maxTokens: 256 });
+   assert.equal(payload.reasoning_effort, "max");
+   assert.equal("temperature" in payload, false);
+ });
+ 
+ test("命令行默认运行 DeepSeek 并启用审阅", () => {
+   const options = parseArgs(["--task", "work/task.md"]);
+-  assert.equal(options.model, "deepseek-v4-flash");
++  assert.equal(options.model, "deepseek-v4-pro");
+   assert.equal(options.review, true);
+ });
+ 
+ test("拒绝未授权模型", () => {
+   assert.throws(
+-    () => parseArgs(["--task", "work/task.md", "--model", "kimi-k3"]),
++    () => parseArgs(["--task", "work/task.md", "--model", "deepseek-v4-flash"]),
+     /不支持的模型选择/,
+   );
+ });

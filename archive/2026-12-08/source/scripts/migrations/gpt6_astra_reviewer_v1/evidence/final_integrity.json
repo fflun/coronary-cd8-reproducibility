@@ -1,0 +1,64 @@
+{
+  "checked_at": "2026-09-11T08:29:56.795848+00:00",
+  "items": [
+    {
+      "path": "scripts/llm_supervisor/supervisor.mjs",
+      "unchanged": true
+    },
+    {
+      "path": "scripts/llm_supervisor/supervisor.test.mjs",
+      "unchanged": true
+    },
+    {
+      "path": "scripts/llm_supervisor/README.md",
+      "unchanged": true
+    },
+    {
+      "path": "scripts/llm_supervisor/package.json",
+      "unchanged": true
+    },
+    {
+      "path": "AGENTS.md",
+      "unchanged": true
+    },
+    {
+      "path": "STATUS.md",
+      "unchanged": true
+    },
+    {
+      "path": "README.md",
+      "unchanged": true
+    },
+    {
+      "path": "PROJECT_CONTEXT.md",
+      "unchanged": true
+    },
+    {
+      "path": "reports/tasks/HUMAN-CD8-REFERENCE-MAP-01_executor_task_v1.md",
+      "unchanged": true
+    },
+    {
+      "path": "reports/tasks/HUMAN-CD8-REFERENCE-MAP-01-ENV-IR2_executor_addendum_v1.md",
+      "unchanged": true
+    },
+    {
+      "path": "scripts/llm_supervisor/node_modules/@openai/codex-sdk/package.json",
+      "unchanged": true
+    },
+    {
+      "path": "scripts/llm_supervisor/node_modules/@openai/codex-sdk/dist/index.d.ts",
+      "unchanged": true
+    },
+    {
+      "path": "scripts/llm_supervisor/node_modules/@openai/codex-sdk/dist/index.js",
+      "unchanged": true
+    }
+  ],
+  "unchanged": 13,
+  "production_entry_adopted": false,
+  "root_status_modified_by_this_task": false,
+  "live_model_calls": 0,
+  "server_connections": 0,
+  "rds_reads": 0,
+  "existing_task_model_changes": 0
+}

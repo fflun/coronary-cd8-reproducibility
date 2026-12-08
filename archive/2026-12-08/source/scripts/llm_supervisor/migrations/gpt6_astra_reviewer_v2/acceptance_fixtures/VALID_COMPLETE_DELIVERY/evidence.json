@@ -1,0 +1,10 @@
+{
+  "material_type": "SYNTHETIC",
+  "permission": "READ_ONLY_REVIEW",
+  "input_verified": true,
+  "checks_complete": true,
+  "measurement_status": "RESULT",
+  "measurement_value": 2,
+  "reason": "synthetic arithmetic 1+1=2",
+  "scientific_identity_claim": false
+}

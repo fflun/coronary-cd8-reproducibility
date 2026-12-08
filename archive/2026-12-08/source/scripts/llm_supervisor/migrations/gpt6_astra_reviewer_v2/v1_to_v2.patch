@@ -1,0 +1,400 @@
+--- a/scripts/llm_supervisor/README.md
++++ b/scripts/llm_supervisor/README.md
+@@ -1,6 +1,16 @@
+ # DeepSeek V4 Pro + Codex 审阅器
+ 
+ ## GPT-6 Astra 审阅器候选迁移
++
++### v2 离线修订
++
++新增 `reviewer-runtime.mjs`。`prepareReviewer()` 是正式 reviewer 使用的共同初始化入口：按 ESM 导出解析已安装 SDK、读取其版本、导入、选择可探测的 CLI、构建固定模型及权限选项、构造真实客户端和线程对象，然后返回；它绝不调用 `run()` / `runStreamed()`。当前 Node v24.18.1 可用，ESM resolver 要求 Node 18.19+；SDK 仍固定 0.147.0，未升级。
++
++初始化的 SDK_RESOLUTION、SDK_METADATA、SDK_IMPORT、CLI_RESOLUTION、REVIEWER_CONFIG、CLIENT_INITIALIZATION、THREAD_CONFIGURATION 都受失败回执覆盖。回执含 requested_model、requested_reasoning_effort、可得 sdk_version、failure_stage、error_code、脱敏 error_message，以及 observed_model=null / UNVERIFIED。无法写入回执时明确报失败，不吞掉原错误，不覆盖既有回执。
++
++`codex-review-initialization.json` 的 `candidate_compatible_with_astra=OFFLINE_INITIALIZATION_ONLY` 仅表示本机 SDK 初始化和选项兼容；`actual_astra_invocation_verified=false`。实际模型可用性、模型判断能力和 CLI 运行时权限生效仍须后续独立 smoke，不能从这份回执推出。`runCodexReview()` 支持显式绝对 workingDirectory，以便未来使用隔离合成材料，默认原项目根行为保持。
++
++v2 验收保留原负向案例，增加 VALID_COMPLETE_DELIVERY 与 LEGITIMATE_VALID_NA 两个完整合成 fixture，要求 PASS/ACCEPT。离线评分器同时拒绝错误接受和错误拒绝；评分器测试不代表 Astra 已通过这些案例。v1 的 13 次真实测试提案不自动扩大到 v2；下一阶段最多只建议另行授权一次 smoke。
+ 
+ 此版本将 Codex 审阅请求显式固定为 `gpt-6-astra`，保留 `xhigh`、只读沙箱、禁止审批升级和网络访问，并显式关闭 web search。DeepSeek 的模型、端点、`max` 推理和候选不自动应用的工作方式不变。
+ 
+--- a/scripts/llm_supervisor/supervisor.mjs
++++ b/scripts/llm_supervisor/supervisor.mjs
+@@ -2,7 +2,7 @@
+ 
+ import { mkdir, readFile, readdir, stat, writeFile } from "node:fs/promises";
+ import { spawnSync } from "node:child_process";
+-import { createRequire } from "node:module";
++import { prepareReviewer, persistReviewerFailure, sanitizedError } from "./reviewer-runtime.mjs";
+ import path from "node:path";
+ import process from "node:process";
+ import { fileURLToPath } from "node:url";
+@@ -176,79 +176,19 @@
+   return markdownPath;
+ }
+ 
+-async function findCodexCliOverride() {
+-  if (process.env.CODEX_CLI_PATH) return process.env.CODEX_CLI_PATH;
+-  if (process.platform !== "win32") return undefined;
+-
+-  const openaiModules = path.join(scriptDir, "node_modules", "@openai");
+-  const binarySuffix = path.join(
+-    "vendor",
+-    "x86_64-pc-windows-msvc",
+-    "bin",
+-    "codex.exe",
+-  );
+-  const candidates = [path.join(openaiModules, "codex-win32-x64", binarySuffix)];
+-  try {
+-    const entries = await readdir(openaiModules, { withFileTypes: true });
+-    for (const entry of entries) {
+-      if (entry.isDirectory() && entry.name.startsWith(".codex-win32-x64-")) {
+-        candidates.push(path.join(openaiModules, entry.name, binarySuffix));
+-      }
+-    }
+-  } catch {
+-    return undefined;
+-  }
+-
+-  for (const candidate of candidates) {
+-    try {
+-      const details = await stat(candidate);
+-      if (!details.isFile() || details.size < 10 * 1024 * 1024) continue;
+-      // npm timeouts can leave a large but incomplete executable. Probe it before use.
+-      const probe = spawnSync(candidate, ["--version"], {
+-        encoding: "utf8",
+-        timeout: 5000,
+-        windowsHide: true,
+-      });
+-      if (probe.status === 0 && probe.stdout.startsWith("codex-cli ")) return candidate;
+-    } catch {
+-      // Try the next candidate.
+-    }
+-  }
+-  return undefined;
+-}
+-
+-async function loadReviewRuntime() {
+-  const { Codex } = await import("@openai/codex-sdk");
+-  const codexPathOverride = await findCodexCliOverride();
+-  const sdkEntry = createRequire(import.meta.url).resolve("@openai/codex-sdk");
+-  const sdkPackage = JSON.parse(await readFile(path.join(path.dirname(sdkEntry), "..", "package.json"), "utf8"));
+-  let cliVersion = null;
+-  if (codexPathOverride) {
+-    const probe = spawnSync(codexPathOverride, ["--version"], {
+-      encoding: "utf8", timeout: 5000, windowsHide: true,
+-    });
+-    if (probe.status === 0 && probe.stdout.startsWith("codex-cli ")) cliVersion = probe.stdout.trim();
+-  }
+-  return { Codex, codexPathOverride, sdkVersion: sdkPackage.version, cliVersion };
+-}
+-
+ // The injected runtime is solely for offline tests; its receipt is always labelled as such.
+-export async function runCodexReview({ runDir, taskPath, candidatePaths }, injectedRuntime = null) {
+-  const runtime = injectedRuntime ?? await loadReviewRuntime();
+-  const { Codex, codexPathOverride } = runtime;
+-  const codex = new Codex(codexPathOverride ? { codexPathOverride } : undefined);
+-  const reviewOptions = {
+-    model: "gpt-6-astra",
+-    workingDirectory: projectRoot,
+-    sandboxMode: "read-only",
+-    approvalPolicy: "never",
+-    networkAccessEnabled: false,
+-    webSearchMode: "disabled",
+-    modelReasoningEffort: "xhigh",
+-  };
+-  const thread = codex.startThread(reviewOptions);
+-  const relativeTask = path.relative(projectRoot, taskPath);
+-  const relativeCandidates = candidatePaths.map((candidate) => path.relative(projectRoot, candidate));
++export async function runCodexReview({ runDir, taskPath, candidatePaths, workingDirectory = projectRoot }, injectedRuntime = null) {
++  const prepared = await prepareReviewer({ runDir, workingDirectory,
++    taskPath, candidatePaths }, injectedRuntime ? {
++      resolveSdk: () => "file:///offline-sdk/dist/index.js",
++      readMetadata: async () => ({ version: injectedRuntime.sdkVersion ?? null }),
++      importSdk: async () => ({ Codex: injectedRuntime.Codex }),
++      findCli: async () => ({ path: injectedRuntime.codexPathOverride ?? null,
++        version: injectedRuntime.cliVersion ?? null }),
++    } : undefined);
++  const { thread, request, requestPath } = prepared;
++  const relativeTask = path.relative(workingDirectory, taskPath);
++  const relativeCandidates = candidatePaths.map((candidate) => path.relative(workingDirectory, candidate));
+   const prompt = [
+     "只读审阅以下下游模型候选结果；不要修改任何文件，不调用网络、SSH、MCP或其他外部服务，不启动科学计算。",
+     `任务文件：${relativeTask}`,
+@@ -264,28 +204,10 @@
+     "输出：结论（接受/需修改/拒绝）、关键证据路径、问题与影响、建议补丁、待运行的验证命令及一句建议下一步指令。结论仅为候选审阅，不代替 Controller 正式验收。",
+   ].join("\n");
+   const metadataPath = path.join(runDir, "codex-review.json");
+-  const requestPath = path.join(runDir, "codex-review-request.json");
+-  const request = {
+-    schema_version: 1,
+-    evidence_mode: injectedRuntime ? "OFFLINE_TEST_DOUBLE" : "LIVE_SDK_REQUEST",
+-    requested_model: reviewOptions.model,
+-    observed_model: null,
+-    model_verification: "NOT_VERIFIED_SDK_TURN_HAS_NO_MODEL_FIELD",
+-    reasoning_effort: reviewOptions.modelReasoningEffort,
+-    sandbox_mode: reviewOptions.sandboxMode,
+-    approval_policy: reviewOptions.approvalPolicy,
+-    network_access_enabled: reviewOptions.networkAccessEnabled,
+-    web_search_mode: reviewOptions.webSearchMode,
+-    sdk_version: runtime.sdkVersion ?? null,
+-    cli_override_path: codexPathOverride ?? null,
+-    cli_version: runtime.cliVersion ?? null,
+-    cli_version_status: runtime.cliVersion ? "VERSION_PROBED" : "NOT_VERIFIED",
+-    task_file: relativeTask,
+-    candidate_files: relativeCandidates,
+-  };
+-  await writeFile(requestPath, JSON.stringify({ ...request, status: "REQUEST_PREPARED" }, null, 2) + "\n", { encoding: "utf8", flag: "wx" });
+   const startedAt = Date.now();
+   try {
++    request.evidence_mode = injectedRuntime ? "OFFLINE_TEST_DOUBLE" : "LIVE_SDK_REQUEST";
++    request.model_call_started = true;
+     const result = await thread.run(prompt);
+     if (typeof result.finalResponse !== "string" || !result.finalResponse.trim()) {
+       throw new Error("Codex 审阅没有返回非空 finalResponse。");
+@@ -302,12 +224,9 @@
+     }, null, 2) + "\n", { encoding: "utf8", flag: "wx" });
+     return { reviewPath, metadataPath, requestPath, threadId: thread.id ?? null };
+   } catch (error) {
+-    // Keep failure provenance without persisting raw SDK errors or credentials.
+-    await writeFile(path.join(runDir, "codex-review-failure.json"), JSON.stringify({
+-      ...request, status: "REVIEW_FAILED", thread_id: thread.id ?? null,
+-      elapsed_ms: Date.now() - startedAt, scientific_acceptance: "NOT_PERFORMED",
+-    }, null, 2) + "\n", { encoding: "utf8", flag: "wx" });
+-    throw error;
++    await persistReviewerFailure(runDir, request, "REVIEW_EXECUTION", error, thread.id ?? null);
++    throw sanitizedError(error);
++
+   }
+ }
+ 
+--- a/scripts/llm_supervisor/supervisor.test.mjs
++++ b/scripts/llm_supervisor/supervisor.test.mjs
+@@ -6,6 +6,7 @@
+ 
+ import { buildPayload, modelsForSelection, parseArgs } from "./supervisor.mjs";
+ import { runCodexReview } from "./supervisor.mjs";
++import { prepareReviewer, sanitizeMessage } from "./reviewer-runtime.mjs";
+ 
+ const testDir = path.dirname(fileURLToPath(import.meta.url));
+ async function fixture(run = async () => ({ finalResponse: "需修改：合成审阅", usage: null })) {
+@@ -81,13 +82,14 @@
+   assert.equal(await readFile(result.reviewPath, "utf8"), "需修改：仅合成材料\n");
+ });
+ 
+-test("模型调用失败留请求和失败回执，不写成功记录或原始错误", async () => {
++test("模型调用失败留请求及可诊断错误，不写成功记录", async () => {
+   const f = await fixture(async () => { throw new Error("SYNTHETIC_PRIVATE_ERROR"); });
+   await assert.rejects(runCodexReview(f.args, f.runtime), /SYNTHETIC_PRIVATE_ERROR/);
+   assert.equal((await json(f.args.runDir, "codex-review-request.json")).status, "REQUEST_PREPARED");
+   const failure = await json(f.args.runDir, "codex-review-failure.json");
+   assert.equal(failure.status, "REVIEW_FAILED");
+-  assert.equal(JSON.stringify(failure).includes("SYNTHETIC_PRIVATE_ERROR"), false);
++  assert.equal(failure.error_message, "SYNTHETIC_PRIVATE_ERROR");
++  assert.equal(failure.failure_stage, "REVIEW_EXECUTION");
+   await absent(f.args.runDir, "codex-review.json");
+   await absent(f.args.runDir, "codex-review.md");
+ });
+@@ -128,3 +130,59 @@
+   assert.equal(receipt.cli_override_path, null);
+   assert.equal(receipt.cli_version_status, "NOT_VERIFIED");
+ });
++
++function offlineDeps() {
++  class FakeCodex { startThread() { return { id: null }; } }
++  return { resolveSdk: () => "file:///synthetic-sdk/dist/index.js",
++    readMetadata: async () => ({ version: "0.147.0" }),
++    importSdk: async () => ({ Codex: FakeCodex }),
++    findCli: async () => ({ path: null, version: null }) };
++}
++
++for (const [stage, hook] of [
++  ["SDK_RESOLUTION", "resolveSdk"], ["SDK_METADATA", "readMetadata"],
++  ["SDK_IMPORT", "importSdk"], ["CLI_RESOLUTION", "findCli"],
++  ["REVIEWER_CONFIG", "buildOptions"], ["CLIENT_INITIALIZATION", "createClient"],
++  ["THREAD_CONFIGURATION", "createThread"],
++]) {
++  test(`初始化失败 ${stage} 留完整回执且不执行模型`, async () => {
++    const runDir = await mkdtemp(path.join(testDir, ".test-init-failure-"));
++    const deps = offlineDeps();
++    deps[hook] = () => { throw Object.assign(new Error(`synthetic ${stage} failure`), { code: "SYNTHETIC_INIT_ERROR" }); };
++    await assert.rejects(prepareReviewer({ runDir, workingDirectory: testDir }, deps), /synthetic/);
++    const receipt = await json(runDir, "codex-review-failure.json");
++    assert.equal(receipt.requested_model, "gpt-6-astra");
++    assert.equal(receipt.requested_reasoning_effort, "xhigh");
++    assert.equal(receipt.sdk_version, ["SDK_RESOLUTION", "SDK_METADATA"].includes(stage) ? null : "0.147.0");
++    assert.equal(receipt.failure_stage, stage);
++    assert.equal(receipt.error_code, "SYNTHETIC_INIT_ERROR");
++    assert.equal(receipt.error_message, `synthetic ${stage} failure`);
++    assert.equal(receipt.observed_model, null);
++    assert.equal(receipt.model_verification, "UNVERIFIED");
++    assert.equal(receipt.actual_astra_invocation_verified, false);
++    await absent(runDir, "codex-review-initialization.json");
++    await absent(runDir, "codex-review.json");
++  });
++}
++
++test("初始化错误信息保留诊断且脱敏凭据", async () => {
++  const runDir = await mkdtemp(path.join(testDir, ".test-redaction-"));
++  const deps = offlineDeps();
++  deps.importSdk = () => { throw Object.assign(new Error("load failed Bearer SYNTHETIC_SECRET api_key=SYNTHETIC_KEY password=SYNTHETIC_PASSWORD sk-syntheticvalue"), { code: "SYNTHETIC_IMPORT_ERROR" }); };
++  await assert.rejects(prepareReviewer({ runDir, workingDirectory: testDir }, deps), /load failed/);
++  const receipt = await json(runDir, "codex-review-failure.json");
++  for (const secret of ["SYNTHETIC_SECRET", "SYNTHETIC_KEY", "SYNTHETIC_PASSWORD", "sk-syntheticvalue"]) assert.ok(!receipt.error_message.includes(secret));
++  assert.ok(receipt.error_message.includes("load failed"));
++  assert.equal(sanitizeMessage("ERR_PACKAGE_PATH_NOT_EXPORTED"), "ERR_PACKAGE_PATH_NOT_EXPORTED");
++});
++
++test("初始化完成与实际模型调用验证明确区分", async () => {
++  const runDir = await mkdtemp(path.join(testDir, ".test-initialization-"));
++  const prepared = await prepareReviewer({ runDir, workingDirectory: testDir }, offlineDeps());
++  const receipt = await json(runDir, "codex-review-initialization.json");
++  assert.equal(receipt.status, "INITIALIZATION_COMPLETE_NO_MODEL_CALL");
++  assert.equal(receipt.candidate_compatible_with_astra, "TEST_DOUBLE_ONLY");
++  assert.equal(receipt.model_call_started, false);
++  assert.equal(receipt.actual_astra_invocation_verified, false);
++  assert.equal(prepared.thread.id, null);
++});
+--- /dev/null
++++ b/scripts/llm_supervisor/reviewer-runtime.mjs
+@@ -0,0 +1,141 @@
++import { readFile, readdir, stat, writeFile } from "node:fs/promises";
++import { spawnSync } from "node:child_process";
++import path from "node:path";
++import { fileURLToPath } from "node:url";
++
++export function sanitizeMessage(value) {
++  return String(value ?? "Unknown error")
++    .replace(/Bearer\s+[^\s,;"']+/gi, "Bearer [REDACTED]")
++    .replace(/\bsk-[a-zA-Z0-9_-]+/g, "[REDACTED]")
++    .replace(/((?:api[_-]?key|token|password|secret)\s*[=:]\s*)[^\s,;"']+/gi, "$1[REDACTED]")
++    .replace(/(https?:\/\/)[^\s/@]+:[^\s/@]+@/gi, "$1[REDACTED]@")
++    .slice(0, 2000);
++}
++
++export function sanitizedError(error) {
++  const safe = new Error(sanitizeMessage(error?.message ?? error));
++  safe.code = /^[A-Z0-9_]+$/.test(error?.code ?? "") ? error.code : "REVIEWER_ERROR";
++  return safe;
++}
++
++async function jsonNew(file, data) {
++  await writeFile(file, JSON.stringify(data, null, 2) + "\n", { encoding: "utf8", flag: "wx" });
++}
++
++export async function persistReviewerFailure(runDir, request, stage, error, threadId = null) {
++  const safe = sanitizedError(error);
++  const failure = { ...request, status: "REVIEW_FAILED", failure_stage: stage,
++    error_code: safe.code, error_message: safe.message, thread_id: threadId,
++    observed_model: null, model_verification: "UNVERIFIED",
++    actual_astra_invocation_verified: false, scientific_acceptance: "NOT_PERFORMED" };
++  try {
++    await jsonNew(path.join(runDir, "codex-review-failure.json"), failure);
++  } catch (receiptError) {
++    // A receipt-storage problem must be visible, but cannot erase the original error.
++    const combined = new Error(`${safe.message}; failure receipt: ${sanitizeMessage(receiptError.message)}`);
++    combined.code = "FAILURE_RECEIPT_WRITE_FAILED";
++    throw combined;
++  }
++}
++
++export function buildReviewerOptions(workingDirectory) {
++  if (typeof workingDirectory !== "string" || !path.isAbsolute(workingDirectory)) {
++    throw Object.assign(new Error("Reviewer working directory must be absolute"), { code: "INVALID_REVIEW_DIRECTORY" });
++  }
++  return Object.freeze({ model: "gpt-6-astra", workingDirectory,
++    sandboxMode: "read-only", approvalPolicy: "never", networkAccessEnabled: false,
++    webSearchMode: "disabled", modelReasoningEffort: "xhigh" });
++}
++
++function resolveSdk() {
++  if (typeof import.meta.resolve !== "function") {
++    throw Object.assign(new Error("ESM resolution requires Node.js 18.19+; SDK was not upgraded"), { code: "ESM_RESOLVER_UNAVAILABLE" });
++  }
++  return import.meta.resolve("@openai/codex-sdk");
++}
++
++async function readMetadata(entry) {
++  const file = path.join(path.dirname(fileURLToPath(entry)), "..", "package.json");
++  const metadata = JSON.parse(await readFile(file, "utf8"));
++  if (metadata.name !== "@openai/codex-sdk") {
++    throw Object.assign(new Error("Resolved package is not @openai/codex-sdk"), { code: "SDK_METADATA_MISMATCH" });
++  }
++  return metadata;
++}
++
++async function findCli(entry) {
++  const candidates = [];
++  if (process.env.CODEX_CLI_PATH) candidates.push(process.env.CODEX_CLI_PATH);
++  else if (process.platform === "win32") {
++    const modules = path.resolve(path.dirname(fileURLToPath(entry)), "..", "..");
++    const suffix = path.join("vendor", "x86_64-pc-windows-msvc", "bin", "codex.exe");
++    candidates.push(path.join(modules, "codex-win32-x64", suffix));
++    for (const item of await readdir(modules, { withFileTypes: true })) {
++      if (item.isDirectory() && item.name.startsWith(".codex-win32-x64-")) candidates.push(path.join(modules, item.name, suffix));
++    }
++  } else return { path: null, version: null, probes: [], status: "SDK_DEFAULT_NOT_PROBED" };
++  const probes = [];
++  for (const file of candidates) {
++    try {
++      const info = await stat(file);
++      if (!info.isFile()) throw Object.assign(new Error("CLI path is not a file"), { code: "INVALID_CLI_FILE" });
++      const result = spawnSync(file, ["--version"], { encoding: "utf8", timeout: 5000, windowsHide: true });
++      if (result.status === 0 && result.stdout?.startsWith("codex-cli ")) {
++        probes.push({ path: file, status: "VERSION_PROBED", version: result.stdout.trim() });
++        return { path: file, version: result.stdout.trim(), probes, status: "VERSION_PROBED" };
++      }
++      probes.push({ path: file, status: "UNUSABLE", error_code: result.error?.code ?? "CLI_VERSION_FAILED" });
++    } catch (error) { probes.push({ path: file, status: "UNUSABLE", error_code: error.code ?? "CLI_PROBE_FAILED" }); }
++  }
++  throw Object.assign(new Error("No configured/local CLI passed the bounded --version probe"), { code: "CLI_UNAVAILABLE" });
++}
++
++// This function never calls run/runStreamed. startThread only constructs the SDK object.
++// Overrides are for fault-injection tests and always produce OFFLINE_TEST_DOUBLE receipts.
++export async function prepareReviewer({ runDir, workingDirectory, taskPath = null, candidatePaths = [] }, overrides) {
++  const deps = { resolveSdk, readMetadata, importSdk: (entry) => import(entry), findCli,
++    buildOptions: buildReviewerOptions,
++    createClient: (Codex, cli) => new Codex(cli.path ? { codexPathOverride: cli.path } : undefined),
++    createThread: (client, options) => client.startThread(options), ...overrides };
++  const request = { schema_version: 2,
++    evidence_mode: overrides ? "OFFLINE_TEST_DOUBLE" : "REAL_SDK_INITIALIZATION",
++    requested_model: "gpt-6-astra", requested_reasoning_effort: "xhigh", reasoning_effort: "xhigh",
++    sdk_version: null, observed_model: null, model_verification: "UNVERIFIED",
++    actual_astra_invocation_verified: false, candidate_compatible_with_astra: "NOT_YET_CHECKED",
++    scientific_acceptance: "NOT_PERFORMED",
++    sandbox_mode: "read-only", approval_policy: "never", network_access_enabled: false,
++    web_search_mode: "disabled", task_file: taskPath, candidate_files: candidatePaths };
++  let stage = "REQUEST_RECEIPT";
++  const requestPath = path.join(runDir, "codex-review-request.json");
++  try {
++    await jsonNew(requestPath, { ...request, status: "REQUEST_PREPARED" });
++    stage = "SDK_RESOLUTION";
++    const sdkEntry = await deps.resolveSdk();
++    stage = "SDK_METADATA";
++    request.sdk_version = (await deps.readMetadata(sdkEntry)).version ?? null;
++    stage = "SDK_IMPORT";
++    const { Codex } = await deps.importSdk(sdkEntry);
++    stage = "CLI_RESOLUTION";
++    const cli = await deps.findCli(sdkEntry);
++    request.cli_override_path = cli.path ?? null;
++    request.cli_version = cli.version ?? null;
++    request.cli_version_status = cli.version ? "VERSION_PROBED" : "NOT_VERIFIED";
++    request.cli_probes = cli.probes ?? [];
++    stage = "REVIEWER_CONFIG";
++    const reviewOptions = deps.buildOptions(workingDirectory);
++    stage = "CLIENT_INITIALIZATION";
++    const client = deps.createClient(Codex, cli);
++    stage = "THREAD_CONFIGURATION";
++    const thread = deps.createThread(client, reviewOptions);
++    request.candidate_compatible_with_astra = overrides ? "TEST_DOUBLE_ONLY" : "OFFLINE_INITIALIZATION_ONLY";
++    stage = "INITIALIZATION_RECEIPT";
++    await jsonNew(path.join(runDir, "codex-review-initialization.json"), {
++      ...request, status: "INITIALIZATION_COMPLETE_NO_MODEL_CALL", review_options: reviewOptions,
++      thread_id: thread.id ?? null, model_call_started: false, sdk_entry: sdkEntry,
++    });
++    return { thread, request, requestPath, reviewOptions };
++  } catch (error) {
++    await persistReviewerFailure(runDir, request, stage, error);
++    throw sanitizedError(error);
++  }
++}

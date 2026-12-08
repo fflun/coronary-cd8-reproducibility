@@ -1,0 +1,50 @@
+--- review_adapter
++++ execution_adapter
+@@ -1,3 +1,4 @@
++sha_file <- function(p) { con<-file(p,'rb'); on.exit(close(con)); digest::digest(readBin(con,'raw',n=file.info(p)$size),algo='sha256',serialize=FALSE) }
+ # REVIEW ONLY: sourcing this file defines functions; it performs no analysis.
+ # Reuses existing project run_sets/family_BH and Cai-adapted runGSEA unchanged.
+ # Sole functional changes: explicit four-cohort catalog and chosen BH family,
+@@ -22,7 +23,7 @@
+   validate_review(cfg)
+   pre <- jsonlite::read_json(environment_receipt,simplifyVector=TRUE)
+   stopifnot(identical(pre$status,'PASS'), identical(pre$real_research_reads,0L),
+-            identical(pre$config_sha256,digest::digest(file=reviewed_config,algo='sha256')))
++            identical(pre$config_sha256,sha_file(reviewed_config)))
+   vers<-c(fgsea='1.36.2',BiocParallel='1.44.0')
+   stopifnot(all(vapply(names(vers),function(p)as.character(packageVersion(p)),character(1))==vers))
+   Sys.setenv(OMP_NUM_THREADS=1,OPENBLAS_NUM_THREADS=1,MKL_NUM_THREADS=1)
+@@ -34,7 +35,7 @@
+   check_hash<-function(relative) {
+     ix<-match(relative,manifest$path);stopifnot(!is.na(ix))
+     path<-file.path(project,relative)
+-    stopifnot(identical(digest::digest(file=path,algo='sha256'),manifest$sha256_before[ix]))
++    stopifnot(identical(sha_file(path),manifest$sha256_before[ix]))
+     path
+   }
+   catalog<-jsonlite::read_json(file.path(task_dir,'inputs/ANALYSIS_CATALOG.json'),simplifyVector=TRUE)
+@@ -60,8 +61,23 @@
+     stopifnot(length(v)>0,all(is.finite(v)),!anyNA(names(v)),all(nzchar(names(v))),!anyDuplicated(names(v)))
+     v
+   })
++  stopifnot(identical(cfg$selected_family,'WITHIN_COHORT6'),cfg$BH_planned_n_per_cohort==6,
++            identical(as.integer(lengths(ranks)),as.integer(cfg$expected_rank_n)))
+   dir.create(destination)
+-  ans<-do.call(rbind,lapply(seq_len(nrow(cat)),function(i)run_sets(ranks[[i]],sets,cat$analysis_id[i])))
++  ans<-do.call(rbind,lapply(seq_len(nrow(cat)),function(i) {
++    id<-cat$analysis_id[i]
++    jsonlite::write_json(list(status='STARTED',analysis_id=id,time=as.character(Sys.time()),pid=Sys.getpid(),
++      input_genes=length(ranks[[i]]),planned_sets=6,config_sha256=sha_file(reviewed_config)),
++      file.path(destination,paste0(id,'_STARTED.json')),auto_unbox=TRUE,pretty=TRUE)
++    cat('GSEA START ',id,' ',as.character(Sys.time()),'\n',sep='');flush.console()
++    d<-run_sets(ranks[[i]],sets,id)
++    stopifnot(nrow(d)==6)
++    write.csv(d,file.path(destination,paste0(id,'_raw_six.csv')),row.names=FALSE,na='NA')
++    jsonlite::write_json(list(status='COMPLETE',analysis_id=id,time=as.character(Sys.time()),
++      planned_sets=6,tested_sets=sum(d$eligible)),file.path(destination,paste0(id,'_COMPLETE.json')),auto_unbox=TRUE,pretty=TRUE)
++    cat('GSEA COMPLETE ',id,'\n',sep='');flush.console()
++    d
++  }))
+   if(cfg$selected_family=='GLOBAL24')ans<-family_BH(ans)
+   else ans<-do.call(rbind,lapply(split(ans,ans$analysis_id),family_BH))
+   ans$selected_family<-cfg$selected_family

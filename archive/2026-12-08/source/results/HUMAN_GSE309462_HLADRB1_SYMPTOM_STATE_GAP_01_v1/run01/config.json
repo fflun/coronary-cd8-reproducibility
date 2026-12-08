@@ -1,0 +1,322 @@
+{
+  "task": "HUMAN-GSE309462-HLADRB1-SYMPTOM-STATE-GAP-01",
+  "parent": "/home/data/t130627/coronary_Tcell/atlas/results/HUMAN_GSE309462_INDEPENDENT_QC_CD8_ENTRY_01_v1/run01",
+  "eligibility": [
+    {
+      "sample": "Sample1",
+      "GSM": "GSM9267732",
+      "group": "symptomatic",
+      "n_memory": 68,
+      "n_cytotoxic": 4,
+      "include_ge5": false,
+      "include_ge3": true,
+      "archive": "/home/data/t130627/coronary_Tcell/atlas/results/HUMAN_GSE309462_INDEPENDENT_QC_CD8_ENTRY_01_v1/run01/input/sources/GSM9267732_Sample1.tar.gz",
+      "archive_sha256": "f45c7c8b0370b61bbf17492506dec10dda5c9cbb60261c8a25ada33331cbb82a"
+    },
+    {
+      "sample": "Sample2",
+      "GSM": "GSM9267733",
+      "group": "symptomatic",
+      "n_memory": 48,
+      "n_cytotoxic": 13,
+      "include_ge5": true,
+      "include_ge3": true,
+      "archive": "/home/data/t130627/coronary_Tcell/atlas/results/HUMAN_GSE309462_INDEPENDENT_QC_CD8_ENTRY_01_v1/run01/input/sources/GSM9267733_Sample2.tar.gz",
+      "archive_sha256": "cbe5eb42ef32180d92da54216aa3ce0e5387555015da4f30e29f3e3d41a72093"
+    },
+    {
+      "sample": "Sample3",
+      "GSM": "GSM9267734",
+      "group": "symptomatic",
+      "n_memory": 399,
+      "n_cytotoxic": 64,
+      "include_ge5": true,
+      "include_ge3": true,
+      "archive": "/home/data/t130627/coronary_Tcell/atlas/results/HUMAN_GSE309462_INDEPENDENT_QC_CD8_ENTRY_01_v1/run01/input/sources/GSM9267734_Sample3.tar.gz",
+      "archive_sha256": "efd2531964e11a627df814fd3720d26df0ad3fe608231b8e1c045713a9d1744b"
+    },
+    {
+      "sample": "Sample4",
+      "GSM": "GSM9267735",
+      "group": "symptomatic",
+      "n_memory": 177,
+      "n_cytotoxic": 28,
+      "include_ge5": true,
+      "include_ge3": true,
+      "archive": "/home/data/t130627/coronary_Tcell/atlas/results/HUMAN_GSE309462_INDEPENDENT_QC_CD8_ENTRY_01_v1/run01/input/sources/GSM9267735_Sample4.tar.gz",
+      "archive_sha256": "17242e9deab8115a1c73ff74e5421b7f868e7e7464dd0411a27daca02f9bb534"
+    },
+    {
+      "sample": "Sample5",
+      "GSM": "GSM9267736",
+      "group": "symptomatic",
+      "n_memory": 297,
+      "n_cytotoxic": 26,
+      "include_ge5": true,
+      "include_ge3": true,
+      "archive": "/home/data/t130627/coronary_Tcell/atlas/results/HUMAN_GSE309462_INDEPENDENT_QC_CD8_ENTRY_01_v1/run01/input/sources/GSM9267736_Sample5.tar.gz",
+      "archive_sha256": "aa558f46a8d3d04ceabb8319293e46e97bfa55eb353be4aa09a64f3accaba790"
+    },
+    {
+      "sample": "Sample6",
+      "GSM": "GSM9267737",
+      "group": "symptomatic",
+      "n_memory": 14,
+      "n_cytotoxic": 13,
+      "include_ge5": true,
+      "include_ge3": true,
+      "archive": "/home/data/t130627/coronary_Tcell/atlas/results/HUMAN_GSE309462_INDEPENDENT_QC_CD8_ENTRY_01_v1/run01/input/sources/GSM9267737_Sample6.tar.gz",
+      "archive_sha256": "7d76549cae3517fcac7beb39f688add2c9d99beb4509d6bc2579c2b74e7e73b2"
+    },
+    {
+      "sample": "Sample7",
+      "GSM": "GSM9267738",
+      "group": "asymptomatic",
+      "n_memory": 10,
+      "n_cytotoxic": 13,
+      "include_ge5": true,
+      "include_ge3": true,
+      "archive": "/home/data/t130627/coronary_Tcell/atlas/results/HUMAN_GSE309462_INDEPENDENT_QC_CD8_ENTRY_01_v1/run01/input/sources/GSM9267738_Sample7.tar.gz",
+      "archive_sha256": "e43bd59b91b717eac70d5abc37df28e039cb8b01cae9de4cea10733aa6079883"
+    },
+    {
+      "sample": "Sample8",
+      "GSM": "GSM9267739",
+      "group": "asymptomatic",
+      "n_memory": 60,
+      "n_cytotoxic": 15,
+      "include_ge5": true,
+      "include_ge3": true,
+      "archive": "/home/data/t130627/coronary_Tcell/atlas/results/HUMAN_GSE309462_INDEPENDENT_QC_CD8_ENTRY_01_v1/run01/input/sources/GSM9267739_Sample8.tar.gz",
+      "archive_sha256": "a58a538536d609e4eaeb3e37ed299b402912a14429385976ff1334d9441380cf"
+    },
+    {
+      "sample": "Sample9",
+      "GSM": "GSM9267740",
+      "group": "asymptomatic",
+      "n_memory": 61,
+      "n_cytotoxic": 23,
+      "include_ge5": true,
+      "include_ge3": true,
+      "archive": "/home/data/t130627/coronary_Tcell/atlas/results/HUMAN_GSE309462_INDEPENDENT_QC_CD8_ENTRY_01_v1/run01/input/sources/GSM9267740_Sample9.tar.gz",
+      "archive_sha256": "3a4331e9cd3c2ee966c614b6335bab5fad02cc2cc15abec782d6dab90eabd7f9"
+    },
+    {
+      "sample": "Sample10",
+      "GSM": "GSM9267741",
+      "group": "asymptomatic",
+      "n_memory": 14,
+      "n_cytotoxic": 2,
+      "include_ge5": false,
+      "include_ge3": false,
+      "archive": "/home/data/t130627/coronary_Tcell/atlas/results/HUMAN_GSE309462_INDEPENDENT_QC_CD8_ENTRY_01_v1/run01/input/sources/GSM9267741_Sample10.tar.gz",
+      "archive_sha256": "2a966234ae1dc74873aa7b4f90322221bb232436b4e1ba1859900e484eb55680"
+    },
+    {
+      "sample": "Sample11",
+      "GSM": "GSM9267742",
+      "group": "asymptomatic",
+      "n_memory": 73,
+      "n_cytotoxic": 7,
+      "include_ge5": true,
+      "include_ge3": true,
+      "archive": "/home/data/t130627/coronary_Tcell/atlas/results/HUMAN_GSE309462_INDEPENDENT_QC_CD8_ENTRY_01_v1/run01/input/sources/GSM9267742_Sample11.tar.gz",
+      "archive_sha256": "efeecc2fdbe505c77d386352d27d9a9516ccf0e71b9fff225f4b40345baed428"
+    },
+    {
+      "sample": "Sample12",
+      "GSM": "GSM9267743",
+      "group": "asymptomatic",
+      "n_memory": 19,
+      "n_cytotoxic": 5,
+      "include_ge5": true,
+      "include_ge3": true,
+      "archive": "/home/data/t130627/coronary_Tcell/atlas/results/HUMAN_GSE309462_INDEPENDENT_QC_CD8_ENTRY_01_v1/run01/input/sources/GSM9267743_Sample12.tar.gz",
+      "archive_sha256": "37142d97073616a6c62bc2cdbc628f2c8ae2e6cf82fa829605fef7b18f05560c"
+    }
+  ],
+  "protected_remote": [
+    {
+      "path": "/home/data/t130627/coronary_Tcell/atlas/results/HUMAN_GSE309462_INDEPENDENT_QC_CD8_ENTRY_01_v1/run01/input/sources/GSM9267732_Sample1.tar.gz",
+      "sha256": "f45c7c8b0370b61bbf17492506dec10dda5c9cbb60261c8a25ada33331cbb82a",
+      "bytes": 74021214
+    },
+    {
+      "path": "/home/data/t130627/coronary_Tcell/atlas/results/HUMAN_GSE309462_INDEPENDENT_QC_CD8_ENTRY_01_v1/run01/outputs/Sample1/cell_entry_evidence.csv",
+      "sha256": "d53d18e71035f8cffaa0b905421eee61b4698257d64a3547121b25845551b2c4",
+      "bytes": 7052612
+    },
+    {
+      "path": "/home/data/t130627/coronary_Tcell/atlas/results/HUMAN_GSE309462_INDEPENDENT_QC_CD8_ENTRY_01_v1/run01/outputs/Sample1/complete.json",
+      "sha256": "791166944e09b25d55b74b87da98b8c6aadac4ba45983bcbf372aec711ff76c4",
+      "bytes": 4087
+    },
+    {
+      "path": "/home/data/t130627/coronary_Tcell/atlas/results/HUMAN_GSE309462_INDEPENDENT_QC_CD8_ENTRY_01_v1/run01/input/sources/GSM9267733_Sample2.tar.gz",
+      "sha256": "cbe5eb42ef32180d92da54216aa3ce0e5387555015da4f30e29f3e3d41a72093",
+      "bytes": 54282969
+    },
+    {
+      "path": "/home/data/t130627/coronary_Tcell/atlas/results/HUMAN_GSE309462_INDEPENDENT_QC_CD8_ENTRY_01_v1/run01/outputs/Sample2/cell_entry_evidence.csv",
+      "sha256": "1cbcb81528032363f90394e6586eee2d26afdd8e0411f7d58a740ef7911d10ce",
+      "bytes": 6161423
+    },
+    {
+      "path": "/home/data/t130627/coronary_Tcell/atlas/results/HUMAN_GSE309462_INDEPENDENT_QC_CD8_ENTRY_01_v1/run01/outputs/Sample2/complete.json",
+      "sha256": "23861e253ab29d4993ab84e9d23f39b664f95ca91c39866bb908d8fc71eac132",
+      "bytes": 4090
+    },
+    {
+      "path": "/home/data/t130627/coronary_Tcell/atlas/results/HUMAN_GSE309462_INDEPENDENT_QC_CD8_ENTRY_01_v1/run01/input/sources/GSM9267734_Sample3.tar.gz",
+      "sha256": "efd2531964e11a627df814fd3720d26df0ad3fe608231b8e1c045713a9d1744b",
+      "bytes": 62532317
+    },
+    {
+      "path": "/home/data/t130627/coronary_Tcell/atlas/results/HUMAN_GSE309462_INDEPENDENT_QC_CD8_ENTRY_01_v1/run01/outputs/Sample3/cell_entry_evidence.csv",
+      "sha256": "52cb23bf6631e8ca7cd49c8392da8819994290512a4d0695bcb224a5ee5fcbba",
+      "bytes": 6779397
+    },
+    {
+      "path": "/home/data/t130627/coronary_Tcell/atlas/results/HUMAN_GSE309462_INDEPENDENT_QC_CD8_ENTRY_01_v1/run01/outputs/Sample3/complete.json",
+      "sha256": "2e8757a8715c25aa16f16bb253c85c32244d9cfe0ded6c064c1de116275cfd6e",
+      "bytes": 4106
+    },
+    {
+      "path": "/home/data/t130627/coronary_Tcell/atlas/results/HUMAN_GSE309462_INDEPENDENT_QC_CD8_ENTRY_01_v1/run01/input/sources/GSM9267735_Sample4.tar.gz",
+      "sha256": "17242e9deab8115a1c73ff74e5421b7f868e7e7464dd0411a27daca02f9bb534",
+      "bytes": 31834102
+    },
+    {
+      "path": "/home/data/t130627/coronary_Tcell/atlas/results/HUMAN_GSE309462_INDEPENDENT_QC_CD8_ENTRY_01_v1/run01/outputs/Sample4/cell_entry_evidence.csv",
+      "sha256": "396e1cc9770a5e4c9bec671732e0861ea70f564a39be8c745c87fc745b497785",
+      "bytes": 3457951
+    },
+    {
+      "path": "/home/data/t130627/coronary_Tcell/atlas/results/HUMAN_GSE309462_INDEPENDENT_QC_CD8_ENTRY_01_v1/run01/outputs/Sample4/complete.json",
+      "sha256": "8a655bd852760af69262c0c1ce6323208c8badd40b515142b87f3a8d1d346cfa",
+      "bytes": 4089
+    },
+    {
+      "path": "/home/data/t130627/coronary_Tcell/atlas/results/HUMAN_GSE309462_INDEPENDENT_QC_CD8_ENTRY_01_v1/run01/input/sources/GSM9267736_Sample5.tar.gz",
+      "sha256": "aa558f46a8d3d04ceabb8319293e46e97bfa55eb353be4aa09a64f3accaba790",
+      "bytes": 65822584
+    },
+    {
+      "path": "/home/data/t130627/coronary_Tcell/atlas/results/HUMAN_GSE309462_INDEPENDENT_QC_CD8_ENTRY_01_v1/run01/outputs/Sample5/cell_entry_evidence.csv",
+      "sha256": "ea12399588dcfac2b0743f203dd38ffb3266c770c5a25f8609e14cab0210de96",
+      "bytes": 7925710
+    },
+    {
+      "path": "/home/data/t130627/coronary_Tcell/atlas/results/HUMAN_GSE309462_INDEPENDENT_QC_CD8_ENTRY_01_v1/run01/outputs/Sample5/complete.json",
+      "sha256": "5da5cabd125ab53c04e8874960ce0ed056cd9fa14c81ba2a14dac28cd714ad37",
+      "bytes": 4098
+    },
+    {
+      "path": "/home/data/t130627/coronary_Tcell/atlas/results/HUMAN_GSE309462_INDEPENDENT_QC_CD8_ENTRY_01_v1/run01/input/sources/GSM9267737_Sample6.tar.gz",
+      "sha256": "7d76549cae3517fcac7beb39f688add2c9d99beb4509d6bc2579c2b74e7e73b2",
+      "bytes": 22471800
+    },
+    {
+      "path": "/home/data/t130627/coronary_Tcell/atlas/results/HUMAN_GSE309462_INDEPENDENT_QC_CD8_ENTRY_01_v1/run01/outputs/Sample6/cell_entry_evidence.csv",
+      "sha256": "2952e06bacb9d8a83937fd0271fda25da0a0921eaaf3632485c2c82602f25661",
+      "bytes": 2831142
+    },
+    {
+      "path": "/home/data/t130627/coronary_Tcell/atlas/results/HUMAN_GSE309462_INDEPENDENT_QC_CD8_ENTRY_01_v1/run01/outputs/Sample6/complete.json",
+      "sha256": "83577e1fd209162a6135b981494b7d3e867f0548cec9680ad344297bf2c7f755",
+      "bytes": 4075
+    },
+    {
+      "path": "/home/data/t130627/coronary_Tcell/atlas/results/HUMAN_GSE309462_INDEPENDENT_QC_CD8_ENTRY_01_v1/run01/input/sources/GSM9267738_Sample7.tar.gz",
+      "sha256": "e43bd59b91b717eac70d5abc37df28e039cb8b01cae9de4cea10733aa6079883",
+      "bytes": 31323488
+    },
+    {
+      "path": "/home/data/t130627/coronary_Tcell/atlas/results/HUMAN_GSE309462_INDEPENDENT_QC_CD8_ENTRY_01_v1/run01/outputs/Sample7/cell_entry_evidence.csv",
+      "sha256": "bd673dc81ca9c283c344e54879fbe652032498b4d7cdeede4e04c3f3ba0a8bb1",
+      "bytes": 3391074
+    },
+    {
+      "path": "/home/data/t130627/coronary_Tcell/atlas/results/HUMAN_GSE309462_INDEPENDENT_QC_CD8_ENTRY_01_v1/run01/outputs/Sample7/complete.json",
+      "sha256": "a37de136cc81f849e8e7fad0223520efb54c2884935dff417060f8e178a45d17",
+      "bytes": 4080
+    },
+    {
+      "path": "/home/data/t130627/coronary_Tcell/atlas/results/HUMAN_GSE309462_INDEPENDENT_QC_CD8_ENTRY_01_v1/run01/input/sources/GSM9267739_Sample8.tar.gz",
+      "sha256": "a58a538536d609e4eaeb3e37ed299b402912a14429385976ff1334d9441380cf",
+      "bytes": 29647557
+    },
+    {
+      "path": "/home/data/t130627/coronary_Tcell/atlas/results/HUMAN_GSE309462_INDEPENDENT_QC_CD8_ENTRY_01_v1/run01/outputs/Sample8/cell_entry_evidence.csv",
+      "sha256": "cbc57dc2a0211b445149e4b9b12d7b45b6f002025c576900fcb481f694f70cec",
+      "bytes": 4336122
+    },
+    {
+      "path": "/home/data/t130627/coronary_Tcell/atlas/results/HUMAN_GSE309462_INDEPENDENT_QC_CD8_ENTRY_01_v1/run01/outputs/Sample8/complete.json",
+      "sha256": "608bf8096bf335f628643fd2057eccb352867a9f5f2563741d285b361e016c98",
+      "bytes": 4083
+    },
+    {
+      "path": "/home/data/t130627/coronary_Tcell/atlas/results/HUMAN_GSE309462_INDEPENDENT_QC_CD8_ENTRY_01_v1/run01/input/sources/GSM9267740_Sample9.tar.gz",
+      "sha256": "3a4331e9cd3c2ee966c614b6335bab5fad02cc2cc15abec782d6dab90eabd7f9",
+      "bytes": 61934420
+    },
+    {
+      "path": "/home/data/t130627/coronary_Tcell/atlas/results/HUMAN_GSE309462_INDEPENDENT_QC_CD8_ENTRY_01_v1/run01/outputs/Sample9/cell_entry_evidence.csv",
+      "sha256": "c97eed1e6682c0ced83a038c5faecef045e771727cd56ac80e5866319655b297",
+      "bytes": 4235831
+    },
+    {
+      "path": "/home/data/t130627/coronary_Tcell/atlas/results/HUMAN_GSE309462_INDEPENDENT_QC_CD8_ENTRY_01_v1/run01/outputs/Sample9/complete.json",
+      "sha256": "99384e8a7d90080ae976bc5075e7baaeabe328c0c1330d77c0bbb0d6b9ea2a6b",
+      "bytes": 4081
+    },
+    {
+      "path": "/home/data/t130627/coronary_Tcell/atlas/results/HUMAN_GSE309462_INDEPENDENT_QC_CD8_ENTRY_01_v1/run01/input/sources/GSM9267741_Sample10.tar.gz",
+      "sha256": "2a966234ae1dc74873aa7b4f90322221bb232436b4e1ba1859900e484eb55680",
+      "bytes": 14305578
+    },
+    {
+      "path": "/home/data/t130627/coronary_Tcell/atlas/results/HUMAN_GSE309462_INDEPENDENT_QC_CD8_ENTRY_01_v1/run01/outputs/Sample10/cell_entry_evidence.csv",
+      "sha256": "9f753d649c598442e3e555ee69cc7912e3407c63d399486f749c94316c384db6",
+      "bytes": 2206515
+    },
+    {
+      "path": "/home/data/t130627/coronary_Tcell/atlas/results/HUMAN_GSE309462_INDEPENDENT_QC_CD8_ENTRY_01_v1/run01/outputs/Sample10/complete.json",
+      "sha256": "594e2d0dafc2038b004ab1a184dae699819d93b03ae61853a761cc8c122e06a6",
+      "bytes": 4075
+    },
+    {
+      "path": "/home/data/t130627/coronary_Tcell/atlas/results/HUMAN_GSE309462_INDEPENDENT_QC_CD8_ENTRY_01_v1/run01/input/sources/GSM9267742_Sample11.tar.gz",
+      "sha256": "efeecc2fdbe505c77d386352d27d9a9516ccf0e71b9fff225f4b40345baed428",
+      "bytes": 40524960
+    },
+    {
+      "path": "/home/data/t130627/coronary_Tcell/atlas/results/HUMAN_GSE309462_INDEPENDENT_QC_CD8_ENTRY_01_v1/run01/outputs/Sample11/cell_entry_evidence.csv",
+      "sha256": "f4fad62a9a1f0d496106b2be2b1f893574b759640b3e1d1332a24ea533cf6296",
+      "bytes": 4388153
+    },
+    {
+      "path": "/home/data/t130627/coronary_Tcell/atlas/results/HUMAN_GSE309462_INDEPENDENT_QC_CD8_ENTRY_01_v1/run01/outputs/Sample11/complete.json",
+      "sha256": "07d741ff1bedf5958855f17e14396623238751446e5405ebb2b8c1f2fc84a98c",
+      "bytes": 4088
+    },
+    {
+      "path": "/home/data/t130627/coronary_Tcell/atlas/results/HUMAN_GSE309462_INDEPENDENT_QC_CD8_ENTRY_01_v1/run01/input/sources/GSM9267743_Sample12.tar.gz",
+      "sha256": "37142d97073616a6c62bc2cdbc628f2c8ae2e6cf82fa829605fef7b18f05560c",
+      "bytes": 19533538
+    },
+    {
+      "path": "/home/data/t130627/coronary_Tcell/atlas/results/HUMAN_GSE309462_INDEPENDENT_QC_CD8_ENTRY_01_v1/run01/outputs/Sample12/cell_entry_evidence.csv",
+      "sha256": "7b2c794125cf8dce71a95225bd0c96db50efc6153eeda4d9f9c30368ebe81d24",
+      "bytes": 3316649
+    },
+    {
+      "path": "/home/data/t130627/coronary_Tcell/atlas/results/HUMAN_GSE309462_INDEPENDENT_QC_CD8_ENTRY_01_v1/run01/outputs/Sample12/complete.json",
+      "sha256": "f9c1cd80978b897f28589c33ccd5faae51c8dec00d07904a8f8cac65d286c7bd",
+      "bytes": 4080
+    }
+  ],
+  "script_sha256": "43332841ea3cb2372abd37feb4eb058d816bcb4aee7fabc6f47278963188ff58",
+  "taskbook_sha256": "59ed9ff7053b09b15ef48abab88e2d762e2ba72c79c9e29cc1b41eb0745d3c38"
+}

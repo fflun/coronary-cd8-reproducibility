@@ -1,0 +1,10 @@
+suppressPackageStartupMessages(library(Seurat))
+t <- readRDS("/home/data/t130627/coronary_Tcell/GSE314596_TCells_annotated.rds")
+cat("SeuratObject Version:", SeuratObject::Version(t), "\n")
+cat("Version >= '5.0' comparison:", SeuratObject::Version(t) >= "5.0", "\n")
+cat("LayerData exists:", exists("LayerData", where = asNamespace("SeuratObject")), "\n")
+cat("Layers:", paste(Layers(t), collapse = ", "), "\n")
+test_counts <- tryCatch(LayerData(t, assay = "RNA", layer = "counts"),
+                        error = function(e) paste("ERROR:", conditionMessage(e)))
+cat("LayerData class:", class(test_counts)[1], "\n")
+cat("dim:", paste(dim(test_counts), collapse = " x "), "\n")

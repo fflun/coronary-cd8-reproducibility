@@ -1,0 +1,56 @@
+{
+  "status": "REVIEWED_FOR_EXECUTION",
+  "approved": true,
+  "selected_family": "WITHIN_COHORT6",
+  "analysis_ids": [
+    "GSE253903_ABref_C1",
+    "GSE246315",
+    "GSE314596",
+    "GSE196943"
+  ],
+  "sets_source": "reports/planning/HUMAN_CD8_IFN_FOLLOWUP_DESIGN_01_v1/PROPOSED_SENSITIVITY_SETS.json",
+  "new_DE_allowed": false,
+  "new_GSEA_authorized": true,
+  "parameters": {
+    "seed": 25390341,
+    "nperm": 10000,
+    "minSize": 5,
+    "maxSize": 500,
+    "scoreType": "std",
+    "gseaParam": 1,
+    "rank": "logFC descending then symbol",
+    "workers": 1
+  },
+  "family_options": [
+    {
+      "id": "WITHIN_COHORT6",
+      "planned_n": 6,
+      "groups": 4,
+      "interpretation": "six planned tests within each cohort; no global cross-cohort error claim"
+    },
+    {
+      "id": "GLOBAL24",
+      "planned_n": 24,
+      "groups": 1,
+      "interpretation": "all four cohorts times six planned sets"
+    }
+  ],
+  "untestable": "retain NA rows; no zero replacement; if selected, planned family size includes untestable rows as in existing sensitivity implementation",
+  "labels": "shared/gamma-only/alpha-only are set membership, not ligand specificity",
+  "gamma196_removed": [
+    "B2M",
+    "CCL5",
+    "GZMA",
+    "KLRK1"
+  ],
+  "old41_and_protein12_q_recalculated": false,
+  "BH_planned_n_per_cohort": 6,
+  "expected_rank_n": [
+    853,
+    3447,
+    1159,
+    6064
+  ],
+  "scope": "four RNA cohorts auxiliary A and B only; no DE, depth/state model, protein rerun, mapping, or receptor inference",
+  "authorized_at_utc": "2026-10-19T14:53:07.111292+00:00"
+}

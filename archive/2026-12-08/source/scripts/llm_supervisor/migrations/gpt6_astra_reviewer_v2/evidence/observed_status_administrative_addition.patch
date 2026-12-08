@@ -1,0 +1,16 @@
+--- baseline/STATUS.md
++++ observed/STATUS.md
+@@ -1,6 +1,13 @@
+ # 项目状态
+ 
+ 更新时间：2026-09-11
++
++## 2026-09-11 Human参考映射ENV-IR2技术返回验收
++
++- **`HUMAN-CD8-REFERENCE-MAP-01-ENV-IR2 = TECHNICAL RETURN ACCEPTED / ENVIRONMENT PRECHECK BLOCKED / SCIENCE NOT STARTED`。** 正式裁决`reports/HUMAN-CD8-REFERENCE-MAP-01-ENV-IR2_controller_return_adjudication_v1.md`。原执行者已返回并停止；下方AUTHORIZATION是历史时点，不代表仍运行。
++- Controller独立核32/32返回制品、202输入pre/post/验收时hash及13个源码包；用户三原件保留且无重新下载。SSH02成功暂存，但14个Windows反斜杠运输键在Linux成错误文件名，R无法读取正常路径清单、audit exit1。这是执行者跨平台接口错误，不是用户包缺失或科学失败。仅准备了保留式修复，未在远端应用。
++- SSH01/03认证前明确`Exceeded MaxStartups`，本周期3/3结束；本轮0安装/0toy/0RDS/0mapping。新增本机只读诊断16:42:16香港时间无所查SSH进程/相关TCP堆积，不倒推故障瞬间或断言具体服务器阈值。仍需实际接入条件核查，不刷新预算、不重复启动。
++- Human16323/11/127/473、原annotation/参数/名称适配锁及Mouse/C1保持，TARGET_IDENTITY未升级。唯一建议为先修POSIX暂存/消费接口并本地预检，接入可用后另行明确有界恢复；**本轮不派发新周期**。执行期STATUS hash `0a71a2c1f454df451ef4a240b67ff671197b8f2bb0229e423b0e895dbdb1bd0a`已核保全，本节仅验收后行政追加，新freeze绑定当前状态，不改写旧202输入。
+ 
+ ## 2026-09-11 Human参考映射ENV-IR2本地同版本依赖恢复授权
+ 

@@ -1,0 +1,76 @@
+{
+  "task": "HUMAN-CD8-GSE196943-VALIDATION-01",
+  "phase": "R3",
+  "authorization": "Explicit five-pair correction and fixed R2 reannotation; conditional AB readiness; no DE/GSEA",
+  "scope": "Published exact kept-set as QC starting point, original GEO counts, within-cohort lineage and memory annotation evidence; frozen AB preparation only after entry is resolved",
+  "cells_context": 21991,
+  "cells_atlas_CD8_candidate": 9380,
+  "patients": 10,
+  "source_counts": "/home/data/t130627/project_TLO/data_raw/ASCVD/unused/GSE196943_gz/GSE196943/GSE196943_counts_matrix.txt",
+  "counts_sha256": "3135ce081fda8328cc0539b1b423082ac2dac19aaf3fa00ca252714728d1ba02",
+  "source_gene_count": 23858,
+  "source_cell_count": 26352,
+  "counts_input": "ALL_ORIGINAL_GENES_NO_NEW_CELL_QC_NO_DECONTX",
+  "normalization": "log1p(10000*counts/full_gene_cell_UMI)",
+  "Harmony": false,
+  "Harmony_reason": "Single-study reannotation; donor/chemistry/biological variation confounded, no independently verified technical batch suitable for correction. Primary PCA preserves variation; report donor/chemistry concentration without claiming batch removal. No per-cell batch.",
+  "context": {
+    "hvg": 3000,
+    "PC": 30,
+    "k": 20,
+    "resolution": 0.4
+  },
+  "CD8_candidate": {
+    "hvg": 2500,
+    "PC": 30,
+    "k": 20,
+    "resolution": 0.4,
+    "sensitivity_resolutions": [
+      0.2,
+      0.6
+    ]
+  },
+  "clustering": "Seurat Louvain algorithm1 n.start10 n.iter10 seed20261019; same SNN with prune1/15; no selection between resolutions",
+  "UMAP": "uwot cosine,neighbors30,min.dist.3,seed20261019; visualization only",
+  "annotation": "Evidence review after marker tables; no hard-coded cluster IDs or old13 gates; individual zero-expression never purification",
+  "marker_ranking": "Reuse PhaseB descriptive mean-log-expression difference and detection; no hypothesis test",
+  "no_IFN_marker_panel": true,
+  "no_DoubletFinder": true,
+  "no_new_classifier": true,
+  "no_edgeR": true,
+  "no_GSEA": true,
+  "workers_total": 2,
+  "internal_threads": 1,
+  "CPU_total": 2,
+  "memory_budget_GiB": 16,
+  "resource_reason": "Sequential parsing/embedding to avoid duplicate loads; 2 isolated workers only independent cluster summaries",
+  "AB_entry": "Full accepted conventional CD8 cell-weighted ddof1 baseline; per-patient all-entry type7 quantiles, not memory-subset quantiles; source functions must remain unchanged",
+  "AB_reference": "Pre-AB evidence-supported naive/Tcm-like memory cluster(s); A+B vs C+U in same fixed reference background",
+  "minimum_candidate": 5,
+  "minimum_reference": 10,
+  "minimum_pairs": 6,
+  "minimum_df": 5,
+  "merged_gene_count": 23853,
+  "merge_pairs": [
+    [
+      "GNB2L1",
+      "RACK1"
+    ],
+    [
+      "ATP5E",
+      "ATP5F1E"
+    ],
+    [
+      "ATP5L",
+      "ATP5MG"
+    ],
+    [
+      "FYB",
+      "FYB1"
+    ],
+    [
+      "GLTSCR2",
+      "NOP53"
+    ]
+  ]
+}

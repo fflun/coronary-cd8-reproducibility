@@ -1,0 +1,186 @@
+{
+  "task": "HUMAN-CD8-FULLBACKGROUND-VALIDATION-01",
+  "authorized": true,
+  "authorization": "2026-10-19 user explicitly approved two original-model primary refits and full-background GSEA",
+  "cohorts": [
+    "GSE246315",
+    "GSE314596"
+  ],
+  "branches": {
+    "GSE246315": "P8",
+    "GSE314596": "P16"
+  },
+  "seed": 25390341,
+  "nperm": 10000,
+  "minSize": 5,
+  "maxSize": 500,
+  "scoreType": "std",
+  "gseaParam": 1,
+  "primary_family": "original fixed core17; BH eligible finite within cohort",
+  "supplementary_family": "original fixed all41; BH eligible finite within cohort; IFN uses this q",
+  "no_new_family": true,
+  "workers": 2,
+  "internal_threads": 1,
+  "total_memory_budget_GiB": 4,
+  "comparison": "A+B minus C+U; frozen RNA backgrounds",
+  "versions": {
+    "edgeR": "4.8.2",
+    "limma": "3.66.0",
+    "statmod": "1.5.2",
+    "fgsea": "1.36.2",
+    "BiocParallel": "1.44.0"
+  },
+  "scientific_runtime": "local reused MYC private R-library; actual preflight required",
+  "staged": [
+    {
+      "source": "reports\\planning\\HUMAN_CD8_FULLBACKGROUND_AND_GSE234077_PREP_20261019\\code\\paired_core.R",
+      "path": "code/paired_core.R",
+      "bytes": 892,
+      "sha256": "4e8eed3a9c25e978fb081a0a55b378ba0c96f2810ad86a1b4cdbc9cdda8dc5ba"
+    },
+    {
+      "source": "reports\\planning\\HUMAN_CD8_FULLBACKGROUND_AND_GSE234077_PREP_20261019\\code\\cai_runGSEA_adapted.R",
+      "path": "code/cai_runGSEA_adapted.R",
+      "bytes": 1135,
+      "sha256": "39e9bb1d7b419f40f60b46a46487fc085bc5ea71371c92f7b5447e21f50c3212"
+    },
+    {
+      "source": "reports\\planning\\HUMAN_CD8_FULLBACKGROUND_AND_GSE234077_PREP_20261019\\code\\original_paired_v1b.R",
+      "path": "code/original_paired_v1b.R",
+      "bytes": 9603,
+      "sha256": "ba2eb09b633ebba53a44255cf739e40e85403c71cd29511b7ba01b3f482629f1"
+    },
+    {
+      "source": "reports\\planning\\HUMAN_CD8_FULLBACKGROUND_AND_GSE234077_PREP_20261019\\code\\ATTRIBUTION.md",
+      "path": "code/ATTRIBUTION.md",
+      "bytes": 994,
+      "sha256": "7896e8077315687e7853553f2fbacd095d73436e1f4efc6fe11fbd8917aa7a5d"
+    },
+    {
+      "source": "results\\HUMAN_GSE314596_FROZEN_AB_PROGRAM_01_v1\\analysis01\\inputs\\gene_sets41.json",
+      "path": "inputs/gene_sets41.json",
+      "bytes": 53309,
+      "sha256": "00e03d6278efe0d4f4744d45c3180fc0038947f47223129c94e893caaa254336"
+    },
+    {
+      "source": "results\\HUMAN_GSE314596_FROZEN_AB_PROGRAM_01_v1\\analysis01\\inputs\\core17.csv",
+      "path": "inputs/core17.csv",
+      "bytes": 987,
+      "sha256": "07ea66aced48092db327ad1ebc11fb1f1c4425e08c76d211a0052396cf40b8ce"
+    },
+    {
+      "source": "results\\HUMAN_GSE246315_PATIENT_PAIRED_REPLICATION_01_v1\\run01\\input\\all_counts.csv.gz",
+      "path": "inputs/GSE246315/counts.csv.gz",
+      "bytes": 726354,
+      "sha256": "e3c3372b1b11eb58a261aab51705c1cce41564addb0bfc2dd4d7f60775172c6a"
+    },
+    {
+      "source": "results\\HUMAN_GSE246315_PATIENT_PAIRED_REPLICATION_01_v1\\run01\\input\\library_design.csv",
+      "path": "inputs/GSE246315/library_design.csv",
+      "bytes": 6579,
+      "sha256": "e91ed268086d52f3955de16be676422bc7b8730de8fc1ce2a456f9555ae6d847"
+    },
+    {
+      "source": "results\\HUMAN_GSE246315_PATIENT_PAIRED_REPLICATION_01_v1\\run01\\input\\definition.csv",
+      "path": "inputs/GSE246315/definition.csv",
+      "bytes": 3487,
+      "sha256": "87185d523d176ad623e4d14c7ba30135ad1938e048cb2dfb75a3cd8d2d2fa9ac"
+    },
+    {
+      "source": "results\\HUMAN_GSE246315_FROZEN_RULE_TRANSFER_01_v1\\run01\\patients\\GSM8393425\\features.tsv",
+      "path": "inputs/GSE246315/feature_map.tsv",
+      "bytes": 1382346,
+      "sha256": "b6ea38f9496b08201c2fbbdb5f833688e914bb84f99460f4d06a6ce4369eb666"
+    },
+    {
+      "source": "results\\HUMAN_GSE246315_FROZEN41_PROGRAM_REPLICATION_01_v1\\remote\\analysis\\P8\\all41.csv",
+      "path": "inputs/GSE246315/old_programs.csv",
+      "bytes": 10545,
+      "sha256": "0bb59c6b8a1af053e639256c117716da4e050e451bcc5790f1e21d337b511488"
+    },
+    {
+      "source": "results\\HUMAN_GSE246315_PATIENT_PAIRED_REPLICATION_01_v1\\run01\\remote_final\\analysis\\primary_filter_ledger.csv",
+      "path": "inputs/GSE246315/filter_ledger.csv",
+      "bytes": 1797459,
+      "sha256": "3bc66f822d7f29b775bb87ce8c067ddd29532e1273cd2f0fcc279b44f0d9fe65"
+    },
+    {
+      "source": "results\\HUMAN_GSE246315_PATIENT_PAIRED_REPLICATION_01_v1\\run01\\remote_final\\analysis\\P8\\parameters_before_fit.json",
+      "path": "inputs/GSE246315/old_parameters.json",
+      "bytes": 730,
+      "sha256": "ef0c3253b9a73db14c243a8c430bad2fd689a0de269f0b68cb29e0e2e66ee6da"
+    },
+    {
+      "source": "results\\HUMAN_GSE246315_PATIENT_PAIRED_REPLICATION_01_v1\\run01\\remote_final\\analysis\\P8\\design_matrix.csv",
+      "path": "inputs/GSE246315/old_design_matrix.csv",
+      "bytes": 1151,
+      "sha256": "0d980a3f1a40e0a7fdd1692b28c39a8f7b07255537618e28a28ad9590c4be238"
+    },
+    {
+      "source": "results\\HUMAN_GSE246315_PATIENT_PAIRED_REPLICATION_01_v1\\run01\\remote_final\\analysis\\P8\\library_QC.csv",
+      "path": "inputs/GSE246315/old_library_QC.csv",
+      "bytes": 2577,
+      "sha256": "c0bb5069d24599a49f123158629155970557325c4856ecfd1e9f40470da08f93"
+    },
+    {
+      "source": "results\\HUMAN_GSE246315_PATIENT_PAIRED_REPLICATION_01_v1\\run01\\remote_final\\analysis\\P8\\fixed853_effects.csv",
+      "path": "inputs/GSE246315/old853.csv",
+      "bytes": 220617,
+      "sha256": "f8da13596f67301459eb8dc0db1015fdb19192f4a1cbdb9b38098c8e12963f00"
+    },
+    {
+      "source": "results\\HUMAN_GSE314596_FROZEN_AB_PROGRAM_01_v1\\analysis01\\remote\\pseudobulk\\P16_full_counts.csv.gz",
+      "path": "inputs/GSE314596/counts.csv.gz",
+      "bytes": 484751,
+      "sha256": "32520b11bda02c41a7b350751793b3adc89f90cdcaf17672c25856b38b564a78"
+    },
+    {
+      "source": "results\\HUMAN_GSE314596_FROZEN_AB_PROGRAM_01_v1\\analysis01\\remote\\pseudobulk\\P16_design.csv",
+      "path": "inputs/GSE314596/library_design.csv",
+      "bytes": 2431,
+      "sha256": "a65968194ef3c356b4b3e14dc80ede471de0e1528cb4ea1207142508377dfa1c"
+    },
+    {
+      "source": "results\\HUMAN_GSE314596_FROZEN_AB_PROGRAM_01_v1\\analysis01\\inputs\\definition.csv",
+      "path": "inputs/GSE314596/definition.csv",
+      "bytes": 3411,
+      "sha256": "1f7522d8cad2718b238106f9865ef8b1544e28b30426a75c4450bb11c95989bf"
+    },
+    {
+      "source": "results\\HUMAN_GSE314596_FROZEN_AB_PROGRAM_01_v1\\analysis01\\remote\\programs\\P16\\all41.csv",
+      "path": "inputs/GSE314596/old_programs.csv",
+      "bytes": 10425,
+      "sha256": "4de65f3815b16b5fa85632f67ba480bd47904acca8a87af2a9cbb759210fd315"
+    },
+    {
+      "source": "results\\HUMAN_GSE314596_FROZEN_AB_PROGRAM_01_v1\\analysis01\\remote\\de\\primary_filter_ledger.csv",
+      "path": "inputs/GSE314596/filter_ledger.csv",
+      "bytes": 1635430,
+      "sha256": "000a58d7185036b585856524dbc97d886308eea9db4a2a7da7657516665888bd"
+    },
+    {
+      "source": "results\\HUMAN_GSE314596_FROZEN_AB_PROGRAM_01_v1\\analysis01\\remote\\de\\P16\\parameters_before_fit.json",
+      "path": "inputs/GSE314596/old_parameters.json",
+      "bytes": 651,
+      "sha256": "992dc3444ce8ae7365d7ef58555dfe37146045519d33a120cb6cac94ee11ac5c"
+    },
+    {
+      "source": "results\\HUMAN_GSE314596_FROZEN_AB_PROGRAM_01_v1\\analysis01\\remote\\de\\P16\\design_matrix.csv",
+      "path": "inputs/GSE314596/old_design_matrix.csv",
+      "bytes": 2305,
+      "sha256": "4c4333294d535706b34fa7886fc55341ccbe0573c156bfe91d0cade2bc2344fc"
+    },
+    {
+      "source": "results\\HUMAN_GSE314596_FROZEN_AB_PROGRAM_01_v1\\analysis01\\remote\\de\\P16\\library_QC.csv",
+      "path": "inputs/GSE314596/old_library_QC.csv",
+      "bytes": 3780,
+      "sha256": "9c60a4fc0ce363b6af8633c6efb8275753486c4921ffb4e34b6d929dc4617ab4"
+    },
+    {
+      "source": "results\\HUMAN_GSE314596_FROZEN_AB_PROGRAM_01_v1\\analysis01\\remote\\de\\P16\\fixed853_effects.csv",
+      "path": "inputs/GSE314596/old853.csv",
+      "bytes": 229698,
+      "sha256": "a3819393bea3bd7894e58de1d74dda91b0033d2bfcc8d853804fd50944dde579"
+    }
+  ]
+}

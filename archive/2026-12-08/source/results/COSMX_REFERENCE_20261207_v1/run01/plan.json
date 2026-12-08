@@ -1,0 +1,19 @@
+{
+  "authorization": "2026-12-07 CD127 main result first; composition/background supplementary; spatial reference mapping first. Existing cohorts only.",
+  "method": "Seurat FindTransferAnchors pcapi projection and TransferData, task-specific explicit parameters; frozen full T/NK reference with frozen pure CD8 six states replacing matching rows. No new C2 labels in reference.",
+  "identity_blinding": "no region or coordinates supplied to mapping; freeze prediction and evidence before reading frozen regions",
+  "entry": "all original QC-passed T-context for diagnostic mapping, original Strict_CD8=369/43/8 for primary summary; no cell deletion",
+  "features": "exact shared measured genes; remove contractile/ECM/endothelial contamination genes from dimensional features only, retain raw data and report; reference HVG select, never select based on region contrast",
+  "validation": "hold out whole donors in reference, reduce reference query to CosMx panel and query-like depth; report C2 precision/recall and competing labels; confidence scores are not calibrated probabilities",
+  "reporting": "C2-like reference predictions distinguished from confirmed stem-like function; nominal spatial cell-level tests descriptive within one donor, not patient replication",
+  "resources": {
+    "local_processes": 1,
+    "math_threads": 2,
+    "memory_budget_GiB": 8,
+    "remote_processes": 1,
+    "remote_threads": 2,
+    "remote_memory_budget_GiB": 8,
+    "parallelism": "independent slide preparation concurrent; mapping and regional evidence sequential"
+  },
+  "freeze": "old objects, cells, annotation, region geometry and prior PPT immutable"
+}

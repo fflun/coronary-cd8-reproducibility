@@ -1,0 +1,31 @@
+{
+  "date": "2026-12-08",
+  "authorization": "User approved executing the follow-up plan; published-method alignment and proportionate exploratory standards.",
+  "task": "Frozen pure C2 continuous CD127-RNA association; public disease protein cohort eligibility only",
+  "C2_cells": 2153,
+  "pure_CD8_cells": 15973,
+  "patient_eligibility": "Frozen primary table:25 patients,5 Donor20HF; no new gating",
+  "main_predictor": "C2_CD127_mean",
+  "companion_predictor": "D_mean=C2-GZMK CD127",
+  "primary_endpoints": [
+    "STAT5",
+    "Apoptosis",
+    "Activation_AP1"
+  ],
+  "gene_sets_sha256": "723bd599fd8a5dfa73047a4143c1243aa0a8c099eda28f6547a1058e7a2abbc2",
+  "scoring": "Exact reuse/Seurat LogNormalize scale10000, full frozen gene denominator, mean clean genes per cell then patient C2 mean. Must match archived AP1/BCL2/IL7R before association.",
+  "main_test": "SciPy Spearman two-sided conventional asymptotic P; BH across3 primary programs; percentile patient bootstrap10000 stratified5/20",
+  "models": "statsmodels OLS HC3 use_t, standardized RNA score~standardized continuous CD127+HF; separate explanatory +C2b_fraction or +RNAdepth, no covariate fishing",
+  "supplementary": "Same3 associations with internal D_mean, own BH family; BCL2/IL7R/OXPHOS auxiliary; frozen prior composition/technical tables reused; LOO direction/effect and nominal significance separately",
+  "seed": 20261208,
+  "bootstraps": 10000,
+  "resources": {
+    "workers": 1,
+    "math_threads": 1,
+    "CPU_budget": 2,
+    "memory_GiB": 8
+  },
+  "scientific_adaptation": "No C2 identity alteration. Clean programs remove fixed definition overlaps, not original untouched gene sets. Retrospective exploratory analysis.",
+  "stop": "Input/cell/clinical mismatch or normalization not recoverable; retain failures and fix technical errors within authorized scope.",
+  "exclusions": "No new cohort science, no GSE190570 rerun, no functional or causal claims."
+}

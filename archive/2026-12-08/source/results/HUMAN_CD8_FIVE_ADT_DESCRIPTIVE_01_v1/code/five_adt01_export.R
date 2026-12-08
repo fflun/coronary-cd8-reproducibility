@@ -1,0 +1,30 @@
+# Minimal vector-target adaptation of state_depth01_fas_export.R; original unchanged.
+w<-normalizePath(commandArgs(TRUE)[1]);.libPaths(c('/home/data/t130627/R_libs',.libPaths()))
+suppressPackageStartupMessages({library(Matrix);library(jsonlite);library(digest)})
+put<-function(x,n)write_json(x,file.path(w,n),auto_unbox=TRUE,pretty=TRUE,digits=NA)
+cfg<-read_json(file.path(w,'config.json'),simplifyVector=TRUE)
+fields<-c('HLA-DR','HLA-A.B.C','CD74.1','CD38.1','CD69.1')
+stopifnot(cfg$approved,identical(cfg$ADT_fields,fields),file.exists(file.path(w,'ENVIRONMENT_PREFLIGHT.json')))
+f<-read.csv(file.path(w,'targets.csv'),check.names=FALSE)
+stopifnot(nrow(f)==1697,!anyDuplicated(f$cell_key),!anyDuplicated(f$source_cell_key))
+stopifnot(!file.exists(file.path(w,'COMPLETE.json')),!file.exists(file.path(w,'FIVE_ADT_EXACT_UNION.csv')))
+s<-cfg$ADT_source;before<-digest(file=s,algo='sha256');stopifnot(before==cfg$ADT_source_sha256)
+put(list(status='STARTED',time=as.character(Sys.time()),source_sha256=before,target_cells=nrow(f)),'EXPORT_STARTED.json')
+obj<-readRDS(s);a<-obj$assays$ADT$counts;meta<-obj$metadata
+stopifnot(nrow(a)==279,all(fields%in%rownames(a)),all(is.finite(a@x)),all(a@x>=0&a@x==round(a@x)))
+iso<-grepl('^(Rat.IgG|Mouse.IgG|Hamster.IgG)',rownames(a));stopifnot(sum(iso)==9,sum(!iso)==270)
+j<-match(f$source_cell_key,colnames(a));m<-match(f$source_cell_key,meta$source_cell_key)
+stopifnot(!anyNA(j),!anyNA(m),all(as.character(meta$sampleID[m])==f$sampleID))
+den<-exp(Matrix::colSums(log1p(a[!iso,j,drop=FALSE]))/sum(!iso))
+stopifnot(all(is.finite(den)),max(abs(den-f$CLR_denominator))<1e-10)
+out<-do.call(rbind,lapply(fields,function(field){
+ raw<-as.numeric(a[field,j]);clr<-log1p(raw/den)
+ data.frame(f[,c('cell_key','source_cell_key','sampleID','patient_unit','arm')],ADT_feature=field,raw_count=raw,CLR270=clr,original_fullprotein_denominator=den,check.names=FALSE)
+}))
+stopifnot(nrow(out)==1697*5,!anyDuplicated(out[,c('cell_key','ADT_feature')]))
+write.csv(out,file.path(w,'FIVE_ADT_EXACT_UNION.csv'),row.names=FALSE,na='NA')
+after<-digest(file=s,algo='sha256');stopifnot(after==before)
+put(list(status='COMPLETE',time=as.character(Sys.time()),source=s,source_sha256_before=before,source_sha256_after=after,
+ cells=nrow(f),rows=nrow(out),fields=fields,exported_protein_fields=length(fields),CLR_denominator_features=270,
+ denominator_max_abs_diff=max(abs(den-f$CLR_denominator)),new_gate=FALSE,new_threshold=FALSE,new_ADT_model=FALSE,
+ result_sha256=digest(file=file.path(w,'FIVE_ADT_EXACT_UNION.csv'),algo='sha256')),'COMPLETE.json')

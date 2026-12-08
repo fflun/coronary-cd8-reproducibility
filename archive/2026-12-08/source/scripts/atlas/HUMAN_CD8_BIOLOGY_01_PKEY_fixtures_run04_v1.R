@@ -1,0 +1,38 @@
+suppressPackageStartupMessages({library(data.table);library(jsonlite)})
+args<-commandArgs(TRUE);project<-args[1];logs<-args[2]
+script<-file.path(project,'scripts/atlas/HUMAN_CD8_BIOLOGY_01_executor_run04_v1.R')
+stopifnot(file.exists(script));cat('ENTRY_FILE_EXISTS',script,'\n');cat(R.version.string,'\n')
+expressions<-as.list(parse(script,encoding='UTF-8'));cat('ENTRY_PARSE_OK',length(expressions),'\n')
+decl<-Filter(function(x)is.call(x)&&identical(x[[1]],as.name('<-'))&&identical(x[[2]],as.name('p_join')),expressions)
+stopifnot(length(decl)==1L);eval(decl[[1]])
+results<-list()
+test<-function(name,f,expect_error=FALSE){e<-tryCatch({f();FALSE},error=function(e)TRUE);pass<-identical(e,expect_error);results[[length(results)+1L]]<<-data.table(test=name,pass=pass);stopifnot(pass)}
+s<-data.table(dataset='D',sample_id=paste0('s',1:54),sample_batch=paste0('manifest_',1:54),n_cd8=c(rep(1L,49),rep(0L,5)),n_candidate127=c(1L,rep(0L,53)),donor_id='donor',donor_status='RESOLVED',condition_analysis='X',biological_sample_id=paste0('bio',1:54),working_unit_id=NA_character_)
+c<-s[1:49,.(dataset,sample_id,sample_batch=paste0('cell_',1:49),barcode=paste0('b',1:49),candidate_full127=c(TRUE,rep(FALSE,48)),supporting473=FALSE)]
+m<-merge(c[,.(dataset,sample_id,barcode)],s[,!c('sample_batch','n_cd8','n_candidate127'),with=FALSE],by=c('dataset','sample_id'));m<-m[match(c$barcode,barcode)]
+test('namespace difference accepted',function(){z<-p_join(c,m,s);stopifnot(nrow(z$sample)==54,sum(z$sample$observed_cd8)==49)})
+test('54 registered and five zero denominators retained',function(){z<-p_join(c,m,s);stopifnot(sum(z$sample$observed_cd8==0)==5,all(is.na(ifelse(z$sample$observed_cd8==0,NA,z$sample$observed_candidate/z$sample$observed_cd8))[z$sample$observed_cd8==0]))})
+test('duplicate sample key refused',function()p_join(c,m,rbind(s,s[1])),TRUE)
+test('unregistered cell key refused',function(){a<-copy(c);b<-copy(m);a[1,sample_id:='unknown'];b[1,sample_id:='unknown'];p_join(a,b,s)},TRUE)
+test('unknown cell key never filled zero',function(){a<-copy(c);a[1,sample_id:=NA_character_];p_join(a,m,s)},TRUE)
+test('unobserved positive reviewed count refused',function(){a<-copy(s);a[54,n_cd8:=1L];p_join(c,m,a)},TRUE)
+test('same sample_id different dataset remains distinct',function(){a<-copy(s[1]);a[,dataset:='D2'];a[,n_candidate127:=0L];b<-copy(c[1]);b[,`:=`(dataset='D2',barcode='other',candidate_full127=FALSE)];d<-copy(m[1]);d[,`:=`(dataset='D2',barcode='other')];z<-p_join(rbind(c,b),rbind(m,d),rbind(s,a));stopifnot(nrow(z$sample)==55,sum(z$sample$observed_cd8)==50)})
+for(n in c('donor_id','condition_analysis'))local({field<-n;test(paste('semantic conflict refused',field),function(){a<-copy(m);set(a,1L,field,'CONFLICT');p_join(c,a,s)},TRUE)})
+test('multiple cell batch aliases refused',function(){a<-copy(c[1]);a[,`:=`(barcode='extra',sample_batch='other')];b<-copy(m[1]);b[,barcode:='extra'];p_join(rbind(c,a),rbind(m,b),s)},TRUE)
+inp<-file.path(project,'results/HUMAN_CD8_BIOLOGY_01_v1/run02/inputs/results/tables')
+read<-function(n)fread(file.path(inp,n),na.strings=c('','NA'),encoding='UTF-8')
+md<-read('atlas_CD8_metadata_gate01_reviewed_v1_cell_metadata.csv')
+sample<-read('atlas_CD8_metadata_gate01_reviewed_v1_sample_manifest.csv')
+mem<-read('atlas_CD8_B1_function01_candidate_reference_membership.csv')
+fields<-c('barcode','dataset','unit_id','cluster','candidate_full127','supporting473')
+cells<-unique(mem[,..fields]);md<-md[match(cells$barcode,barcode)]
+cells[,`:=`(sample_id=md$sample_id,sample_batch=md$sample_batch)]
+for(n in c('candidate_full127','supporting473'))set(cells,j=n,value=toupper(as.character(cells[[n]])) %in% c('TRUE','1'))
+original<-copy(cells);z<-p_join(cells,md,sample)
+test('real54 totals and five zeros close',function(){stopifnot(nrow(z$sample)==54,sum(z$sample$observed_cd8)==16323,sum(z$sample$observed_candidate)==127,sum(z$sample$supporting_n)==473,sum(z$sample$observed_cd8==0)==5)})
+test('membership and original units unchanged',function()stopifnot(identical(original,cells)))
+test('frozen126 630 60 exact pairs unchanged',function(){p<-mem[population_role=='primary_reference'&reference_ratio=='primary_1to5'];i<-match(p$pairing_candidate_barcode,cells$barcode);j<-match(p$barcode,cells$barcode);stopifnot(nrow(p)==630,uniqueN(p$barcode)==630,uniqueN(p$pairing_candidate_barcode)==126,all(table(p$pairing_candidate_barcode)==5),uniqueN(p[,.(dataset,unit_id,cluster)])==60,all(cells$dataset[i]==cells$dataset[j]),all(cells$unit_id[i]==cells$unit_id[j]),all(cells$cluster[i]==cells$cluster[j]))})
+fwrite(rbindlist(results),file.path(logs,'PKEY_fixture_results.csv'))
+fwrite(z$bridge,file.path(logs,'PKEY_local_bridge.csv'),na='NA')
+fwrite(z$sample,file.path(logs,'PKEY_local_real54_closure.csv'),na='NA')
+cat('PKEY_FIXTURES_AND_REAL_CLOSURE_PASS',length(results),'checks\n')

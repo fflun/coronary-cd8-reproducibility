@@ -1,0 +1,27 @@
+args<-commandArgs(TRUE);out<-normalizePath(args[1]);setwd(out)
+options(warn=1,timeout=180);Sys.setenv(OMP_NUM_THREADS=1,OPENBLAS_NUM_THREADS=1,MKL_NUM_THREADS=1,MAKEFLAGS='-j1')
+lib<-file.path(out,'task_library');dir.create(lib,showWarnings=FALSE)
+prior<-'/home/data/t130627/coronary_Tcell/atlas/results/HUMAN_GSE222318_AZ_AT3_CD8_IDENTITY_STATE_TCR_02_v1/private_R_library'
+.libPaths(c(lib,prior,.libPaths()))
+library(jsonlite);library(digest)
+repos<-c(BioCsoft='https://bioconductor.posit.co/packages/3.22/bioc',BioCann='https://bioconductor.posit.co/packages/3.22/data/annotation',CRAN='https://cloud.r-project.org')
+options(repos=repos)
+cache<-file.path(out,'package_cache');dir.create(cache,showWarnings=FALSE)
+cat('ENVIRONMENT_ONLY no scientific input read\n',R.version.string,'\n');print(.libPaths())
+needed<-c('clusterProfiler','org.Hs.eg.db','GO.db')
+missing<-needed[!vapply(needed,requireNamespace,logical(1),quietly=TRUE)]
+if(length(missing)){
+ ap<-available.packages(repos=repos,type='source');saveRDS(ap,'package_repository_index.rds')
+ stopifnot(all(missing %in% rownames(ap)),ap['clusterProfiler','Version']=='4.18.4')
+ dep<-unique(c(missing,unlist(tools::package_dependencies(missing,db=ap,which=c('Depends','Imports','LinkingTo'),recursive=TRUE))))
+ dep<-intersect(dep,rownames(ap));write.csv(ap[dep,intersect(c('Package','Version','Depends','Imports','LinkingTo','MD5sum','Repository'),colnames(ap)),drop=FALSE],'dependency_source_plan.csv',row.names=FALSE)
+ install.packages(missing,lib=lib,repos=repos,dependencies=c('Depends','Imports','LinkingTo'),Ncpus=2,type='source',destdir=cache)
+}
+pkgs<-c('Seurat','SeuratObject','Matrix','clusterProfiler','org.Hs.eg.db','GO.db','AnnotationDbi','jsonlite','digest','data.table')
+ok<-vapply(pkgs,requireNamespace,logical(1),quietly=TRUE)
+versions<-data.frame(package=pkgs,load_ok=ok,version=vapply(pkgs,function(p)if(requireNamespace(p,quietly=TRUE))as.character(packageVersion(p))else NA_character_,character(1)),path=vapply(pkgs,function(p)if(requireNamespace(p,quietly=TRUE))find.package(p)else NA_character_,character(1)))
+write.csv(versions,'environment_versions.csv',row.names=FALSE)
+files<-list.files(cache,full.names=TRUE);write.csv(data.frame(file=basename(files),bytes=file.info(files)$size,sha256=vapply(files,function(p)digest(file=p,algo='sha256'),character(1))),'package_cache_hashes.csv',row.names=FALSE)
+capture.output(sessionInfo(),file='environment_sessionInfo.txt')
+write_json(list(status=if(all(ok))'ENVIRONMENT_LOAD_PASS' else 'ENVIRONMENT_INCOMPLETE',science_input_read=FALSE,packages=versions,repositories=repos), 'environment_receipt.json',pretty=TRUE,auto_unbox=TRUE)
+stopifnot(all(ok))

@@ -1,0 +1,42 @@
+options(stringsAsFactors=FALSE, warn=1)
+Sys.setlocale('LC_ALL','English_United States.utf8')
+args <- commandArgs(trailingOnly=TRUE)
+root <- normalizePath('results/HUMAN_GSE328800_METADATA_EXTRACT_01', mustWork=TRUE)
+logfile <- file.path(root,'logs','metadata_extract.log')
+sink(logfile, split=TRUE, append=TRUE)
+cat('START',format(Sys.time()),'\n',R.version.string,'\n')
+suppressPackageStartupMessages(library(SeuratObject))
+cat('SeuratObject',as.character(packageVersion('SeuratObject')),'\n')
+# Synthetic preflight: only a mock S4 metadata slot, not research data.
+setClass('MetadataOnlyPreflight',slots=c(meta.data='data.frame'))
+tmp <- tempfile(fileext='.rds')
+saveRDS(new('MetadataOnlyPreflight',meta.data=data.frame(sample=c('a','b'),label=c('T','B'),row.names=c('x','y'))),tmp)
+test <- slot(readRDS(tmp),'meta.data')
+stopifnot(identical(rownames(test),c('x','y')), nrow(test)==2L)
+cat('SYNTHETIC_METADATA_PREFLIGHT=PASS\n')
+if ('--preflight' %in% args) { sink(); quit(status=0) }
+input <- file.path(root,'input','GSE328800_coronary_RNA_annotated.rds')
+stopifnot(file.exists(input))
+cat('READ_RDS_START',format(Sys.time()),'bytes',file.info(input)$size,'\n'); flush.console()
+object <- readRDS(input)
+cat('READ_RDS_COMPLETE',format(Sys.time()),'class',class(object),'\n')
+stopifnot(isS4(object),'meta.data' %in% slotNames(object))
+md <- slot(object,'meta.data')
+stopifnot(is.data.frame(md), !is.null(rownames(md)), !anyDuplicated(rownames(md)))
+# Never access assays, reductions, expression matrices, or compute expression scores.
+cat('METADATA',nrow(md),'rows',ncol(md),'columns\n')
+out <- data.frame(barcode=rownames(md),md,check.names=FALSE)
+write.csv(out,gzfile(file.path(root,'tables','author_metadata.csv.gz')),row.names=FALSE,na='NA')
+schema <- data.frame(field=names(md),class=vapply(md,function(x) paste(class(x),collapse='|'),character(1)),n_missing=vapply(md,function(x) sum(is.na(x)),integer(1)),n_unique=vapply(md,function(x) length(unique(x)),integer(1)))
+write.csv(schema,file.path(root,'tables','metadata_schema.csv'),row.names=FALSE,na='NA')
+levelrows <- list()
+for (nm in names(md)) {
+  if ((is.character(md[[nm]]) || is.factor(md[[nm]])) && length(unique(md[[nm]]))<=500L) {
+    tb <- table(md[[nm]],useNA='ifany')
+    levelrows[[nm]] <- data.frame(field=nm,value=names(tb),n=as.integer(tb))
+  }
+}
+if(length(levelrows)) write.csv(do.call(rbind,levelrows),file.path(root,'tables','categorical_values.csv'),row.names=FALSE,na='NA')
+writeLines(capture.output(sessionInfo()),file.path(root,'logs','sessionInfo.txt'))
+cat('COMPLETE metadata only; assay access=FALSE; reannotation=FALSE; scoring=FALSE\n')
+sink()

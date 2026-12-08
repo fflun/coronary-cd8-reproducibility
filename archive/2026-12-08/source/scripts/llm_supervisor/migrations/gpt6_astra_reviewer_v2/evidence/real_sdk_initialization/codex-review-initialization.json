@@ -1,0 +1,47 @@
+{
+  "schema_version": 2,
+  "evidence_mode": "REAL_SDK_INITIALIZATION",
+  "requested_model": "gpt-6-astra",
+  "requested_reasoning_effort": "xhigh",
+  "reasoning_effort": "xhigh",
+  "sdk_version": "0.147.0",
+  "observed_model": null,
+  "model_verification": "UNVERIFIED",
+  "actual_astra_invocation_verified": false,
+  "candidate_compatible_with_astra": "OFFLINE_INITIALIZATION_ONLY",
+  "scientific_acceptance": "NOT_PERFORMED",
+  "sandbox_mode": "read-only",
+  "approval_policy": "never",
+  "network_access_enabled": false,
+  "web_search_mode": "disabled",
+  "task_file": null,
+  "candidate_files": [],
+  "cli_override_path": "C:\\Users\\CYZ20\\Documents\\单细胞测序\\scripts\\llm_supervisor\\node_modules\\@openai\\.codex-win32-x64-OwfnHD1D\\vendor\\x86_64-pc-windows-msvc\\bin\\codex.exe",
+  "cli_version": "codex-cli 0.147.0",
+  "cli_version_status": "VERSION_PROBED",
+  "cli_probes": [
+    {
+      "path": "C:\\Users\\CYZ20\\Documents\\单细胞测序\\scripts\\llm_supervisor\\node_modules\\@openai\\codex-win32-x64\\vendor\\x86_64-pc-windows-msvc\\bin\\codex.exe",
+      "status": "UNUSABLE",
+      "error_code": "EFTYPE"
+    },
+    {
+      "path": "C:\\Users\\CYZ20\\Documents\\单细胞测序\\scripts\\llm_supervisor\\node_modules\\@openai\\.codex-win32-x64-OwfnHD1D\\vendor\\x86_64-pc-windows-msvc\\bin\\codex.exe",
+      "status": "VERSION_PROBED",
+      "version": "codex-cli 0.147.0"
+    }
+  ],
+  "status": "INITIALIZATION_COMPLETE_NO_MODEL_CALL",
+  "review_options": {
+    "model": "gpt-6-astra",
+    "workingDirectory": "C:\\Users\\CYZ20\\Documents\\单细胞测序\\scripts\\llm_supervisor\\migrations\\gpt6_astra_reviewer_v2\\evidence\\real_sdk_initialization",
+    "sandboxMode": "read-only",
+    "approvalPolicy": "never",
+    "networkAccessEnabled": false,
+    "webSearchMode": "disabled",
+    "modelReasoningEffort": "xhigh"
+  },
+  "thread_id": null,
+  "model_call_started": false,
+  "sdk_entry": "file:///C:/Users/CYZ20/Documents/%E5%8D%95%E7%BB%86%E8%83%9E%E6%B5%8B%E5%BA%8F/scripts/llm_supervisor/node_modules/@openai/codex-sdk/dist/index.js"
+}

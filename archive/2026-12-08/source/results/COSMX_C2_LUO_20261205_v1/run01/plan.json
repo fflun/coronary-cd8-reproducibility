@@ -1,0 +1,32 @@
+{
+  "task": "Existing GSE277441 spatial C2 correspondence and regional reanalysis only",
+  "authorization": "2026-12-05 user approved starting spatial reanalysis; no forced relabeling",
+  "reference": "Fixed protein-QC C2 2153 / all CD8 15973; Luo human Fig3.11 cluster-level logic",
+  "entry_primary": "frozen Strict_CD8 = CD3D/E/G>0 & CD8A/B>0 & CD4==0",
+  "qc": "inherited nCount_RNA>=20, mean nCount_RNA per FOV>=35 before cell filtering, nCount_negprobes<=2",
+  "primary": "Severe donor ALL measured sections; no region/coordinates input to clustering",
+  "source_parameters": "Existing C2 h30_pipeline_source.R: LogNormalize10000,vst2000,Scale max10,PCA30,SNN k20 prune1/15,euclidean Annoy50,Louvain0.6 seed20260827",
+  "adaptations": [
+    "targeted panel caps HVG count at nonconstant measured biological genes; negative/system control probes excluded",
+    "single donor no Harmony and no alignment by anatomical FOV",
+    "Seurat5.5.1 existing local vs original project5.6.0",
+    "uwot display only; no UMAP tuning or UMAP-based selection"
+  ],
+  "prespecified_sensitivity": [
+    "PC15 same resolution0.6",
+    "PC30 resolutions0.3 and1.0",
+    "remove four defining markers from upstream features, primary settings",
+    "UltraClean entry independent clustering, primary settings"
+  ],
+  "annotation": "review highest TCF7 detection cluster for CCR7/SELL/CD44 support, low relative effector program and contamination. No fixed 35.7% threshold, no per-cell all-marker gate. Freeze identity decision before regional statistics. If unsupported, label unresolved; do not force a target.",
+  "reference_support": "shared frozen 110-gene raw panel, C2 vs rest logFC concordance including and excluding four core markers; descriptive, not classifier probability",
+  "regional_comparison": "inherit post-QC fixed-parameter geometry, exact recount previous EarlyAny4 baseline; selected cluster vs remaining Strict CD8, same original regions; patient inference limited to single donor",
+  "neighborhood": "same post-QC section3 non-T B and IL7+ stromal partners; all CD8 non-target comparator primary, effectors secondary; 2000 within-FOV centered permutations; seed20261202",
+  "resources": {
+    "local_processes": 1,
+    "math_threads": 2,
+    "memory_budget_GiB": 6,
+    "parallelism": "sequential data/identity/regions dependency; no remote sessions"
+  },
+  "outputs": "independent version; old objects, labels, tables and plots untouched"
+}

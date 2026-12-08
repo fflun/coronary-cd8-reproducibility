@@ -1,0 +1,20 @@
+# Source-only whitelist is enforced by the archive builder.
+# These notebooks have already had outputs and attachments removed.
+!*.ipynb
+
+# Dependency caches and scientific data are not part of this backup.
+__pycache__/
+node_modules/
+*.pyc
+*.rds
+*.RDS
+*.h5ad
+*.h5
+*.hdf5
+*.mtx*
+*.fastq*
+*.bam
+*.zip
+.env*
+*.pem
+*.key

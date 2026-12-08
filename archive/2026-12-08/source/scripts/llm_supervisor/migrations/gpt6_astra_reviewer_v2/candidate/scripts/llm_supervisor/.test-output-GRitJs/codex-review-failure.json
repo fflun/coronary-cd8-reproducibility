@@ -1,0 +1,31 @@
+{
+  "schema_version": 2,
+  "evidence_mode": "OFFLINE_TEST_DOUBLE",
+  "requested_model": "gpt-6-astra",
+  "requested_reasoning_effort": "xhigh",
+  "reasoning_effort": "xhigh",
+  "sdk_version": "test-sdk",
+  "observed_model": null,
+  "model_verification": "UNVERIFIED",
+  "actual_astra_invocation_verified": false,
+  "candidate_compatible_with_astra": "TEST_DOUBLE_ONLY",
+  "scientific_acceptance": "NOT_PERFORMED",
+  "sandbox_mode": "read-only",
+  "approval_policy": "never",
+  "network_access_enabled": false,
+  "web_search_mode": "disabled",
+  "task_file": "C:\\Users\\CYZ20\\Documents\\单细胞测序\\scripts\\llm_supervisor\\migrations\\gpt6_astra_reviewer_v2\\candidate\\scripts\\llm_supervisor\\.test-output-GRitJs\\synthetic-task.md",
+  "candidate_files": [
+    "C:\\Users\\CYZ20\\Documents\\单细胞测序\\scripts\\llm_supervisor\\migrations\\gpt6_astra_reviewer_v2\\candidate\\scripts\\llm_supervisor\\.test-output-GRitJs\\synthetic-candidate.md"
+  ],
+  "cli_override_path": "test-only-cli",
+  "cli_version": "test-cli",
+  "cli_version_status": "VERSION_PROBED",
+  "cli_probes": [],
+  "model_call_started": true,
+  "status": "REVIEW_FAILED",
+  "failure_stage": "REVIEW_EXECUTION",
+  "error_code": "REVIEWER_ERROR",
+  "error_message": "Codex 审阅没有返回非空 finalResponse。",
+  "thread_id": "synthetic-thread"
+}

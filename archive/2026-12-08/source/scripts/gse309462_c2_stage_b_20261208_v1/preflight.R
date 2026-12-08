@@ -1,0 +1,18 @@
+args<-commandArgs(TRUE);setwd(args[1]);options(warn=1,mc.cores=1)
+suppressPackageStartupMessages({library(Seurat);library(Matrix);library(data.table);library(jsonlite)})
+setDTthreads(2);future::plan('sequential');set.seed(20261208)
+ng<-600;nc<-450;m<-matrix(rpois(ng*nc,.15),ng,nc,dimnames=list(paste0('SYN_G',1:ng),paste0('SYN_C',1:nc)));labs<-rep(c('C2','GZMK','CD4'),each=150)
+for(i in 1:3){g<-((i-1)*80+1):(i*80);m[g,labs==unique(labs)[i]]<-m[g,labs==unique(labs)[i]]+rpois(length(g)*150,2)}
+test<-seq(3,nc,3);train<-setdiff(1:nc,test)
+fit<-function(x){o<-NormalizeData(CreateSeuratObject(Matrix(x,sparse=TRUE)),verbose=FALSE);o<-FindVariableFeatures(o,nfeatures=500,verbose=FALSE);o<-ScaleData(o,verbose=FALSE);RunPCA(o,npcs=30,seed.use=20261208,verbose=FALSE)}
+ref<-fit(m[,train]);q<-NormalizeData(CreateSeuratObject(Matrix(m[,test],sparse=TRUE)),verbose=FALSE)
+a<-FindTransferAnchors(reference=ref,query=q,reduction='pcaproject',reference.reduction='pca',normalization.method='LogNormalize',dims=1:30,k.anchor=5,k.filter=NA,k.score=30,l2.norm=TRUE,nn.method='annoy',n.trees=50,verbose=FALSE)
+pr<-TransferData(a,refdata=labs[train],dims=1:30,k.weight=50,sd.weight=1,verbose=FALSE)
+stopifnot(nrow(pr)==length(test),mean(pr$predicted.id==labs[test])>.95)
+x<-matrix(c(0,1,2,7,4,13),nrow=2);native<-NormalizeData(x,normalization.method='CLR',margin=2,verbose=FALSE)
+manual<-log1p(sweep(x,2,exp(colMeans(log1p(x))),'/'));stopifnot(max(abs(native-manual))<1e-12)
+saveRDS(Matrix(m,sparse=TRUE),'synthetic_counts.rds');stopifnot(identical(readRDS('synthetic_counts.rds'),Matrix(m,sparse=TRUE)))
+con<-gzfile('synthetic_matrix.mtx.gz','wt');writeLines(c('%%MatrixMarket matrix coordinate integer general','2 2 2','1 1 4','2 2 7'),con);close(con)
+con<-gzfile('synthetic_matrix.mtx.gz','rt');zz<-readMM(con);close(con);stopifnot(sum(zz)==11)
+write_json(list(pass=TRUE,real_data_read=FALSE,R=R.version.string,versions=sapply(c('Seurat','SeuratObject','Matrix','data.table','jsonlite'),function(p)as.character(packageVersion(p))),synthetic_accuracy=mean(pr$predicted.id==labs[test]),CLR_margin=2,CLR_description='across274 non-isotype proteins within cell; exact native agreement',math_threads=2),'r_preflight.json',auto_unbox=TRUE,pretty=TRUE)
+capture.output(sessionInfo(),file='sessionInfo.txt');capture.output(formals(FindTransferAnchors),formals(TransferData),file='interfaces.txt');cat('R SYNTHETIC PREFLIGHT PASS\n')

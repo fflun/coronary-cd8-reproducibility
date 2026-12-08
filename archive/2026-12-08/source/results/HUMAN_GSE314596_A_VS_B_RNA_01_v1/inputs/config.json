@@ -1,0 +1,20 @@
+{
+  "task": "HUMAN-GSE314596-A-VS-B-RNA-01",
+  "patients_sha256": "f7983dc33436f0cfdf0856e7fea273c69d7f9c89a179aad93b559bd98ef18d16",
+  "selected_cells_sha256": "e7b2cf0b72f9a82ed392c25158f9b80d07f229d6ba4cb81deaecba40d35b3dea",
+  "counts_path": "/home/data/t130627/coronary_Tcell/atlas/results/HUMAN_GSE314596_FROZEN_AB_PROGRAM_01_v1/full_input_export_v2/GSE314596_frozen_entry_full_RNA_counts.rds",
+  "counts_sha256": "71ada4d6337d1cf3a6a776e3df36c33808754fe282eb33606a7b8da03b07746f",
+  "seed": 25390341,
+  "nperm": 10000,
+  "minSize": 5,
+  "maxSize": 500,
+  "resources": {
+    "workers": 1,
+    "internal_threads": 1,
+    "memory_limit_GiB": 8,
+    "reason": "One paired model; sequential aggregation/fit/GSEA"
+  },
+  "gene_test_background": "All newly expression-filtered non-definition genes; exclude25; BH all tested",
+  "old853_fixed19": "annotation only; no separate BH",
+  "normalization": "Original fit_base uses all expression-filtered genes for TMM/dispersion; exclude25 from tests/rank"
+}

@@ -1,0 +1,51 @@
+aa<-commandArgs(TRUE);mode<-aa[1];root<-normalizePath(aa[2]);setwd(root)
+.libPaths(c(file.path(root,'task_library'),'/home/data/t130627/R_libs',.libPaths()))
+pre<-jsonlite::fromJSON('preflight.json')
+stopifnot(pre$status=='PREFLIGHT_PASS',digest::digest(file='pipeline.R',algo='sha256')==pre$pipeline_sha256,digest::digest(file='resolved_config.json',algo='sha256')==pre$config_sha256)
+expr<-parse('pipeline.R')
+for(line in expr){
+ if(is.call(line)&&identical(line[[1]],as.name('if')))break
+ if(is.call(line)&&identical(line[[1]],as.name('<-'))&&as.character(line[[2]])%in%c('args','phase','out'))next
+ out<-root;eval(line,.GlobalEnv)
+}
+# Reuse the tested sample-aggregation implementation, without evaluating its entry points.
+for(line in parse('tnk_methods.R'))if(is.call(line)&&identical(line[[1]],as.name('<-'))&&as.character(line[[2]])%in%c('markers','gzwrite'))eval(line,.GlobalEnv)
+panel<-fromJSON('panel.json')
+select_counts<-function(parent,ids,genes){
+ check(!anyDuplicated(ids)&&all(ids%in%colnames(parent$counts)),'approved_members_unique_present')
+ check(all(genes%in%rownames(parent$counts)),'gene_universe_present')
+ m<-parent$counts[genes,ids,drop=FALSE];md<-parent$metadata[match(ids,parent$metadata$barcode),,drop=FALSE];rownames(md)<-md$barcode
+ check(identical(colnames(m),md$barcode),'selected_metadata_alignment');list(counts=m,metadata=md)
+}
+if(mode=='preflight'){
+ z<-readRDS('synthetic_result.rds');m<-GetAssayData(z,layer='counts');md<-data.frame(barcode=colnames(m),sample_batch=z$sample_batch,dataset='SYN',row.names=colnames(m))
+ sel<-select_counts(list(counts=m,metadata=md),c(colnames(m)[1:230],colnames(m)[235:240]),rownames(m))
+ check(ncol(sel$counts)==236&&Matrix::nnzero(sel$counts-m[,colnames(sel$counts)])==0,'synthetic_member_selection')
+ panel<-rownames(m)[1:12];markers(sel$counts,sel$metadata,z$luo_cluster[colnames(sel$counts)],'synthetic_adapter')
+ write_json(list(status='PREFLIGHT_PASS',real_input_read=FALSE,runner_sha=digest(file='runner.R',algo='sha256'),tnk_sha=digest(file='tnk_methods.R',algo='sha256'),membership_sha=digest(file='approved_membership.csv',algo='sha256')),'adapter_preflight.json',auto_unbox=TRUE,pretty=TRUE)
+ quit(status=0)
+}
+ap<-fromJSON('adapter_preflight.json');auth<-fromJSON('authorization.json')
+check(ap$status=='PREFLIGHT_PASS'&&ap$runner_sha==digest(file='runner.R',algo='sha256')&&ap$tnk_sha==digest(file='tnk_methods.R',algo='sha256')&&ap$membership_sha==digest(file='approved_membership.csv',algo='sha256')&&auth$membership_sha256==ap$membership_sha,'adapter_preflight_and_approved_members')
+check(!file.exists('science_started.json'),'no_duplicate_science')
+base<-'/home/data/t130627/coronary_Tcell/atlas';parentpath<-file.path(base,'results/LUO_TNK_PARENT_v1/run01/context.rds');bpath<-file.path(base,'results/LUO_CD4_BOUNDARY_v1/run01/attempt02/refit.csv')
+check(digest(file=cfg$source,algo='sha256')==cfg$source_sha256,'frozen_original_hash')
+before<-vapply(c(parent=parentpath,original=cfg$source,B=bpath),function(p)digest(file=p,algo='sha256'),character(1))
+write_json(list(time=as.character(Sys.time()),before=as.list(before)),'science_started.json',auto_unbox=TRUE,pretty=TRUE)
+step('read_verified_TNK_parent_counts');parent<-readRDS(parentpath);old<-readRDS(cfg$source);om<-GetAssayData(old,assay='RNA',layer='counts');approved<-fread('approved_membership.csv');bids<-fread(bpath)$barcode
+check(ncol(parent$counts)==55719&&nrow(parent$counts)==13777,'TNK_parent_identity')
+check(nrow(approved)==15687&&identical(approved$barcode[1:15681],bids)&&setequal(tail(approved$barcode,6),auth$added),'15681_plus_approved6')
+sel<-select_counts(parent,approved$barcode,rownames(om));m<-sel$counts;md<-sel$metadata
+check(Matrix::nnzero(m[,bids]-om[,bids])==0,'all_common_counts_identical')
+check(all(as.character(md$sample_batch)==approved$sample_batch)&&all(md$dataset==approved$dataset),'approved_sample_source_match')
+check(all(m@x>=0&m@x==floor(m@x)),'integer_counts');counts_sha<-digest(m,algo='sha256')
+writecsv(md,'metadata.csv');pp<-intersect(panel,rownames(m));writecsv(data.frame(barcode=colnames(m),library_size=Matrix::colSums(m),t(as.matrix(m[pp,])),check.names=FALSE),'marker_counts.csv')
+x<-CreateSeuratObject(m,meta.data=md,min.cells=0,min.features=0,project='LUO_CD8_ENTRY_REFIT_v1')
+rm(parent,old,om,sel,m);gc();set.seed(seed);x<-fit_upstream(x);saveRDS(x,'after_graph.rds');x<-fit_umap(x)
+writecsv(data.frame(barcode=colnames(x),refit_cluster=x$luo_cluster,Embeddings(x,'luo_umap'),Embeddings(x,'luo_harmony')),'refit.csv')
+writecsv(data.frame(barcode=colnames(x),Embeddings(x,'luo_pca')),'pca.csv');writecsv(data.frame(gene=VariableFeatures(x)),'HVG.csv')
+saveRDS(x,'independent_cd8.rds');markers(GetAssayData(x,layer='counts'),md,x$luo_cluster,'refit')
+check(digest(GetAssayData(x,layer='counts'),algo='sha256')==counts_sha,'counts_preserved')
+after<-vapply(c(parent=parentpath,original=cfg$source,B=bpath),function(p)digest(file=p,algo='sha256'),character(1));check(identical(before,after),'old_inputs_unchanged')
+record_environment('scientific')
+write_json(list(complete=TRUE,n=ncol(x),n_clusters=length(unique(x$luo_cluster)),n_genes=nrow(x),counts_sha=counts_sha,before=as.list(before),after=as.list(after),source_unchanged=TRUE,method='H30 method adaptation, not author original-data replication',runner_sha=digest(file='runner.R',algo='sha256'),pipeline_sha=digest(file='pipeline.R',algo='sha256')),'done.json',pretty=TRUE,auto_unbox=TRUE)

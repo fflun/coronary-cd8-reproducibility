@@ -1,0 +1,27 @@
+{
+  "authorization": "2026-12-06 user authorized all proposed CD127 computational analyses with literature-aligned methods and public implementations; no new cohort or wet lab execution",
+  "entry": "Frozen 15973 CD8; entire C2 2153; no relabeling or CD127 gates. C2a/b secondary only.",
+  "sample_rule": "Inherit actual original R minimum C2 n=8 (not metadata c2_evaluable_ge10); same n>=8 applied to comparator for paired contrast; sensitivity n>=5,10,20,30,50. No cells removed.",
+  "primary": "Patient-level mean CLR D_i=C2-GZMK; compare HF vs Donor by two-sided Welch t with 95% CI; equal patient weights; direct state-by-HF contrast, not differences in significance.",
+  "sensitivity": "Official SciPy exhaustive studentized permutation if <=1e6 allocations; BCa patient bootstrap10000; median per sample/state; leave-one-patient-out; non-WashU; unambiguously linked clinical subset; covariates and cell counts.",
+  "secondary": "C2 and reference marginal changes; C2-vs-other-state interactions with BH correction per family; no differential-abundance inference from this endpoint.",
+  "models": "statsmodels OLS HC3, small prespecified models HF+Age+Sex; HF+source; HF+Age+Sex+source if estimable; add diabetes singly; do not force singular source/batch effects or combine perfectly confounded LVEF and HF.",
+  "technical": "Trace frozen ADT normalization, antibody specificity/available depth and negative-control columns; sample/batch/HF cross-tabs. Technical unknowns retained rather than silently corrected.",
+  "composition": "Frozen C2a/C2b labels; common patients with >=5 per subtype; fixed label-blind average per-patient composition; compare observed and standardized C2 on exactly same patients; 3-way labels if available descriptive only.",
+  "depth_sampling": "200 within-patient/state equal-count draws (min of C2,GZMK,50), descriptive effect distribution, no cell-level significance tests.",
+  "parameters": {
+    "seed": 20261206,
+    "threads": 2,
+    "processes": 1,
+    "RAM_budget_GiB": 4,
+    "parallelism": "25 patient summaries are tiny; sequential dependencies and vectorized official permutation avoid oversubscription"
+  },
+  "interpretation": "Exploratory HF association in coronary tissue, not atherosclerosis severity or causal IL7 dysfunction. CLR differences not absolute receptor-count percentages.",
+  "public_implementation": {
+    "scipy": "1.16.3",
+    "statsmodels": "0.14.6",
+    "diffcyt": "design principles only; not claiming full package pipeline execution",
+    "muscat": "sample-level inference principle; protein CLR not RNA counts"
+  },
+  "outputs": "Patient tables, effect/interaction statistics, robustness, QC/composition plots, teacher-readable HTML/MD and methods/source manifest; independent directory."
+}

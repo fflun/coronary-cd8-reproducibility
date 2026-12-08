@@ -1,0 +1,10 @@
+args<-commandArgs(TRUE);root<-args[1];.libPaths(c(file.path(root,"private_R_library"),.libPaths()));setwd(root)
+library(SingleR);library(celldex);library(Seurat);library(jsonlite);library(plyr);library(data.table);library(doParallel);library(futile.logger)
+set.seed(222320);m<-matrix(rpois(600*24,5),600,24,dimnames=list(paste0("g",1:600),paste0("c",1:24)));m[1:50,1:12]<-m[1:50,1:12]+30;m[51:100,13:24]<-m[51:100,13:24]+30
+pred<-SingleR(log1p(m),log1p(m),labels=rep(c("a","b"),each=12),BPPARAM=BiocParallel::SerialParam());stopifnot(all(pred$labels==rep(c("a","b"),each=12)))
+o<-CreateSeuratObject(m);o<-NormalizeData(o,verbose=FALSE);o<-AddModuleScore(o,features=list(rownames(m)[1:20]),nbin=6,ctrl=20,seed=222320,name="test");stopifnot(all(is.finite(o$test1)))
+v1<-file.path(dirname(root),"HUMAN_GSE222318_AZ_AT3_RNA_TCR_DOWNSTREAM_01_v1")
+sys.source(file.path(v1,"sources/STARTRAC/R/functions.R"),envir=.GlobalEnv);sys.source(file.path(v1,"sources/STARTRAC/R/startrac.R"),envir=.GlobalEnv);source(file.path(v1,"code/gse222318_startrac_interface.R"))
+d<-data.frame(Cell_Name=paste0("x",1:20),clone.id=rep(letters[1:10],2),patient="toy",majorCluster=rep(c("s1","s2"),each=10),loc="one")
+set.seed(222320);st<-Startrac.run(d,proj="toy",cores=1,n.perm=4,verbose=1);stopifnot(nrow(st@cluster.data)==2)
+write_json(list(status="SYNTHETIC_PASS",SingleR=as.character(packageVersion("SingleR")),celldex=as.character(packageVersion("celldex")),Seurat=as.character(packageVersion("Seurat")),STARTRAC_permutations=4),"receipts/SYNTHETIC_PREFLIGHT.json",auto_unbox=TRUE,pretty=TRUE)

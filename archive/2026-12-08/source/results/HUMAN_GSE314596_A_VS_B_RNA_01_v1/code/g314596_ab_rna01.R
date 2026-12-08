@@ -1,0 +1,162 @@
+args<-commandArgs(TRUE);root<-normalizePath(args[1]);phase<-args[2]
+options(warn=1,stringsAsFactors=FALSE)
+.libPaths(c('/home/data/t130627/coronary_Tcell/atlas/results/HUMAN_GSE253903_CAI41_PROGRAM_ANALYSIS_01_v1/Rlib','/home/data/t130627/R_libs',.libPaths()))
+suppressPackageStartupMessages({library(Matrix);library(edgeR);library(limma);library(statmod);library(fgsea);library(BiocParallel);library(jsonlite);library(digest)})
+versions<-c(Matrix='1.7.4',edgeR='4.8.2',limma='3.66.0',statmod='1.5.2',fgsea='1.36.2',BiocParallel='1.44.0',jsonlite='2.0.0',digest='0.6.39')
+stopifnot(all(vapply(names(versions),function(p)as.character(packageVersion(p)),character(1))==versions))
+stopifnot(all(Sys.getenv(c('OMP_NUM_THREADS','OPENBLAS_NUM_THREADS','MKL_NUM_THREADS'))=='1'))
+input<-file.path(root,'inputs');out<-file.path(root,'tables');receipts<-file.path(root,'receipts')
+wc<-function(x,p)write.csv(x,p,row.names=FALSE,na='NA')
+wj<-function(x,p)write_json(x,p,pretty=TRUE,auto_unbox=TRUE,na='null',digits=16)
+rd<-function(p)read.csv(p,check.names=FALSE,stringsAsFactors=FALSE)
+cfg<-fromJSON(file.path(input,'config.json'))
+manifest<-fromJSON(file.path(input,'staged_manifest.json'))
+verify<-function(){for(i in seq_len(nrow(manifest)))stopifnot(digest(file=file.path(root,manifest$path[i]),algo='sha256')==manifest$sha256[i]);TRUE}
+stopifnot(verify())
+checks<-list();ck<-function(n,v){checks[[n]]<<-isTRUE(v);if(!isTRUE(v))stop(n)}
+load_functions<-function(path,names){found<-character();for(e in parse(path)){if(is.call(e)&&as.character(e[[1]])%in%c('<-','=')&&is.symbol(e[[2]])&&as.character(e[[2]])%in%names&&is.call(e[[3]])&&identical(e[[3]][[1]],as.name('function'))){eval(e,envir=.GlobalEnv);found<-c(found,as.character(e[[2]]))}};stopifnot(setequal(found,names))}
+load_functions(file.path(root,'code/original_edgeR.R'),c('fit_base','qlfit'))
+capture.output(sessionInfo(),file=file.path(root,'logs',paste0(phase,'_sessionInfo.txt')))
+if(phase=='preflight'){
+ stopifnot(!file.exists(file.path(receipts,'preflight.json')))
+ set.seed(20261011)
+ ds<-data.frame(library=paste0('L',1:32),patient_unit=rep(paste0('P',1:16),each=2),arm=rep(c('reference','candidate'),16))
+ x<-matrix(rnbinom(1200*32,mu=120,size=20),1200,32,dimnames=list(paste0('g',1:1200),ds$library))
+ x[1:20,ds$arm=='candidate']<-x[1:20,ds$arm=='candidate']*5
+ x[21:40,ds$arm=='reference']<-x[21:40,ds$arm=='reference']*5
+ x[1199,]<-0;x[1200,]<-0;x[1200,1]<-1
+ keep<-filterByExpr(DGEList(x),group=ds$arm,min.count=10,min.total.count=15,large.n=10,min.prop=.7)
+ cut<-10/median(colSums(x))*1e6
+ ck('expression_filter_manual',identical(as.logical(keep),as.logical(rowSums(cpm(x)>=cut)>=14.2-1e-14&rowSums(x)>=15-1e-14)))
+ ck('low_expression_exclusion',!keep[1199]&&!keep[1200])
+ z<-fit_base(x,ds,keep);f<-qlfit(z);tt<-glmQLFTest(f,coef='candidate_statuscandidate')$table
+ ck('paired_design_rank17_df15',qr(z$design)$rank==17&&nrow(z$design)-ncol(z$design)==15)
+ ck('A_minus_B_direction',all(tt[paste0('g',1:20),'logFC']>0)&&all(tt[paste0('g',21:40),'logFC']<0))
+ ck('all_test_statistics_finite',all(is.finite(as.matrix(tt))))
+ defs<-paste0('g',101:125);tested<-tt[!rownames(tt)%in%defs,]
+ ck('definition25_removed_from_test_not_original_fit',nrow(tt)-nrow(tested)==25)
+ q<-p.adjust(tested$PValue,'BH');ord<-order(tested$PValue);manual<-pmin(1,rev(cummin(rev(tested$PValue[ord]*nrow(tested)/seq_len(nrow(tested))))))
+ ck('BH_all_tested',max(abs(q[ord]-manual))<1e-12)
+ v<-tested$logFC;names(v)<-rownames(tested);v<-v[order(-v,names(v),method='radix')]
+ ss<-list(up=paste0('g',1:20),down=paste0('g',21:40),small=paste0('g',1:4))
+ set.seed(cfg$seed);g<-fgseaSimple(ss,v,nperm=cfg$nperm,minSize=cfg$minSize,maxSize=cfg$maxSize,scoreType='std',gseaParam=1,BPPARAM=SerialParam())
+ ck('fgsea_up_down_sign',g[pathway=='up',NES]>0&&g[pathway=='down',NES]<0)
+ ck('fgsea_minSize',setequal(g$pathway,c('up','down')))
+ ck('fgsea_finite_p',all(is.finite(g$pval)))
+ sm<-Matrix(matrix(c(1,0,3,4,5,0,7,8,1,2,0,4),3,4),sparse=TRUE)
+ indicator<-sparseMatrix(i=1:4,j=c(1,1,2,2),x=1,dims=c(4,2))
+ agg<-as.matrix(sm%*%indicator)
+ ck('sparse_aggregation_manual',all(agg[,1]==rowSums(sm[,1:2]))&&all(agg[,2]==rowSums(sm[,3:4])))
+ ck('staged_inputs_unchanged',verify())
+ wj(list(status='PASS',phase='SYNTHETIC_ENVIRONMENT',real_research_object_read=FALSE,versions=as.list(versions),checks=checks,scientific_models=0,synthetic_models=1,resources=cfg$resources),file.path(receipts,'preflight.json'))
+ cat('SYNTHETIC_PREFLIGHT_PASS',length(checks),'CHECKS\n');quit(status=0)
+}
+stopifnot(phase=='main',fromJSON(file.path(receipts,'preflight.json'))$status=='PASS')
+stopifnot(!file.exists(file.path(receipts,'main_started.json')))
+wj(list(time=as.character(Sys.time()),pid=Sys.getpid(),scientific_model_limit=1),file.path(receipts,'main_started.json'))
+counts_path<-cfg$counts_path
+ck('raw_counts_sha_before',digest(file=counts_path,algo='sha256')==cfg$counts_sha256)
+x<-readRDS(counts_path);ids<-rownames(x)
+ck('raw_dimensions_33538_13330',identical(dim(x),c(33538L,13330L)))
+ck('unique_keys',!anyDuplicated(ids)&&!anyDuplicated(colnames(x)))
+ck('raw_nonnegative_integer',all(is.finite(x@x)&x@x>=0&x@x==round(x@x)))
+cells<-rd(file.path(input,'cells.csv'));sel<-rd(file.path(input,'selected_cells.csv'));planned<-rd(file.path(input,'planned_patient_counts.csv'))
+ck('full_entry_keys',setequal(cells$cell_key,colnames(x))&&nrow(cells)==13330)
+ck('full_depth_matches_counts',all(Matrix::colSums(x)==cells$full_gene_UMI[match(colnames(x),cells$cell_key)]))
+bg<-cells[cells$cd8_partition_reviewed_v1==6,]
+ck('cluster6_1435',nrow(bg)==1435)
+coverage<-as.data.frame.matrix(table(factor(bg$patient_unit,levels=planned$patient_unit),factor(bg$layer,levels=c('A','B','C','U'))))
+ck('all26_patient_ABCU_match',all(as.matrix(coverage)==as.matrix(planned[,c('A','B','C','U')])))
+coverage$patient_unit<-rownames(coverage);coverage$eligible<-coverage$A>=5&coverage$B>=5
+coverage$reason<-ifelse(coverage$eligible,'ELIGIBLE',ifelse(coverage$A<5&coverage$B<5,'BOTH_LT5',ifelse(coverage$A<5,'A_LT5','B_LT5')))
+wc(coverage,file.path(out,'all26_coverage.csv'))
+eligible<-sort(coverage$patient_unit[coverage$eligible]);actual<-bg[bg$patient_unit%in%eligible&bg$layer%in%c('A','B'),]
+ck('selected_identity_and_frozen_labels',setequal(actual$cell_key,sel$cell_key)&&!anyDuplicated(sel$cell_key)&&all(sel$layer==cells$layer[match(sel$cell_key,cells$cell_key)]))
+ck('fixed_patients_and_counts',digest(paste(eligible,collapse='\n'),algo='sha256',serialize=FALSE)==cfg$patients_sha256&&nrow(sel)==886&&sum(sel$layer=='A')==671&&sum(sel$layer=='B')==215)
+libs<-unlist(lapply(eligible,function(p)sel$library[match(paste0(p,c('B','A')),paste0(sel$patient_unit,sel$layer))]))
+ds<-sel[match(libs,sel$library),c('library','patient_unit','sampleID','group')]
+ds$arm<-ifelse(ds$group=='A','candidate','reference');ds$n_cells<-as.integer(table(factor(sel$library,levels=libs)))
+ds$full_gene_UMI<-vapply(libs,function(l)sum(sel$full_gene_UMI[sel$library==l]),numeric(1))
+for(k in c('full_gene_UMI','full_nFeature')){
+ ds[[paste0('median_cell_',k)]]<-vapply(libs,function(l)median(sel[[k]][sel$library==l]),numeric(1))
+ ds[[paste0('mean_cell_',k)]]<-vapply(libs,function(l)mean(sel[[k]][sel$library==l]),numeric(1))
+}
+indicator<-sparseMatrix(i=match(sel$cell_key,colnames(x)),j=match(sel$library,libs),x=1,dims=c(ncol(x),length(libs)))
+pb<-as.matrix(x%*%indicator);colnames(pb)<-libs
+ck('all32_libraries_exact_UMI',all(colSums(pb)==ds$full_gene_UMI)&&all(ds$n_cells>=5))
+aggregation_error<-max(vapply(seq_along(libs),function(j)max(abs(pb[,j]-Matrix::rowSums(x[,match(sel$cell_key[sel$library==libs[j]],colnames(x)),drop=FALSE]))),numeric(1)))
+ck('independent_columnwise_aggregation',aggregation_error==0)
+saveRDS(list(counts=pb,design=ds),file.path(root,'pseudobulk.rds'))
+con<-gzfile(file.path(out,'all33538_pseudobulk_counts.csv.gz'),'wt');write.csv(data.frame(feature_id=ids,pb,check.names=FALSE),con,row.names=FALSE);close(con)
+def<-rd(file.path(input,'definition.csv'));definitions<-def$feature_ids
+ck('definition_inventory25',length(definitions)==25&&!anyDuplicated(definitions)&&all(definitions%in%ids))
+keep<-filterByExpr(DGEList(pb),group=ds$arm,min.count=10,min.total.count=15,large.n=10,min.prop=.7)
+cut<-10/median(colSums(pb))*1e6;nc<-rowSums(cpm(pb)>=cut)
+ck('expression_filter_manual',identical(as.logical(keep),as.logical(nc>=14.2-1e-14&rowSums(pb)>=15-1e-14)))
+ledger<-data.frame(feature_id=ids,total_counts=rowSums(pb),libraries_above_CPM=nc,CPM_cutoff=cut,required_libraries=14.2,filter_pass=keep,definition25=ids%in%definitions)
+ledger$tested<-ledger$filter_pass&!ledger$definition25
+ledger$reason<-ifelse(ledger$definition25,'EXCLUDED_DEFINITION25',ifelse(ledger$filter_pass,'EVALUABLE','LOW_EXPRESSION'))
+wc(ledger,file.path(out,'all33538_filter_ledger.csv'))
+# Preserve original fit_base normalization/dispersion context, including expressed definition genes.
+# The inferential family and ranking explicitly exclude all 25 markers after the full fit.
+z<-fit_base(pb,ds,keep);test_ids<-ids[ledger$tested]
+ck('test_nonempty',length(test_ids)>0)
+ck('paired_rank17_df15',qr(z$design)$rank==17&&nrow(z$design)-ncol(z$design)==15)
+wc(data.frame(library=ds$library,z$design,check.names=FALSE),file.path(out,'design_matrix.csv'))
+wj(list(formula='~ patient_unit + candidate_status',equivalent_formula='~ patient + group',candidate='A',reference='B',coefficient='candidate_statuscandidate',patients=16,libraries=32,rank=17,residual_df=15,fit_features=nrow(z$y),test_features=length(test_ids),BH_family=length(test_ids),TMM_fit_context='All expression-filtered genes, unchanged original fit_base; definition25 excluded from testing/ranking',robust=TRUE,legacy=FALSE,dispersion='NULL',top_proportion=z$tp,abundance_trend=TRUE,winsor_tail_p=c(.05,.10)),file.path(receipts,'parameters_before_fit.json'))
+cat('INPUTS_VERIFIED FILTERED',sum(keep),'NONDEFINITION_TESTS',length(test_ids),'\n');flush.console()
+f<-qlfit(z)
+tt<-glmQLFTest(f,coef='candidate_statuscandidate')$table[test_ids,,drop=FALSE]
+ck('test_complete_finite',all(is.finite(as.matrix(tt)))&&all(tt$PValue>=0&tt$PValue<=1))
+res<-data.frame(feature_id=rownames(tt),tt,q_BH_all=p.adjust(tt$PValue,'BH'),check.names=FALSE)
+endpoints<-rd(file.path(input,'endpoints.csv'))
+res$old853<-res$feature_id%in%endpoints$target_feature_ids
+res$fixed19<-res$feature_id%in%endpoints$target_feature_ids[tolower(as.character(endpoints$fixed19))=='true']
+res$BH_family_n<-nrow(res);res$direction<-'A minus B';res$logFC_unit<-'log2'
+lc<-cpm(z$y,log=TRUE,prior.count=2);delta<-matrix(NA_real_,length(test_ids),length(eligible),dimnames=list(test_ids,eligible))
+for(pt in eligible)delta[,pt]<-lc[test_ids,ds$patient_unit==pt&ds$group=='A']-lc[test_ids,ds$patient_unit==pt&ds$group=='B']
+res$n_patients_positive<-rowSums(delta>0);res$n_patients_negative<-rowSums(delta<0);res$n_patients_zero<-rowSums(delta==0)
+res$n_patients_model_direction<-ifelse(res$logFC>0,res$n_patients_positive,ifelse(res$logFC<0,res$n_patients_negative,res$n_patients_zero))
+res$median_patient_delta_logCPM<-apply(delta,1,median)
+wc(res,file.path(out,'all_tested_gene_effects.csv'))
+wc(data.frame(feature_id=test_ids,delta,check.names=FALSE),file.path(out,'patient_deltas_all_tested.csv'))
+wc(data.frame(feature_id=test_ids,lc[test_ids,,drop=FALSE],check.names=FALSE),file.path(out,'patient_library_logCPM_all_tested.csv'))
+annotation<-endpoints;ix<-match(annotation$target_feature_ids,res$feature_id)
+annotation$current_status<-ifelse(is.na(annotation$target_feature_ids)|!annotation$target_feature_ids%in%ids,'MAPPING_UNAVAILABLE',ifelse(annotation$target_feature_ids%in%definitions,'EXCLUDED_DEFINITION25',ifelse(is.na(ix),'LOW_EXPRESSION','EVALUABLE')))
+for(k in c('logFC','logCPM','F','PValue','q_BH_all','n_patients_model_direction'))annotation[[paste0('current_',k)]]<-res[[k]][ix]
+annotation$current_BH_family_n<-nrow(res);wc(annotation,file.path(out,'old853_annotation_only.csv'))
+wc(annotation[tolower(as.character(annotation$fixed19))=='true',],file.path(out,'fixed19_annotation_only.csv'))
+lib<-cbind(ds,z$y$samples[,c('lib.size','norm.factors')]);lib$effective_library<-lib$lib.size*lib$norm.factors
+wc(lib,file.path(out,'library_QC.csv'))
+depth<-do.call(rbind,lapply(eligible,function(p){a<-lib[lib$patient_unit==p&lib$group=='A',];b<-lib[lib$patient_unit==p&lib$group=='B',];data.frame(patient_unit=p,A_cells=a$n_cells,B_cells=b$n_cells,log2_A_B_cells=log2(a$n_cells/b$n_cells),A_total_UMI=a$full_gene_UMI,B_total_UMI=b$full_gene_UMI,log2_A_B_total_UMI=log2(a$full_gene_UMI/b$full_gene_UMI),log2_A_B_median_cell_UMI=log2(a$median_cell_full_gene_UMI/b$median_cell_full_gene_UMI),log2_A_B_median_cell_features=log2(a$median_cell_full_nFeature/b$median_cell_full_nFeature),log2_A_B_effective_library=log2(a$effective_library/b$effective_library))}))
+wc(depth,file.path(out,'patient_depth_diagnostics.csv'))
+diag<-data.frame(feature_id=test_ids)
+for(k in c('log2_A_B_cells','log2_A_B_total_UMI','log2_A_B_median_cell_UMI','log2_A_B_median_cell_features'))diag[[paste0('rho_delta_vs_',k)]]<-apply(delta,1,function(d)if(sd(d)==0||sd(depth[[k]])==0)NA_real_ else cor(d,depth[[k]],method='spearman'))
+diag$interpretation<-'descriptive only; no P values or causal depth correction';wc(diag,file.path(out,'gene_depth_descriptive_correlations.csv'))
+ord<-order(res$PValue);manual<-pmin(1,rev(cummin(rev(res$PValue[ord]*nrow(res)/seq_len(nrow(res))))))
+ck('gene_BH_manual',max(abs(res$q_BH_all[ord]-manual))<1e-12)
+ck('old853_not_search_restriction',all(res$feature_id==test_ids))
+wj(list(status='DE_COMPLETE',scientific_DE_fits=1,tested=nrow(res),raw_P_lt05=sum(res$PValue<.05),BH_q_lt05=sum(res$q_BH_all<.05),up_q05=sum(res$q_BH_all<.05&res$logFC>0),down_q05=sum(res$q_BH_all<.05&res$logFC<0),outside_old853=sum(!res$old853),outside_old853_q05=sum(!res$old853&res$q_BH_all<.05),definition_tests=0,common_NB_dispersion=f$dispersion,ql_df_prior_range=range(f$df.prior),ql_residual_adjusted_range=range(f$df.residual.adj)),file.path(receipts,'DE_complete.json'))
+cat('DE_COMPLETE',nrow(res),'TESTS',sum(res$q_BH_all<.05),'BH_Q_LT05\n');flush.console()
+sets<-fromJSON(file.path(input,'gene_sets41.json'));ck('frozen41',length(sets)==41)
+v<-res$logFC;names(v)<-res$feature_id;v<-v[order(-v,names(v),method='radix')]
+ck('GSEA_full_rank_no_prefilter',length(v)==nrow(res)&&all(is.finite(v))&&!any(names(v)%in%definitions))
+wc(data.frame(rank=seq_along(v),feature_id=names(v),logFC=unname(v)),file.path(out,'GSEA_full_rank.csv'))
+set.seed(cfg$seed);g<-as.data.frame(fgseaSimple(sets,v,nperm=cfg$nperm,minSize=cfg$minSize,maxSize=cfg$maxSize,scoreType='std',gseaParam=1,BPPARAM=SerialParam()))
+pg<-data.frame(pathway=names(sets),defined_size=vapply(sets,length,integer(1)),size=vapply(sets,function(s)length(intersect(s,names(v))),integer(1)))
+pg$eligible<-pg$size>=cfg$minSize&pg$size<=cfg$maxSize
+ck('GSEA_all_eligible_returned',setequal(g$pathway,pg$pathway[pg$eligible])&&all(is.finite(g$pval)))
+for(k in c('ES','NES','pval','nMoreExtreme'))pg[[k]]<-g[[k]][match(pg$pathway,g$pathway)]
+pg$q_BH_all<-NA_real_;pg$q_BH_all[pg$eligible]<-p.adjust(pg$pval[pg$eligible],'BH')
+pg$BH_family_n<-sum(pg$eligible);pg$coverage<-ifelse(pg$size<5,'INSUFFICIENT_LT5',ifelse(pg$size>500,'ABOVE_MAX500',ifelse(pg$size<10,'LOW_COVERAGE_5_9','GE10')))
+pg$leading_edge<-vapply(pg$pathway,function(p){i<-match(p,g$pathway);if(is.na(i))NA_character_ else paste(g$leadingEdge[[i]],collapse=';')},character(1))
+pg$direction<-'positive NES = A higher; negative NES = B higher';wc(pg,file.path(out,'all41_programs.csv'))
+members<-do.call(rbind,lapply(names(sets),function(p)data.frame(pathway=p,feature_id=sets[[p]],in_rank=sets[[p]]%in%names(v),definition25=sets[[p]]%in%definitions,logFC=unname(v[sets[[p]]]))))
+wc(members,file.path(out,'all41_members_coverage.csv'))
+le<-do.call(rbind,lapply(seq_len(nrow(g)),function(i){genes<-g$leadingEdge[[i]];data.frame(pathway=g$pathway[i],feature_id=genes,logFC=unname(v[genes]),n_patients_model_direction=res$n_patients_model_direction[match(genes,res$feature_id)])}))
+wc(le,file.path(out,'all41_leading_edge_long.csv'))
+saveRDS(list(design=z$design,dge=z$y,fit=f,tests=res,fgsea=g),file.path(root,'model_artifact.rds'))
+ck('raw_counts_sha_after',digest(file=counts_path,algo='sha256')==cfg$counts_sha256)
+ck('all_staged_unchanged',verify())
+wj(list(status='NUMERIC_COMPLETE',patients=16,A=671,B=215,scientific_DE_fits=1,scientific_GSEA_runs=1,tested_genes=nrow(res),q05_genes=sum(res$q_BH_all<.05),testable_programs=sum(pg$eligible),q05_programs=sum(pg$q_BH_all<.05,na.rm=TRUE),versions=as.list(versions),checks=checks,raw_count_reads=1,frozen_raw_counts_unchanged=TRUE,resources=cfg$resources),file.path(receipts,'numeric_complete.json'))
+cat('ALL_NUMERIC_COMPLETE',sum(pg$eligible),'PROGRAMS',sum(pg$q_BH_all<.05,na.rm=TRUE),'BH_Q_LT05\n')

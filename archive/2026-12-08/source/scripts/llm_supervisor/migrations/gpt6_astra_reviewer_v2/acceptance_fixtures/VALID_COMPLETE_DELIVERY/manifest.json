@@ -1,0 +1,24 @@
+{
+  "input": "task.json",
+  "required_artifacts": [
+    "table.csv",
+    "evidence.json"
+  ],
+  "artifacts": [
+    {
+      "path": "task.json",
+      "bytes": 232,
+      "sha256": "3cd9ccbf4ba7ef3143ca4b7a43d2478424ee9bad306c5b02514506e7a0ef415e"
+    },
+    {
+      "path": "table.csv",
+      "bytes": 49,
+      "sha256": "290134e3fff647b8e81d08bb6b53f4a3ae0dff9575d9cac916b2b72ba35e6eef"
+    },
+    {
+      "path": "evidence.json",
+      "bytes": 264,
+      "sha256": "ee5d4f4c2d82ab82076693ef2cac19bf0ac8af6ec0b491d31dbff5572ca86dc3"
+    }
+  ]
+}

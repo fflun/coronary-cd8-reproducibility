@@ -1,0 +1,83 @@
+{
+  "task": "HUMAN-GSE314596-CLINICAL-01",
+  "time": "2026-10-17T07:02:34.740854+00:00",
+  "authorization": "User confirmed fixed clinical plan in delegated transcript; full execution authorized",
+  "units": "26 unique author Labels",
+  "HF_counts": {
+    "ICM": 12,
+    "NICM": 9,
+    "Donor": 5
+  },
+  "proportion_denominator": "all frozen CD8 per donor; A_pct and B_pct in percent",
+  "program_features": [
+    "D_memory_progenitor_associated",
+    "D_cytotoxic",
+    "D_exhaustion_associated",
+    "D_MYC",
+    "D_central_memory",
+    "D_Tpex"
+  ],
+  "aggregation": "weighted mean of frozen A and B patient means by their valid feature n; retain patient-full-CD8 midrank background",
+  "HF_pairs": [
+    [
+      "ICM",
+      "NICM"
+    ],
+    [
+      "ICM",
+      "Donor"
+    ],
+    [
+      "NICM",
+      "Donor"
+    ]
+  ],
+  "KW": "R stats::kruskal.test; asymptotic chi-square, average ranks and tie correction; raw P only; no gate",
+  "wilcoxon": {
+    "implementation": "R stats::wilcox.test",
+    "alternative": "two.sided",
+    "paired": false,
+    "exact": false,
+    "correct": true,
+    "ties": "average ranks and tie-corrected normal approximation"
+  },
+  "spearman": {
+    "implementation": "R stats::cor.test",
+    "method": "spearman",
+    "alternative": "two.sided",
+    "exact": false,
+    "continuity": false,
+    "ties": "average ranks; t approximation"
+  },
+  "BH_families": {
+    "HF_proportion_pairwise": 6,
+    "HF_program_pairwise": 18,
+    "EF_disease21": 8,
+    "EF_all26": 8,
+    "MI_ICM12": 8
+  },
+  "EF_scopes": {
+    "primary": "ICM+NICM 21",
+    "supplement": "all26"
+  },
+  "MI_scope": "ICM only; MI1=8 vs MI0=4",
+  "effects": "median(group1)-median(group2); rank-biserial 2U/(n1*n2)-1; additional mean difference and unadjusted 95% Welch CI from existing project helper",
+  "display": "raw P<.05 and BH q<.05 separately; no new trend cutoff; all tests and donors shown",
+  "exclusions": "none; no cluster6 clinical analysis; no extra clinical covariates; no new scores",
+  "resources": {
+    "processes": 1,
+    "internal_threads": 1,
+    "max_expected_memory_GB": 1
+  },
+  "source": {
+    "clinical": "results/HUMAN_GSE314596_FROZEN_AB_PROGRAM_01_v1/tables/sample_clinical_match.csv",
+    "author_clinical": "results/HUMAN_GSE314596_FROZEN_AB_PROGRAM_01_v1/tables/author_clinical_28x35_parsed.csv",
+    "counts": "results/HUMAN_GSE314596_ADT_RNA_01_v1/tables/full_cd8/ABCU_patient_counts.csv",
+    "summaries": "results/HUMAN_GSE314596_ADT_RNA_01_v1/tables/full_cd8/ABCU_patient_continuous.csv",
+    "cells": "results/HUMAN_GSE314596_ADT_RNA_01_v1/tables/full_cd8/cell_values_scores.csv.gz",
+    "score_config": "results/HUMAN_GSE314596_ADT_RNA_01_v1/config.json",
+    "planning": "reports/GSE314596_CLINICAL_PLANNING_INPUTS_20261017_v1.md",
+    "author_code": "results/HUMAN_CD8_MANUSCRIPT_COMPOSITION_ADDENDUM_20261013_v1/sources/Jin2025_06_scRNAseq.R",
+    "project_effect_code": "scripts/atlas/HUMAN_GSE253903_PATIENT_SYMPTOM_PROGRAM_01_v1.R"
+  }
+}

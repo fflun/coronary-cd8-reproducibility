@@ -1,0 +1,18 @@
+{
+  "task": "HUMAN-CD8-GSE196943-VALIDATION-01",
+  "phase": "R1",
+  "authorization": "User: 继续准备; passed verbatim by parent 01a14ab6-71eb-7374-b8cf-81837632b02c",
+  "scope": "Official existing atlas annotation acquisition, exact bridge and suitability only",
+  "workers": 1,
+  "internal_threads": 1,
+  "total_CPU": 1,
+  "total_memory_budget_GiB": 2,
+  "metadata_download_budget_MiB": 512,
+  "retry": "one retry after 60 seconds for temporary failure; explicit denial stops",
+  "no_QC": true,
+  "no_clustering": true,
+  "no_classifier_change": true,
+  "no_DE": true,
+  "no_GSEA": true,
+  "old_phase_no_rerun": true
+}

@@ -1,0 +1,35 @@
+root<-normalizePath(commandArgs(TRUE)[1]);.libPaths(c('/home/data/t130627/R_libs',.libPaths()))
+suppressPackageStartupMessages({library(Seurat);library(Matrix);library(jsonlite);library(digest)})
+options(warn=1);wc<-function(x,p)write.csv(x,file.path(root,p),row.names=FALSE,na='NA');wj<-function(x,p)write_json(x,file.path(root,p),pretty=TRUE,auto_unbox=TRUE,na='null',digits=16)
+stopifnot(all(Sys.getenv(c('OMP_NUM_THREADS','OPENBLAS_NUM_THREADS','MKL_NUM_THREADS'))=='1'))
+sm<-matrix(c(1,0,2,3,4,0),nrow=2,dimnames=list(c('g1','g2'),c('c1','c2','c3')))
+so<-CreateSeuratObject(sm);so[['ADT']]<-CreateAssayObject(counts=sm)
+stopifnot(identical(as.matrix(GetAssayData(so,assay='ADT',layer='counts')),sm))
+wj(list(status='SYNTHETIC_EXPORT_PREFLIGHT_PASS',real_expression_read=FALSE,R=R.version.string,versions=as.list(sapply(c('Seurat','SeuratObject','Matrix','jsonlite','digest'),function(p)as.character(packageVersion(p))))),'environment_receipt.json')
+source<-'/home/data/t130627/coronary_Tcell/GSE314596_integrated_annotated.rds'
+h<-digest(file=source,algo='sha256');wj(list(source=source,sha256=h,bytes=file.info(source)$size),'source_before.json')
+cat('READING_SOURCE\n');flush.console();o<-readRDS(source);cells<-read.csv(file.path(root,'frozen_cells.csv'),check.names=FALSE)
+keys<-sub('^atlas_GSE314596_','',cells$cell_key);ix<-match(keys,colnames(o));stopifnot(!anyNA(ix),!anyDuplicated(keys),nrow(cells)==13330)
+md<-o[[]];stopifnot('sampleID'%in%names(md),all(as.character(md$sampleID[ix])==cells$sampleID))
+asnames<-names(o@assays);inventory<-list();panels<-list();adt<-list();j<-0
+for(an in asnames){
+ ass<-o[[an]];ly<-Layers(ass)
+ for(l in ly){
+  v<-LayerData(ass,layer=l);j<-j+1;inventory[[j]]<-data.frame(assay=an,layer=l,genes=nrow(v),cells=ncol(v),class=class(v)[1])
+ }
+ if(an!='RNA'&&nrow(ass)<2000){
+  panels[[an]]<-data.frame(assay=an,feature=rownames(ass))
+  adt[[an]]<-lapply(ly,function(l)LayerData(ass,layer=l));names(adt[[an]])<-ly
+ }
+}
+wc(do.call(rbind,inventory),'assay_layer_inventory.csv');if(length(panels))wc(do.call(rbind,panels),'nonRNA_feature_panels.csv')
+cmd<-lapply(o@commands,function(q){list(name=q@name,params=q@params,assay.used=q@assay.used)})
+wj(cmd,'saved_processing_commands.json')
+safe_cols<-intersect(c('sampleID','orig.ident','cell.type','seurat_clusters','nCount_ADT','nFeature_ADT'),names(md))
+safe<-data.frame(source_cell_key=rownames(md),md[,safe_cols,drop=FALSE],check.names=FALSE)
+wc(safe,'source_metadata_for_matching.csv')
+wc(data.frame(cell_key=cells$cell_key,source_cell_key=keys,sampleID=cells$sampleID,patient_unit=cells$patient_unit,match=TRUE),'frozen_cell_match.csv')
+saveRDS(list(assays=adt,metadata=safe,source_sha256=h),file.path(root,'bounded_nonRNA_layers.rds'))
+rm(o);gc();after<-digest(file=source,algo='sha256');stopifnot(identical(h,after))
+wj(list(status='INVENTORY_EXPORT_COMPLETE',source=source,source_sha256=h,source_pre_post='PASS',frozen_cells=nrow(cells),matched=sum(!is.na(ix)),source_cells=nrow(md),assays=asnames,exported_assays=names(adt),bounded_bytes=file.info(file.path(root,'bounded_nonRNA_layers.rds'))$size),'receipt.json')
+cat('INVENTORY_EXPORT_COMPLETE\n')

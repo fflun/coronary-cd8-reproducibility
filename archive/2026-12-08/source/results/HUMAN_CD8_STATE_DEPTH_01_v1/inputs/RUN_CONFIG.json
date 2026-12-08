@@ -1,0 +1,56 @@
+{
+  "task": "HUMAN-CD8-STATE-DEPTH-01",
+  "approved": true,
+  "status": "APPROVED_EXECUTION",
+  "approved_modules": [
+    "four RNA single-D models",
+    "within-cohort6 planned BH",
+    "FAS.1 exact formal union export and description"
+  ],
+  "model": "~patient_unit+candidate_status+depth_log2_medianUMI",
+  "depth": "patient-centered log2 median full-gene single-cell UMI",
+  "patient_pairs": [
+    7,
+    8,
+    16,
+    8
+  ],
+  "fit_features": [
+    864,
+    3460,
+    1170,
+    6083
+  ],
+  "rank_features": [
+    853,
+    3447,
+    1159,
+    6064
+  ],
+  "min_df": 5,
+  "BH_n": 6,
+  "fgsea": {
+    "seed": 25390341,
+    "nperm": 10000,
+    "minSize": 5,
+    "maxSize": 500,
+    "scoreType": "std",
+    "gseaParam": 1,
+    "workers": 1
+  },
+  "no_new_gene_BH": true,
+  "no_new_state_score": true,
+  "no_matching": true,
+  "no_new_gate": true,
+  "ADT_field": "FAS.1",
+  "ADT_union_cells": 1697,
+  "ADT_source": "/home/data/t130627/coronary_Tcell/atlas/results/HUMAN_GSE314596_ADT_RNA_01_v1/inventory/bounded_nonRNA_layers.rds",
+  "ADT_source_sha256": "1321f6d43947d21f5fffbaac81eaff377945d788c527de2a9edee1f03ea7c3af",
+  "resources": {
+    "workers": 1,
+    "threads": 1,
+    "planned_CPU_ceiling": 2,
+    "planned_memory_GB": 8
+  },
+  "started_utc": "2026-10-19T15:18:08.865416+00:00"
+}

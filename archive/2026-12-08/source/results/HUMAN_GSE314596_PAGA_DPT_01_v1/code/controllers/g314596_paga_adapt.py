@@ -1,0 +1,42 @@
+from pathlib import Path
+import ast,difflib,re
+from g314596_paga_control import W,put
+old=(W/'code/old_analysis.py').read_text(encoding='utf8');s=old
+s=s.replace("COLORS=['#4477AA','#228833','#CCBB44','#EE6677','#AA3377','#66CCEE','#888888']","STATES=CFG['state_ids']; ROOT_STATE=CFG['root_state']; ROOT_INDEX=STATES.index(ROOT_STATE)\nCOLORS=['#4477AA','#228833','#CCBB44','#EE6677','#AA3377','#66CCEE','#888888','#DDAA33','#44AA99','#882255','#999933']")
+s=s.replace('is_C6','is_excluded').replace('2698','13330')
+s=s.replace('len(m)==13330 and m.index.is_unique and m.is_A.sum()==90 and m.is_B.sum()==222',"len(m)==CFG['n_cells'] and m.index.is_unique and m.is_A.sum()==CFG['n_A'] and m.is_B.sum()==CFG['n_B']")
+s=s.replace('m.is_excluded.sum()==20',"m.is_excluded.sum()==0 and set(m.cluster)==set(STATES) and m.patient_unit_id.nunique()==CFG['n_patients']")
+s=s.replace("list('0123456')",'STATES').replace("list('012345')",'STATES').replace('range(7)','range(len(STATES))')
+s=s.replace("'C'+str(i)","'C'+STATES[i]").replace("'C'+str(j)","'C'+STATES[j]")
+s=s.replace("source=str(i),target=str(j)","source=STATES[i],target=STATES[j]")
+s=s.replace("C1=int((z.obs.cluster=='1').sum())","anchor=int((z.obs.cluster==ROOT_STATE).sum())")
+s=s.replace('summ.C1>=3','summ.anchor>=3').replace("z.obs.cluster=='1'","z.obs.cluster==ROOT_STATE").replace("cluster='1',component=c","cluster=ROOT_STATE,component=c")
+s=s.replace("for end in [0,2,3,4,5]:", "for end in [i for i,v in enumerate(STATES) if v!=ROOT_STATE]:")
+s=s.replace('nodes=shortest(w[:6,:6],1,end)','nodes=shortest(w,ROOT_INDEX,end)')
+s=s.replace("path_id=f'C1_to_C{end}',end=end,nodes='>'.join('C'+str(i) for i in nodes),node_ids=','.join(map(str,nodes))","path_id=f'C{ROOT_STATE}_to_C{STATES[end]}',end=STATES[end],nodes='>'.join('C'+STATES[i] for i in nodes),node_ids=','.join(STATES[i] for i in nodes)")
+# Prior replacement of C labels may have transformed the exact target text.
+s=s.replace("path_id=f'C1_to_C{end}',end=end", "path_id=f'C{ROOT_STATE}_to_C{STATES[end]}',end=STATES[end]")
+s=s.replace("node_ids=','.join(map(str,nodes))","node_ids=','.join(STATES[i] for i in nodes)")
+s=s.replace("'exploratory_C1_memory_endpoint_not_independent_identity_evidence'","'exploratory_new_cohort_naive_Tcm_like_endpoint_not_independent_identity_evidence'")
+s=re.sub(r'(?<!D)C1','anchor state',s).replace('non-C6','retained').replace('C6_MIXED_UNRESOLVED_EXCLUDED','CONFIGURED_EXCLUSION').replace('n_C6_NA','n_excluded_NA')
+s=s.replace('Frozen seven states; C6 retained','Frozen eleven states; all retained').replace('C6_only_new_DPT_exclusion=20','configured_DPT_exclusion=0')
+s=s.replace('C6_NA','excluded_NA').replace('GSE253903 |','GSE314596 |')
+s=s.replace('pt.is_A.sum()==90 and pt.is_B.sum()==222',"pt.is_A.sum()==CFG['n_A'] and pt.is_B.sum()==CFG['n_B']")
+s=s.replace("n_core=b.n_obs","n_core=b.n_obs").replace('n_global=13330',"n_global=CFG['n_cells']")
+s=s.replace("n_pcs=30,use_rep", "n_pcs=CFG['pca_dims'],use_rep")
+s=s.replace("for k in [15,30]", "for k in CFG['k_values']").replace('pool.map(graph,[15,30])',"pool.map(graph,CFG['k_values'])")
+s=s.replace("enumerate([15,30])","enumerate(CFG['k_values'])")
+s=s.replace("for c in STATES:","for c in STATES:")
+s=s.replace("COLORS[int(c)]","COLORS[STATES.index(c)]").replace("m.cluster==str(i)","m.cluster==STATES[i]")
+s=s.replace("primary", "primary")
+# Add the already aligned proteins only to descriptive values/curves, never graph or root inputs.
+s=s.replace("for g in CFG['contribution_genes']:values['gene:'+g]=x[g] if g in x else np.nan", "for g in CFG['contribution_genes']:values['gene:'+g]=x[g] if g in x else np.nan\n    for c in CFG['protein_columns']:values['protein:'+c.removeprefix('ADT_CLR_')]=m[c]")
+s=s.replace("else:\n            gene=var.split(':',1)[1];provenance.append", "elif var.startswith('protein:'):\n            provenance.append(dict(variable=var,definition_overlap_n=0,definition_overlap='',role='PREEXISTING_ADT_DISPLAY_ONLY_NOT_USED_IN_GRAPH_OR_ROOT'))\n        else:\n            gene=var.split(':',1)[1];provenance.append")
+s=s.replace("genes=[c for c in v if c.startswith('gene:')]","genes=[c for c in v if c.startswith(('gene:','protein:'))]")
+s=s.replace("var.removeprefix('gene:')","var.removeprefix('gene:').removeprefix('protein:')")
+s=s.replace('fixed contribution genes |','fixed genes and ADT overlay |')
+# Synthetic path still uses two synthetic states, independent of research category count.
+ast.parse(s)
+(W/'code/analysis.py').write_text(s,encoding='utf8')
+(W/'code/analysis_minimal.diff').write_text(''.join(difflib.unified_diff(old.splitlines(True),s.splitlines(True),fromfile='GSE253903/analysis.py',tofile='GSE314596/analysis.py')),encoding='utf8')
+print('ADAPTED',len(old.splitlines()),len(s.splitlines()))

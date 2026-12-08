@@ -1,0 +1,16 @@
+.libPaths(c('/home/data/t130627/coronary_Tcell/atlas/results/LUO_UPSTREAM_RECOMPUTE_v1/run01/task_library','/home/data/t130627/R_libs',.libPaths()))
+options(warn=1,mc.cores=1)
+tryCatch({
+ suppressPackageStartupMessages({library(Matrix);library(jsonlite);library(digest)})
+ set.seed(20261207);syn<-rsparsematrix(100,80,.08);syn@x<-abs(round(syn@x*3));writeMM(syn,'synthetic.mtx');stopifnot(identical(as.matrix(readMM('synthetic.mtx')),as.matrix(syn)))
+ saveRDS(list(counts=syn,metadata=data.frame(dataset=rep('SYN',80))),'synthetic.rds');stopifnot(ncol(readRDS('synthetic.rds')$counts)==80)
+ write_json(list(pass=TRUE,real_data_read=FALSE,Matrix=as.character(packageVersion('Matrix')),R=R.version.string),'preflight.json',auto_unbox=TRUE,pretty=TRUE)
+ capture.output(sessionInfo(),file='sessionInfo.txt')
+ source<-'/home/data/t130627/coronary_Tcell/atlas/results/LUO_TNK_PARENT_v1/run01/context.rds';before<-digest(file=source,algo='sha256')
+ x<-readRDS(source);stopifnot(ncol(x$counts)==55719,nrow(x$counts)==13777,identical(colnames(x$counts),x$metadata$barcode))
+ qgenes<-readLines('query_genes.txt');features<-intersect(qgenes,rownames(x$counts));take<-x$metadata$dataset=='GSE314596';m<-x$counts[features,take,drop=FALSE];md<-x$metadata[take,,drop=FALSE]
+ stopifnot(!anyDuplicated(md$barcode),all(m@x>=0),all(m@x==floor(m@x)))
+ writeMM(m,'reference.mtx');write.csv(data.frame(gene=features),'reference_genes.csv',row.names=FALSE);write.csv(md,'reference_metadata.csv',row.names=FALSE);write.csv(data.frame(gene=rownames(x$counts)),'reference_all_genes.csv',row.names=FALSE)
+ after<-digest(file=source,algo='sha256');stopifnot(identical(before,after))
+ write_json(list(pass=TRUE,source=source,source_sha256_before=before,source_sha256_after=after,cells=ncol(m),features=nrow(m),total_counts=sum(m),strict_feature_match=TRUE,source_counts_hash=digest(x$counts,algo='sha256')),'export_done.json',auto_unbox=TRUE,pretty=TRUE)
+},error=function(e){write_json(list(pass=FALSE,error=conditionMessage(e)),'export_failed.json',auto_unbox=TRUE,pretty=TRUE);stop(e)})

@@ -1,0 +1,104 @@
+# Frozen 8-patient paired replication. No rule transfer, discovery, or enrichment.
+args<-commandArgs(TRUE); root<-args[1];stage<-args[2]
+options(warn=1,stringsAsFactors=FALSE)
+suppressPackageStartupMessages({library(edgeR);library(limma);library(statmod);library(jsonlite)})
+ver<-c(edgeR='4.8.2',limma='3.66.0',statmod='1.5.2')
+stopifnot(all(vapply(names(ver),function(p)as.character(packageVersion(p)),character(1))==ver))
+stopifnot(all(Sys.getenv(c('OMP_NUM_THREADS','OPENBLAS_NUM_THREADS','MKL_NUM_THREADS'))=='1'))
+set.seed(20261011)
+wj<-function(x,p)write_json(x,p,pretty=TRUE,auto_unbox=TRUE,na='null',digits=16)
+wc<-function(x,p)write.csv(x,p,row.names=FALSE,na='NA')
+rd<-function(p)read.csv(p,check.names=FALSE,stringsAsFactors=FALSE)
+qa<-list();ck<-function(n,v){qa[[n]]<<-isTRUE(v);stopifnot(isTRUE(v))}
+fit_base<-function(pb,ds,mask){
+ ds$candidate_status<-factor(ds$arm,levels=c('reference','candidate'))
+ ds$patient_unit<-factor(ds$patient_unit,levels=unique(ds$patient_unit))
+ design<-model.matrix(~patient_unit+candidate_status,ds)
+ stopifnot(qr(design)$rank==ncol(design),nrow(design)-ncol(design)>=5)
+ estim<-mask&rowSums(pb)>0
+ y<-calcNormFactors(DGEList(pb[estim,,drop=FALSE]),method='TMM')
+ tp<-chooseLowessSpan(nrow(y)*sqrt(nrow(design)-ncol(design)),small.n=20,min.span=.02)
+ list(ds=ds,design=design,estim=estim,y=y,tp=tp)
+}
+qlfit<-function(z)glmQLFit(z$y,design=z$design,dispersion=NULL,robust=TRUE,legacy=FALSE,abundance.trend=TRUE,winsor.tail.p=c(.05,.10),top.proportion=z$tp)
+if(stage=='M0'){
+ out<-file.path(root,'M0');stopifnot(!file.exists(file.path(out,'receipt.json')))
+ dir.create(out,showWarnings=FALSE)
+ ds<-data.frame(library=paste0('L',1:16),patient_unit=rep(paste0('P',1:8),each=2),arm=rep(c('reference','candidate'),8))
+ x<-matrix(rnbinom(3000*16,mu=100,size=10),3000,16);rownames(x)<-paste0('g',1:3000);colnames(x)<-ds$library
+ x[1,ds$arm=='candidate']<-x[1,ds$arm=='candidate']*8
+ x[2,]<-0;x[3,]<-0;x[3,1]<-1
+ keep<-filterByExpr(DGEList(x),group=ds$arm,min.count=10,min.total.count=15,large.n=10,min.prop=.7)
+ cutoff<-10/median(colSums(x))*1e6
+ ck('manual_filter',identical(keep,as.logical(rowSums(cpm(x)>=cutoff)>=8&rowSums(x)>=15)))
+ ck('zero_and_low_filtered',!keep[2]&&!keep[3])
+ z<-fit_base(x,ds,keep);ff<-qlfit(z);tt<-glmQLFTest(ff,coef='candidate_statuscandidate')$table
+ ck('positive_candidate_coefficient',tt['g1','logFC']>0)
+ subids<-head(rownames(tt),20);ss<-glmQLFTest(ff[subids,],coef='candidate_statuscandidate')$table
+ ck('subset_QL_equivalence',isTRUE(all.equal(ss,tt[subids,],tolerance=1e-12)))
+ ck('primary_rank9_df7',ncol(z$design)==9&&nrow(z$design)-ncol(z$design)==7)
+ cc<-ds$patient_unit!='P1';z7<-fit_base(x[,cc],ds[cc,],keep)
+ ck('LOO_rank8_df6',ncol(z7$design)==8&&nrow(z7$design)-ncol(z7$design)==6)
+ ck('mask_not_recomputed',length(z7$estim)==length(keep))
+ pp<-c(.001,.1,.5);ck('fixed_BH853',isTRUE(all.equal(p.adjust(pp,'BH',n=853),head(p.adjust(c(pp,rep(1,850)),'BH'),3))))
+ ck('TMM_positive',all(is.finite(z$y$samples$norm.factors)&z$y$samples$norm.factors>0))
+ ck('prior2_CPM',all(is.finite(cpm(z$y,log=TRUE,prior.count=2))))
+ ck('same7_baseline_algebra',identical(x[,cc],x[,which(ds$patient_unit!='P1')]))
+ wj(list(status='ACTUAL_ENVIRONMENT_PASS',R=R.version.string,versions=as.list(ver),package_paths=lapply(names(ver),find.package),threads=Sys.getenv(c('OMP_NUM_THREADS','OPENBLAS_NUM_THREADS','MKL_NUM_THREADS')),tests=qa,real_expression_read=FALSE),file.path(out,'receipt.json'))
+ writeLines(capture.output(sessionInfo()),file.path(out,'sessionInfo.txt'));cat('M0 PASS\n');quit(status=0)
+}
+stopifnot(stage=='analysis',fromJSON(file.path(root,'M0/receipt.json'))$status=='ACTUAL_ENVIRONMENT_PASS')
+out<-file.path(root,'analysis');dir.create(out,showWarnings=FALSE)
+stopifnot(!file.exists(file.path(out,'numeric_complete.json')),!file.exists(file.path(out,'primary_filter_ledger.csv')))
+inp<-file.path(root,'input');dsall<-rd(file.path(inp,'library_design.csv'))
+con<-gzfile(file.path(inp,'all_counts.csv.gz'));tab<-read.csv(con,check.names=FALSE);close(con)
+ids<-tab[[1]];counts<-as.matrix(tab[,-1]);rownames(counts)<-ids
+stopifnot(length(ids)==33538,!anyDuplicated(ids),identical(colnames(counts),dsall$library),all(is.finite(counts)&counts>=0&counts==round(counts)),all(colSums(counts)==dsall$total_UMI))
+endpoints<-rd(file.path(inp,'endpoints.csv'));def<-rd(file.path(inp,'definition.csv'))
+endpoints$fixed19<-tolower(as.character(endpoints$fixed19))=='true';endpoints$fixed33<-tolower(as.character(endpoints$fixed33))=='true'
+stopifnot(nrow(endpoints)==853,sum(endpoints$fixed19)==19,!anyDuplicated(endpoints$source_feature_id))
+target<-endpoints$target_feature_ids
+unique_map<-!is.na(target)&target%in%ids&!duplicated(target)&!duplicated(target,fromLast=TRUE)
+stopifnot(sum(unique_map)==845,all(unique_map[endpoints$fixed19]),!any(target[unique_map]%in%def$feature_ids))
+maincols<-dsall$model=='P8';main<-counts[,maincols];md<-dsall[maincols,]
+stopifnot(ncol(main)==16,length(unique(md$patient_unit))==8,sum(md$n_cells[md$arm=='candidate'])==1578,sum(md$n_cells[md$arm=='reference'])==636)
+keep<-filterByExpr(DGEList(main),group=md$arm,min.count=10,min.total.count=15,large.n=10,min.prop=.7)
+cutoff<-10/median(colSums(main))*1e6;nc<-rowSums(cpm(main)>=cutoff)
+ck('manual_primary_filter',identical(keep,as.logical(nc>=8&rowSums(main)>=15)))
+wc(data.frame(feature_id=ids,raw_total=rowSums(main),n_CPM_above=nc,cutoff=cutoff,required_libraries=8,keep=keep,definition=ids%in%def$feature_ids),file.path(out,'primary_filter_ledger.csv'))
+wc(data.frame(endpoints,unique_mapping=unique_map,external_filter_pass=ifelse(unique_map,keep[match(target,ids)],NA)),file.path(out,'target_evaluability.csv'))
+fit_one<-function(pb,ds,label){
+ wd<-file.path(out,label);dir.create(wd,showWarnings=FALSE);stopifnot(!file.exists(file.path(wd,'fit_receipt.json')))
+ z<-fit_base(pb,ds,keep)
+ wj(list(label=label,model='~ patient_unit + candidate_status',coef='candidate_statuscandidate',patients=as.character(unique(ds$patient_unit)),libraries=ncol(pb),rank=ncol(z$design),residual_df=nrow(z$design)-ncol(z$design),n_fit_features=nrow(z$y),fixed_filter_features=sum(keep),top_proportion=z$tp,filter_recomputed=FALSE,BH_family=853,dispersion='NULL',legacy=FALSE,robust=TRUE,abundance_trend=TRUE,winsor_tail_p=c(.05,.10),pid=Sys.getpid()),file.path(wd,'parameters_before_fit.json'))
+ wc(data.frame(library=ds$library,z$design,check.names=FALSE),file.path(wd,'design_matrix.csv'))
+ f<-qlfit(z)
+ eval<-unique_map&target%in%rownames(z$y)
+ res<-endpoints;res$model<-label;res$estimable<-eval
+ res$reason<-ifelse(!unique_map,'MAPPING_UNAVAILABLE',ifelse(!keep[match(target,ids)],'LOW_EXPRESSION',ifelse(!eval,'ZERO_IN_BRANCH','EVALUABLE')))
+ for(k in c('logFC','logCPM','F','PValue','FDR_fixed853'))res[[k]]<-NA_real_
+ if(any(eval)){
+  tt<-glmQLFTest(f[target[eval],],coef='candidate_statuscandidate')$table
+  stopifnot(identical(rownames(tt),target[eval]),all(is.finite(tt$logFC)),all(is.finite(tt$PValue)&tt$PValue>=0&tt$PValue<=1))
+  res[eval,c('logFC','logCPM','F','PValue')]<-tt[,c('logFC','logCPM','F','PValue')]
+  res$FDR_fixed853[eval]<-p.adjust(tt$PValue,'BH',n=853)
+ }
+ wc(res,file.path(wd,'fixed853_effects.csv'))
+ lib<-cbind(ds,z$y$samples[,c('lib.size','norm.factors')]);lib$effective_library<-lib$lib.size*lib$norm.factors
+ stopifnot(all(is.finite(lib$effective_library)&lib$effective_library>0));wc(lib,file.path(wd,'library_QC.csv'))
+ lc<-cpm(z$y,log=TRUE,prior.count=2);pts<-unique(ds$patient_unit)
+ delta<-matrix(NA_real_,853,length(pts),dimnames=list(endpoints$source_feature_id,pts))
+ for(pt in pts)delta[eval,pt]<-lc[target[eval],ds$patient_unit==pt&ds$arm=='candidate']-lc[target[eval],ds$patient_unit==pt&ds$arm=='reference']
+ wc(data.frame(source_feature_id=endpoints$source_feature_id,delta,check.names=FALSE),file.path(wd,'patient_deltas.csv'))
+ wc(data.frame(target_feature_id=target[eval],lc[target[eval],,drop=FALSE],check.names=FALSE),file.path(wd,'target_logCPM.csv'))
+ wj(list(status='FIT_COMPLETE',model=label,estimable=sum(eval),fixed19_estimable=sum(eval&endpoints$fixed19),common_NB_dispersion=f$dispersion,ql_df_prior_range=range(f$df.prior),ql_residual_adjusted_range=range(f$df.residual.adj),pid=Sys.getpid()),file.path(wd,'fit_receipt.json'))
+ list(model=label,status='FIT_COMPLETE',pid=Sys.getpid())
+}
+primary<-fit_one(main,md,'P8');pts<-unique(md$patient_unit)
+jobs<-c('U7','P8_depth','U7_depth',paste0('LOO_',sub('.*_','',pts)))
+results<-parallel::mclapply(jobs,function(label){tryCatch({
+ if(startsWith(label,'LOO_')){omit<-pts[match(sub('LOO_','',label),sub('.*_','',pts))];cc<-md$patient_unit!=omit;fit_one(main[,cc,drop=FALSE],md[cc,],label)}
+ else {cc<-dsall$model==label;stopifnot(any(cc));fit_one(counts[,cc,drop=FALSE],dsall[cc,],label)}
+ },error=function(e){wj(list(model=label,error=conditionMessage(e)),file.path(out,paste0(label,'_ERROR.json')));list(model=label,status='ERROR',error=conditionMessage(e))})},mc.cores=2,mc.preschedule=FALSE,mc.set.seed=FALSE)
+wj(results,file.path(out,'workers.json'));stopifnot(all(vapply(results,function(x)x$status=='FIT_COMPLETE',logical(1))))
+wj(list(status='NUMERIC_COMPLETE',fits=12,P7_CU_alias='LOO_11',fixed_filter_features=sum(keep),scope='fixed853 only; no discovery',qa=qa),file.path(out,'numeric_complete.json'));cat('12 FITS COMPLETE\n')

@@ -1,0 +1,46 @@
+{
+  "approved": true,
+  "status": "REVIEWED_FOR_EXECUTION",
+  "output_relative": "results/HUMAN_CD8_IFN_FOLLOWUP_01_v1/sensitivity",
+  "sets_path": "reports/planning/HUMAN_CD8_IFN_FOLLOWUP_DESIGN_01_v1/PROPOSED_SENSITIVITY_SETS.json",
+  "sets_sha256": "fbf40df53d3d6be708a6e1a35c45cdfe6fa7e80fe16162fff5a061b48d46f9ec",
+  "planned_family_n": 12,
+  "analyses": [
+    {
+      "analysis_id": "GSE314596_TR_Tcm",
+      "cohort": "GSE314596",
+      "contrast": "AB_minus_nonAB_protein_gate",
+      "background": "TR_Tcm",
+      "patient_pairs": 8,
+      "rank_scope": "full_branch_tested_nondefinition",
+      "rank_path": "results/HUMAN_CD8_PROTEIN_BACKGROUND_01_v1/tables/TR_Tcm_full_rank.csv",
+      "symbol_column": "feature_id",
+      "program_path": "results/HUMAN_CD8_PROTEIN_BACKGROUND_01_v1/tables/TR_Tcm_all41.csv",
+      "q_column": "q_BH_all",
+      "leading_edge_column": "leading_edge",
+      "delta_path": "results/HUMAN_CD8_PROTEIN_BACKGROUND_01_v1/tables/TR_Tcm_patient_deltas.csv",
+      "model_path": "results/HUMAN_CD8_PROTEIN_BACKGROUND_01_v1/TR_Tcm_model.rds",
+      "counts_path": "results/HUMAN_CD8_PROTEIN_BACKGROUND_01_v1/TR_Tcm_pseudobulk.rds",
+      "rank_sha256": "ffaa247226d47f2edf54de8c85ad4910dbae7058c9b5a8923e47d85ab4d537ee",
+      "expected_rank_n": 780
+    },
+    {
+      "analysis_id": "GSE314596_TR_Tcm_depth",
+      "cohort": "GSE314596",
+      "contrast": "AB_minus_nonAB_protein_gate",
+      "background": "TR_Tcm_depth",
+      "patient_pairs": 8,
+      "rank_scope": "full_branch_tested_nondefinition",
+      "rank_path": "results/HUMAN_CD8_PROTEIN_BACKGROUND_01_v1/tables/TR_Tcm_depth_full_rank.csv",
+      "symbol_column": "feature_id",
+      "program_path": "results/HUMAN_CD8_PROTEIN_BACKGROUND_01_v1/tables/TR_Tcm_depth_all41.csv",
+      "q_column": "q_BH_all",
+      "leading_edge_column": "leading_edge",
+      "delta_path": "results/HUMAN_CD8_PROTEIN_BACKGROUND_01_v1/tables/TR_Tcm_depth_patient_deltas.csv",
+      "model_path": "results/HUMAN_CD8_PROTEIN_BACKGROUND_01_v1/TR_Tcm_depth_model.rds",
+      "counts_path": "results/HUMAN_CD8_PROTEIN_BACKGROUND_01_v1/TR_Tcm_pseudobulk.rds",
+      "rank_sha256": "c4a788ff425387fcee62dd39e2c393e6e30f4d97714f375f1bf326f5e704cb37",
+      "expected_rank_n": 780
+    }
+  ]
+}

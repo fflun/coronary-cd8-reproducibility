@@ -1,0 +1,21 @@
+# Validation only: never coerce masks and never alter author/capture computations.
+mask_equal<-function(actual,expected,actual_keys,expected_keys,query_keys){
+ if(!is.character(query_keys)||anyNA(query_keys)||anyDuplicated(query_keys)||any(query_keys==''))return(FALSE)
+ if(!identical(actual_keys,query_keys)||!identical(expected_keys,query_keys))return(FALSE)
+ valid<-function(x){
+  if(typeof(x)!='logical'||!is.null(dim(x))||length(x)!=length(query_keys)||anyNA(x))return(FALSE)
+  if(length(setdiff(names(attributes(x)),'names'))>0L)return(FALSE)
+  nm<-names(x)
+  if(!is.null(nm)&&(!identical(nm,query_keys)||anyDuplicated(nm)))return(FALSE)
+  TRUE
+ }
+ if(!valid(actual)||!valid(expected))return(FALSE)
+ identical(unname(actual),unname(expected))
+}
+mask_evidence<-function(actual,expected,actual_keys,expected_keys,query_keys,label_order,capture_label_order,path){
+ describe<-function(x)list(typeof=typeof(x),class=class(x),length=length(x),names=names(x),dim=dim(x),attributes=attributes(x),values=x)
+ stopifnot(!file.exists(path))
+ dput(list(actual=describe(actual),expected=describe(expected),actual_keys=actual_keys,expected_keys=expected_keys,query_keys=query_keys,label_order=label_order,capture_label_order=capture_label_order),file=path,control=c('keepNA','keepInteger','niceNames','showAttributes'))
+ stopifnot(identical(label_order,capture_label_order))
+ invisible(NULL)
+}

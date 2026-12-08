@@ -1,0 +1,68 @@
+{
+  "task": "HUMAN-GSE159677-PAIRED-IFN-CONTEXT-01",
+  "time": "2026-10-20T01:19:52.974374+00:00",
+  "authorized": true,
+  "authorization": "用户：那我们直接用现有的代码完成第二条路。父任务明确限定完整计数接入、固定IFN成员、3患者配对描述，禁止新评分/模型/显著性检验。",
+  "comparison": "AC minus PA within patient",
+  "source": {
+    "path": "results/HUMAN_GSE159677_PAIRED_CD8_MEASURABILITY_01_v1/run01/sources/GSE159677_filtered_batch_corrected_clustered_annotated.rds",
+    "bytes": 1096772855,
+    "sha256": "6fc61d6efd470465146ac18de8d3ac5f77fea38ef35a7330bf953ae7d88999b9"
+  },
+  "sets": {
+    "path": "results/HUMAN_CD8_RNA_IFN_SIXSET_01_v1/inputs/FROZEN_SIX_SETS.json",
+    "bytes": 10204,
+    "sha256": "fbf40df53d3d6be708a6e1a35c45cdfe6fa7e80fe16162fff5a061b48d46f9ec"
+  },
+  "primary": "gamma_full members; no program score",
+  "other_sets": "frozen membership explanation only",
+  "retained_labels": [
+    "CD8_TEM",
+    "CD8_TEFF"
+  ],
+  "states": [
+    "all_CD8",
+    "CD8_TEM",
+    "CD8_TEFF"
+  ],
+  "patients": [
+    "Patient_1",
+    "Patient_2",
+    "Patient_3"
+  ],
+  "scale": "natural log1p(raw_count / whole_gene_cell_total * 10000)",
+  "summaries": [
+    "median_primary",
+    "mean_existing_descriptive_companion",
+    "fraction_detected"
+  ],
+  "pair_eligibility": "both tissues >=20 cells, reused from PAIRED_UP32_CONTEXT_01; preserve all tissue readouts; ineligible pair delta NA",
+  "gene_mapping": "exact gene_name, unique only; absent/ambiguous NA; no aliases",
+  "direction": "exact >0,<0,==0; no new near-zero threshold",
+  "missing": "not zero; zero count or exact zero difference retained",
+  "group_summary": "equal-patient mean per member only when all 3 eligible; no pooling cells across patients",
+  "prohibitions": [
+    "new IFN score",
+    "GSEA",
+    "DE",
+    "P/q",
+    "new depth model or restriction",
+    "new gates or labels",
+    "AB contrast",
+    "TCR",
+    "ATAC",
+    "clinical models"
+  ],
+  "resource": {
+    "workers": 1,
+    "threads": 1,
+    "read_once": true,
+    "expected_peak_GiB": 22,
+    "budget_GiB": 28,
+    "physical_available_bytes": 19813806080,
+    "physical_total_bytes": 33451028480,
+    "available_commit_bytes": 29876875264,
+    "reason": "Full serialized object has two unused dense assays; one read then release; no parallel duplicated objects. Summaries fit <1GB; parallel overhead not useful."
+  },
+  "provenance": "Project I/O and summary code reused; no new author algorithm executed or claim of author code reproduction; source author/Zenodo provenance retained in original report."
+}

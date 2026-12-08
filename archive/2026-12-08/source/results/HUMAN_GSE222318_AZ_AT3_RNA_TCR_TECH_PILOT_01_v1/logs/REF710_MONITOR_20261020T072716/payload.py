@@ -1,0 +1,27 @@
+"""Read only the approved pilot's process state, terminal receipts and log tails."""
+from pathlib import Path
+import datetime,json,os,subprocess
+run=Path("/home/data/t130627/coronary_Tcell/atlas/results/HUMAN_GSE222318_AZ_AT3_RNA_TCR_TECH_PILOT_01_v1/run_ref710_01")
+r=dict(time=datetime.datetime.utcnow().isoformat()+"Z",receipts={},logs={})
+for name in ["VDJ_LAUNCH.json","VDJ_PROCESS_STARTED.json","VDJ_WORKER_COMPLETED.json","RNA_TCR_TECHNICAL_OVERLAP.json"]:
+    p=run/"receipts"/name
+    if p.exists():r["receipts"][name]=json.loads(p.read_text())
+for name in ["vdj.stdout","vdj.stderr","vdj_worker.stdout","vdj_worker.stderr"]:
+    p=run/"logs"/name
+    if p.exists():
+        with p.open("rb") as handle:
+            handle.seek(max(0,p.stat().st_size-9000))
+            r["logs"][name]=handle.read().decode(errors="replace")
+ps=subprocess.run(["ps","-u",str(os.getuid()),"-o","pid=,ppid=,stat=,etime=,pcpu=,rss=,comm="],capture_output=True,text=True,timeout=8)
+r["processes"]=[line for line in ps.stdout.splitlines() if any(x in line for x in ["cellranger","mrp","vdj","rust","python"])]
+pipeline=run/"runs/AZ_AT3_CR501_REF710"
+r["pipeline_exists"]=pipeline.exists()
+if pipeline.exists():
+    r["root_files"]=[p.name for p in pipeline.iterdir()]
+    r["errors"]=[]
+    for folder,dirs,files in os.walk(pipeline):
+        dirs[:]=[d for d in dirs if d not in ["outs","files"]]
+        if "_errors" in files:
+            p=Path(folder)/"_errors"
+            r["errors"].append(dict(path=str(p),text=p.read_text(errors="replace")[:16000]))
+print(json.dumps(r))

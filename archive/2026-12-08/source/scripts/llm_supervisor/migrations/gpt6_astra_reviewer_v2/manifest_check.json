@@ -1,0 +1,12 @@
+{
+  "checked_at": "2026-09-11T08:52:36.476103+00:00",
+  "manifest_sha256": "a83de600bde35b38b19f6e9b52c23c1fec3d71989979fef8e3588ba36f213251",
+  "artifact_count": 107,
+  "verified_count": 107,
+  "mismatches": [],
+  "v1_preserved_count": 49,
+  "status": "PASS",
+  "live_model_calls": 0,
+  "production_entry_adopted": false,
+  "actual_astra_invocation_verified": false
+}

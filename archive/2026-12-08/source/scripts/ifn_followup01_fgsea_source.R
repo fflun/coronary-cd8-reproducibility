@@ -1,0 +1,5 @@
+Sys.setlocale('LC_CTYPE','English_United States.utf8')
+.libPaths(c(normalizePath('results/HUMAN_CD8_MYC_VALIDATION_01_v1/R-library'), 'C:/Users/CYZ20/AppData/Local/R/win-library/4.6',.libPaths()))
+cat('Read-only source inspection; no enrichment or research input read\n')
+x<-deparse(body(fgsea::fgseaSimple));writeLines(x[grep('maxSize|sample|perm|seed',x)])
+y<-deparse(body(fgsea:::fgseaSimpleImpl));writeLines(y[grep('sample|maxSize|sampleSize|K <-',y)])

@@ -1,0 +1,39 @@
+{
+  "ADT_source": "/home/data/t130627/coronary_Tcell/atlas/results/HUMAN_GSE314596_ADT_RNA_01_v1/inventory/bounded_nonRNA_layers.rds",
+  "ADT_source_sha256": "1321f6d43947d21f5fffbaac81eaff377945d788c527de2a9edee1f03ea7c3af",
+  "task": "HUMAN-CD8-FIVE-ADT-DESCRIPTIVE-01",
+  "approved": true,
+  "authorization": "Parent conveyed explicit user Begin execution of five-protein descriptive plan",
+  "ADT_fields": [
+    "HLA-DR",
+    "HLA-A.B.C",
+    "CD74.1",
+    "CD38.1",
+    "CD69.1"
+  ],
+  "ADT_union_cells": 1697,
+  "denominator_features": 270,
+  "formula": "log1p(raw / exp(mean(log1p(all 270 nonisotype raw counts))))",
+  "backgrounds": {
+    "RNA_P16": {
+      "patients": 16,
+      "AB": 903,
+      "CU": 399
+    },
+    "PROTEIN_TR_TCM": {
+      "patients": 8,
+      "AB": 98,
+      "CU": 345
+    }
+  },
+  "resources": {
+    "workers": 1,
+    "threads": 1,
+    "memory_ceiling_GiB": 8,
+    "reason": "One shared sparse object load; five targets vectorized; no benefit from duplicate concurrent loads"
+  },
+  "no_new_gate": true,
+  "no_new_test": true,
+  "no_new_RNA_model": true,
+  "no_GSE253902": true
+}

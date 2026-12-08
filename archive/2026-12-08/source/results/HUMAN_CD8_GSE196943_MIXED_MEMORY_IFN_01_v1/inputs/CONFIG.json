@@ -1,0 +1,38 @@
+{
+  "task": "HUMAN_CD8_GSE196943_MIXED_MEMORY_IFN_01_v1",
+  "approved": true,
+  "background_frozen": true,
+  "comparison": "AB_minus_CU_within_frozen_M",
+  "minimum_AB": 5,
+  "minimum_CU": 10,
+  "minimum_patients": 6,
+  "minimum_df": 5,
+  "filter": {
+    "min_count": 10,
+    "min_total_count": 15,
+    "large_n": 10,
+    "min_prop": 0.7
+  },
+  "design": "~patient_unit+candidate_status",
+  "seed": 25390341,
+  "nperm": 10000,
+  "minSize": 5,
+  "maxSize": 500,
+  "scoreType": "std",
+  "gseaParam": 1,
+  "family": "original41 eligible finite P BH; IFNgamma uses all41",
+  "IFN6": false,
+  "depth_covariate": false,
+  "workers": 1,
+  "internal_threads": 1,
+  "memory_budget_GiB": 4,
+  "memory_hard_limit": false,
+  "serial_reason": "One primary model; sequential dependency and avoid duplicate large object loads",
+  "versions": {
+    "edgeR": "4.8.2",
+    "limma": "3.66.0",
+    "statmod": "1.5.2",
+    "fgsea": "1.36.2",
+    "BiocParallel": "1.44.0"
+  }
+}

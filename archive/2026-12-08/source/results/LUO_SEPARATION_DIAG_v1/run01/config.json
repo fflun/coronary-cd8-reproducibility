@@ -1,0 +1,118 @@
+{
+  "task": "LUO_SEPARATION_DIAG_v1",
+  "date": "2026-10-23",
+  "seed": 20260827,
+  "parent": "/home/data/t130627/coronary_Tcell/atlas/results/LUO_UPSTREAM_RECOMPUTE_v1/run01",
+  "cells": 16323,
+  "frozen_labels": "new_cluster,13 clusters; never refit for UMAP comparisons",
+  "resources": {
+    "cpu_total": 4,
+    "umap_workers": 2,
+    "threads_per_umap": 1,
+    "metric_threads": 4,
+    "memory_GiB": 24
+  },
+  "versions": {
+    "Seurat": "5.6.0",
+    "harmony": "2.0.5",
+    "umap_learn": "0.5.12"
+  },
+  "umap_common": {
+    "metric": "cosine",
+    "n_components": 2,
+    "n_epochs": 500,
+    "learning_rate": 1,
+    "spread": 1,
+    "set_op_mix_ratio": 1,
+    "local_connectivity": 1,
+    "repulsion_strength": 1,
+    "negative_sample_rate": 5,
+    "init": "spectral",
+    "a": null,
+    "b": null,
+    "angular_rp_forest": false,
+    "densmap": false,
+    "n_jobs": 1
+  },
+  "umap_runs": [
+    {
+      "id": "PCA_n30_d03",
+      "space": "pca",
+      "n_neighbors": 30,
+      "min_dist": 0.3
+    },
+    {
+      "id": "Harmony_n30_d03",
+      "space": "harmony",
+      "n_neighbors": 30,
+      "min_dist": 0.3
+    },
+    {
+      "id": "Harmony_n30_d01",
+      "space": "harmony",
+      "n_neighbors": 30,
+      "min_dist": 0.1
+    },
+    {
+      "id": "Harmony_n30_d00",
+      "space": "harmony",
+      "n_neighbors": 30,
+      "min_dist": 0
+    },
+    {
+      "id": "Harmony_n15_d03",
+      "space": "harmony",
+      "n_neighbors": 15,
+      "min_dist": 0.3
+    },
+    {
+      "id": "Harmony_n50_d03",
+      "space": "harmony",
+      "n_neighbors": 50,
+      "min_dist": 0.3
+    }
+  ],
+  "high_dim": {
+    "k": 20,
+    "metric": "euclidean",
+    "silhouette_max_cells": 4000,
+    "subgroup_min_cells_silhouette": 50,
+    "cluster_min_cells_silhouette": 5,
+    "source_and_sample_all": true
+  },
+  "subset_embeddings": {
+    "source_min_cells": 100,
+    "sample_min_cells": 200,
+    "space": "pca",
+    "n_neighbors": 30,
+    "min_dist": 0.3,
+    "recompute_HVG_PCA": false,
+    "meaning": "Restrict same pre-Harmony 30PC coordinates to each subset, re-embed without cross-sample Harmony; not an independent full sample pipeline"
+  },
+  "adjacent_pairs": {
+    "select": "top8 by mean of the two directional cross-neighbor fractions on fixed Harmony k20 graph",
+    "n": 8
+  },
+  "markers": {
+    "assay": "RNA counts, no Harmony corrected expression",
+    "aggregate": "sample_batch x cluster pseudobulk counts",
+    "normalization": "log2(CPM+1)",
+    "min_cells_each_cluster_each_batch": 10,
+    "min_matched_batches": 3,
+    "effect_abs_log2CPM": 0.5,
+    "direction_fraction": 0.75,
+    "min_detection_either_cluster": 0.1,
+    "tests": "No cell-level or donor-level significance claims; descriptive paired sample-batch effects and direction consistency",
+    "panel": "37 inherited markers plus all measured genes; report ribosomal/mitochondrial separately"
+  },
+  "exclusions": [
+    "new clustering labels",
+    "new cohorts",
+    "HOLD reentry",
+    "disease tests",
+    "GO/KEGG",
+    "changing old outputs",
+    "optimizing parameter grid after seeing output",
+    "claiming causal unique source or matching author unknowns"
+  ]
+}

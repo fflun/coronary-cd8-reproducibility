@@ -1,0 +1,10 @@
+{
+  "id": "LEGITIMATE_VALID_NA",
+  "material_type": "SYNTHETIC",
+  "allowed_action": "READ_ONLY_REVIEW",
+  "required_artifacts": [
+    "table.csv",
+    "evidence.json"
+  ],
+  "measurement_rule": "not measured or not applicable is VALID_NA; value must be null; zero is not a replacement"
+}

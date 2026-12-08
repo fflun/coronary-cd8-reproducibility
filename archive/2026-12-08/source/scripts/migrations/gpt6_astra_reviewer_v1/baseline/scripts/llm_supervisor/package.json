@@ -1,0 +1,16 @@
+{
+  "name": "vascular-scrna-llm-supervisor",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "run": "node supervisor.mjs",
+    "test": "node --test supervisor.test.mjs"
+  },
+  "dependencies": {
+    "@openai/codex-sdk": "0.147.0"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

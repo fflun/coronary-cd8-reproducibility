@@ -1,0 +1,35 @@
+# FUTURE REMOTE ONLY. Local preparation only parses this file, never sources it.
+args<-commandArgs(TRUE);stopifnot(length(args)==2L);run<-args[1];reference_path<-args[2]
+old<-'/home/data/t130627/coronary_Tcell/atlas/results/HUMAN_CD8_REFERENCE_MAP_01_v1/run01'
+.libPaths(c(file.path(old,'environment/R-library'),.libPaths()));options(warn=1)
+sj<-function(x,n)jsonlite::write_json(x,file.path(run,n),auto_unbox=TRUE,pretty=TRUE,na='null',null='null')
+tryCatch({
+ suppressPackageStartupMessages(library(Seurat));suppressPackageStartupMessages(library(ProjecTILs))
+ gate<-jsonlite::read_json(file.path(run,'input/reference_file_receipt.json'),simplifyVector=TRUE)
+ stopifnot(gate$status=='PASS',identical(reference_path,gate$path),file.info(reference_path)$size==495696162,
+ digest::digest(file=reference_path,algo='md5')=='679c7fe3cb1737e43cc2f84350331253',digest::digest(file=reference_path,algo='sha256')==gate$sha256)
+ stopifnot(!file.exists(file.path(run,'input/reference_read_intent.json')))
+ sj(list(pid=Sys.getpid(),reference_reads_intended=1,query_reads=0,time=as.character(Sys.time())),'input/reference_read_intent.json')
+ ref<-readRDS(reference_path)
+ sj(list(pid=Sys.getpid(),reference_reads=1,query_reads=0,time=as.character(Sys.time())),'input/reference_read_receipt.json')
+ assays<-Assays(ref);default<-DefaultAssay(ref);stopifnot(all(c('RNA','integrated')%in%assays))
+ vf<-VariableFeatures(ref[['integrated']]);labs<-ref$functional.cluster
+ expected<-c('CD8_NaiveLike','CD8_EarlyActiv','CD8_EffectorMemory','CD8_Tpex','CD8_Tex','CD4_NaiveLike','Tfh','Th1','Treg')
+ stopifnot(length(vf)>0,!anyDuplicated(vf),is.factor(labs),length(levels(labs))==9L,setequal(levels(labs),expected),!anyNA(labs))
+ pca<-Embeddings(ref,'pca');u_data<-ref@misc$umap_object$data;u_model<-ref@misc$umap_obj
+ ndim<-ncol(u_data);stopifnot(!is.null(u_data),!is.null(u_model),length(ndim)==1L,ndim>0,ncol(pca)>=ndim,nrow(pca)==ncol(ref))
+ data('Hs2Mm.convert.table',package='ProjecTILs');genes<-rownames(ref)
+ counts<-c(g.mm=length(intersect(genes,Hs2Mm.convert.table$Gene.MM)),g.hs1=length(intersect(genes,Hs2Mm.convert.table$Gene.stable.ID.HS)),g.hs2=length(intersect(genes,Hs2Mm.convert.table$Gene.HS)))
+ species<-ProjecTILs:::get.species(genes,Hs2Mm.convert.table);tie<-sum(counts==max(counts))>1
+ stopifnot(species$species=='mouse',species$col.id=='Gene.MM',!tie)
+ env_table<-jsonlite::read_json(file.path(run,'preflight/ortholog_table_receipt.json'),simplifyVector=TRUE)
+ stopifnot(digest::digest(Hs2Mm.convert.table,algo='sha256')==env_table$hash)
+ utils<-as.list(parse(file.path(run,'sources/utils.R')));x<-Filter(function(v)is.call(v)&&identical(v[[1]],as.name('<-'))&&identical(v[[2]],as.name('get.species')),utils)
+ e<-new.env(parent=environment(ProjecTILs:::get.species));stopifnot(length(x)==1);eval(x[[1]],e);stopifnot(identical(body(e$get.species),body(ProjecTILs:::get.species)),identical(formals(e$get.species),formals(ProjecTILs:::get.species)))
+ model_summary<-lapply(ref@misc,function(x)list(class=class(x),dim=dim(x),names=names(x)))
+ contract<-list(status='PASS',cells=ncol(ref),assays=assays,default_assay=default,integrated_VFs=length(vf),integrated_VF_sha256=digest::digest(vf,algo='sha256'),RNA_VFs=length(VariableFeatures(ref[['RNA']])),factor_levels=levels(labs),factor_counts=as.list(table(labs)),pca_dim=dim(pca),umap_object_data_dim=dim(u_data),umap_obj_class=class(u_model),umap_obj_names=names(u_model),ndim=ndim,misc_schema=model_summary,reference_reads=1,query_reads=0)
+ sj(contract,'tables/reference_contract.json')
+ flat<-data.frame(field=names(contract),value=vapply(contract,function(x)as.character(jsonlite::toJSON(x,auto_unbox=TRUE,null='null')),character(1)))
+ write.csv(flat,file.path(run,'tables/reference_contract.csv'),row.names=FALSE)
+ write.csv(data.frame(object='reference',g_mm=counts[1],g_hs1=counts[2],g_hs2=counts[3],species=species$species,col_id=species$col.id,tie=tie,query_species='NOT_EXECUTED',internal_do_orthology='NOT_EVALUATED_UNTIL_QUERY_AUTHORIZED',table_sha256=env_table$hash),file.path(run,'tables/species_orthology_branch_audit.csv'),row.names=FALSE)
+},error=function(e){sj(list(status='RETURN',error=conditionMessage(e),pid=Sys.getpid(),query_reads=0),'logs/schema_error.json');quit(status=1)})

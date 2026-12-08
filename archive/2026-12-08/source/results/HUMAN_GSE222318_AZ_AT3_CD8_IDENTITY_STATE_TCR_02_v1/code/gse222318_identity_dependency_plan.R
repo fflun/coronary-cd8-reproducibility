@@ -1,0 +1,11 @@
+args<-commandArgs(TRUE);root<-args[1]
+options(timeout=45,download.file.method="libcurl")
+repos<-c(Bioc="https://bioconductor.org/packages/3.22/bioc",Experiment="https://bioconductor.org/packages/3.22/data/experiment",CRAN="https://cloud.r-project.org")
+a<-available.packages(repos=repos,type="source")
+stopifnot(all(c("SingleR","celldex")%in%rownames(a)))
+deps<-unique(c("SingleR","celldex",unlist(tools::package_dependencies(c("SingleR","celldex"),db=a,which=c("Depends","Imports","LinkingTo"),recursive=TRUE))))
+installed<-installed.packages();need<-setdiff(deps,c(rownames(installed),"R"))
+plan<-a[need,intersect(c("Package","Version","Depends","Imports","LinkingTo","License","MD5sum","Repository"),colnames(a)),drop=FALSE]
+write.csv(plan,file.path(root,"preflight/DEPENDENCY_PLAN.csv"),row.names=FALSE)
+saveRDS(a,file.path(root,"preflight/REPOSITORY_INDEX.rds"))
+jsonlite::write_json(list(status="PLAN_READY",n=length(need),missing=need,versions=a[c("SingleR","celldex"),"Version"]),file.path(root,"receipts/DEPENDENCY_PLAN.json"),pretty=TRUE,auto_unbox=TRUE)

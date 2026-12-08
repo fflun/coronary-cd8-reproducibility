@@ -1,0 +1,119 @@
+{
+  "created_at": "2026-09-11T08:23:49.684800+00:00",
+  "scope": "CANDIDATE_ONLY / NOT_APPLIED / NO_MODEL_CALL / NO_SCIENCE",
+  "files": [
+    {
+      "path": "scripts/llm_supervisor/supervisor.mjs",
+      "bytes": 11967,
+      "sha256": "d381cc0f85a904a62265c6522a6e874702d6e85d3fadcbcbf7038f032743d764"
+    },
+    {
+      "path": "scripts/llm_supervisor/supervisor.test.mjs",
+      "bytes": 1033,
+      "sha256": "58f71c2d68a78e64f3e3e07e53d52c54e36791565b1a19690c121baf3d430447"
+    },
+    {
+      "path": "scripts/llm_supervisor/README.md",
+      "bytes": 2398,
+      "sha256": "71e26640b4f2cbb6fa0cc2c9b5312748b4551e8966257c8d0fd2652125525cf5"
+    },
+    {
+      "path": "scripts/llm_supervisor/package.json",
+      "bytes": 306,
+      "sha256": "019854e064fd9fdb26ad35c38878a8759bd7575e653808b444d1ef1c8aed4052"
+    },
+    {
+      "path": "AGENTS.md",
+      "bytes": 6368,
+      "sha256": "3426330bb3d8a24d99bbdc0ebde93bb2d6c72c6ad4e85448d7a97c6d2577f62b"
+    },
+    {
+      "path": "STATUS.md",
+      "bytes": 230406,
+      "sha256": "0a71a2c1f454df451ef4a240b67ff671197b8f2bb0229e423b0e895dbdb1bd0a"
+    },
+    {
+      "path": "README.md",
+      "bytes": 1832,
+      "sha256": "eee65a37c0b1f154b3ccb7b95579be5f0f68578260dd51039e1db50eda2804f4"
+    },
+    {
+      "path": "PROJECT_CONTEXT.md",
+      "bytes": 6410,
+      "sha256": "395d78c3e4407af6b540e59973e266f6128809d02ed80ca96e67daa80a86dd76"
+    },
+    {
+      "path": "reports/tasks/HUMAN-CD8-REFERENCE-MAP-01_executor_task_v1.md",
+      "bytes": 18136,
+      "sha256": "0c26c125c1fd9e208b6a49abc8ef784d83c5392f2a65688d11c484c80d278cf1"
+    },
+    {
+      "path": "reports/tasks/HUMAN-CD8-REFERENCE-MAP-01-ENV-IR2_executor_addendum_v1.md",
+      "bytes": 7913,
+      "sha256": "7fbea004bb093b201c9cf37de37f3dc84e19151f0625e7061b51c5c7b6e9ab1b"
+    }
+  ],
+  "sdk_files": [
+    {
+      "path": "scripts/llm_supervisor/node_modules/@openai/codex-sdk/package.json",
+      "bytes": 1955,
+      "sha256": "57c43de5a288e80cd30f0d7530429fff4312ab20f88fe1cc4e3371b9969cf6d0"
+    },
+    {
+      "path": "scripts/llm_supervisor/node_modules/@openai/codex-sdk/dist/index.d.ts",
+      "bytes": 10017,
+      "sha256": "645a9b5d5db25981ae0b451905c12ba43bf2d7ae2f176698b0e794187d83643d"
+    },
+    {
+      "path": "scripts/llm_supervisor/node_modules/@openai/codex-sdk/dist/index.js",
+      "bytes": 16641,
+      "sha256": "0970cdd99525e6675804b81a3dc7197a682cfeda140a929839bdbfd3b6f02434"
+    }
+  ],
+  "sdk_declared": "0.147.0",
+  "sdk_installed": "0.147.0",
+  "node": {
+    "path": "C:\\Program Files\\nodejs\\node.EXE",
+    "exit_code": 0,
+    "version": "v24.18.1",
+    "status": "PROBED"
+  },
+  "path_cli": {
+    "path": "C:\\Users\\CYZ20\\AppData\\Local\\OpenAI\\Codex\\bin\\7ac07f4ce733f89a\\codex.EXE",
+    "exit_code": 0,
+    "version": "codex-cli 0.153.4",
+    "status": "PROBED"
+  },
+  "reviewer_cli_candidates": [
+    {
+      "path": "C:\\Users\\CYZ20\\Documents\\单细胞测序\\scripts\\llm_supervisor\\node_modules\\@openai\\codex-win32-x64\\vendor\\x86_64-pc-windows-msvc\\bin\\codex.exe",
+      "status": "OSError"
+    },
+    {
+      "path": "C:\\Users\\CYZ20\\Documents\\单细胞测序\\scripts\\llm_supervisor\\node_modules\\@openai\\.codex-win32-x64-OwfnHD1D\\vendor\\x86_64-pc-windows-msvc\\bin\\codex.exe",
+      "exit_code": 0,
+      "version": "codex-cli 0.147.0",
+      "status": "PROBED"
+    }
+  ],
+  "reviewer_before": {
+    "requested_model": null,
+    "effective_model": null,
+    "effective_model_status": "NOT_VERIFIED_NO_LIVE_RECEIPT",
+    "reasoning_effort": "xhigh",
+    "sandbox": "read-only",
+    "approval_policy": "never",
+    "network_access": false
+  },
+  "existing_science_task_model": "NOT_INSPECTED_OR_CHANGED",
+  "target": {
+    "requested_model": "gpt-6-astra",
+    "reasoning_effort": "xhigh"
+  },
+  "git_head": "f141ff897490f338be0fe03a7e854db57ddce110",
+  "notes": [
+    "PATH CLI version is not proof of the CLI selected by the SDK.",
+    "No config/auth/session-history contents collected.",
+    "CLI --version success is not an Astra inference or sandbox test."
+  ]
+}

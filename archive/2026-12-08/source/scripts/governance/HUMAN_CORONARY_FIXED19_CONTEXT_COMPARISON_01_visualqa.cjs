@@ -1,0 +1,23 @@
+const {chromium}=require('C:/Users/CYZ20/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
+const fs=require('fs');
+const path=require('path');
+const {pathToFileURL}=require('url');
+const root=path.resolve(__dirname,'../..');
+const out=path.join(root,'results/HUMAN_CORONARY_FIXED19_CONTEXT_COMPARISON_01_v1a');
+(async()=>{
+const browser=await chromium.launch({channel:'msedge',headless:true});
+const page=await browser.newPage({viewport:{width:960,height:1000}});
+const errors=[];page.on('pageerror',e=>errors.push(e.message));
+await page.goto(pathToFileURL(path.join(out,'chart-preview.html')).href);
+await page.waitForTimeout(2000);
+const frames=page.frames();const frame=frames.find(f=>f!==page.mainFrame());
+if(!frame)throw new Error('Preview frame missing');
+const labels=await frame.locator('svg text').allTextContents();
+const marks=await frame.locator('.recharts-bar-rectangle').count();
+if(marks<38)throw new Error('Missing plotted bars '+marks);
+await page.screenshot({path:path.join(out,'chart-preview-desktop.png'),fullPage:true});
+await page.setViewportSize({width:390,height:1000});await page.waitForTimeout(800);
+await page.screenshot({path:path.join(out,'chart-preview-narrow.png'),fullPage:true});
+fs.writeFileSync(path.join(out,'visualqa.json'),JSON.stringify({preview_only_not_native_host_proof:true,marks,labels,errors},null,2));
+await browser.close();console.log(JSON.stringify({marks,labelCount:labels.length,errors}));
+})().catch(e=>{console.error(e);process.exit(1)});

@@ -1,0 +1,9 @@
+args<-commandArgs(TRUE);setwd(args[1]);suppressPackageStartupMessages(library(jsonlite));conditional<-length(args)>1&&args[2]=='conditional';root<-normalizePath(if(conditional)'../../../..' else '../../..',winslash='/');tab<-file.path(root,'results/tables/GSE253902_C2_CD127_20261208_v1');if(conditional)tab<-file.path(tab,'conditional_CD8')
+p<-read.csv(gzfile(file.path(tab,'T14_cell_identity_and_measured_protein.csv.gz')),check.names=FALSE)
+p$primary_C2<-tolower(as.character(p$primary_C2))=='true';p$primary_GZMK<-tolower(as.character(p$primary_GZMK))=='true'
+z<-read.csv(file.path(tab,'T15_per_patient_CD127_comparison.csv'));z<-z[z$arm=='primary_score50_min5',];z$eligible<-tolower(as.character(z$eligible))=='true';res<-list()
+for(i in seq_len(nrow(z))){x<-p[p$patient==z$patient[i],];a<-x$ADT_CD127[x$primary_C2];b<-x$ADT_CD127[x$primary_GZMK];d<-mean(a)-mean(b);stopifnot(length(a)==z$n_C2[i],length(b)==z$n_GZMK[i],(is.na(d)&&is.na(z$delta[i]))||isTRUE(all.equal(d,z$delta[i],tolerance=1e-12)));res[[i]]<-data.frame(patient=z$patient[i],n_C2=length(a),n_GZMK=length(b),delta=d)}
+x<-z$delta[z$eligible];test<-t.test(x,mu=0);sg<-as.matrix(expand.grid(rep(list(c(-1,1)),length(x))));per<-mean(abs(as.vector(sg%*%x)/length(x))>=abs(mean(x))-1e-12)
+py<-fromJSON('protein_done.json');stopifnot(abs(unname(test$p.value)-py$primary$p_paired_t)<1e-10,abs(per-py$primary$p_exact_signflip)<1e-12,abs(mean(x)-py$primary$mean_delta)<1e-12)
+write.csv(do.call(rbind,res),file.path(tab,'T21_independent_R_patient_mean_check.csv'),row.names=FALSE)
+write_json(list(pass=TRUE,n=length(x),mean_delta=mean(x),ci=unname(test$conf.int),paired_t_p=unname(test$p.value),exact_signflip_p=per,names_match=TRUE,method='base R recomputation from merged cell source; compared to Python patient outputs'),'independent_R_verification.json',auto_unbox=TRUE,pretty=TRUE);cat('INDEPENDENT R CHECK PASS\n')

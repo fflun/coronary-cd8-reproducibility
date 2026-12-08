@@ -1,0 +1,67 @@
+args<-commandArgs(TRUE);run<-args[1];d<-file.path(run,'class_export_ir1');lib<-file.path(run,'environment/R-library');.libPaths(c(lib,.libPaths()))
+options(warn=1);Sys.setenv(OMP_NUM_THREADS='1',OPENBLAS_NUM_THREADS='1',MKL_NUM_THREADS='1')
+library(jsonlite);suppressPackageStartupMessages(library(Seurat));suppressPackageStartupMessages(library(ProjecTILs))
+js<-function(x,n)write_json(x,file.path(d,n),auto_unbox=TRUE,pretty=TRUE,na='null',null='null')
+csv<-function(x,n)write.csv(x,file.path(run,n),row.names=FALSE,na='NA')
+phase<-'export_fixture'
+check_output<-function(labs,conf,cell_order,cap,barcodes){
+ mat<-t(cap$comb.nn);n<-length(barcodes)
+ top<-max.col(mat,ties.method='first');raw<-colnames(mat)[top];v<-mat[cbind(seq_len(nrow(mat)),top)]
+ expected<-raw;expected[v<.2]<-NA_character_
+ vecnames_ok<-function(x)is.null(names(x))||identical(names(x),barcodes)
+ checks<-c(cell_order=identical(cell_order,barcodes),capture_order=identical(cap$query_order,barcodes),label_length=length(labs)==n,conf_length=length(conf)==n,support_n=nrow(mat)==n,support_finite=all(is.finite(mat)),support_sum=all(abs(rowSums(mat)-1)<1e-12),label_names=vecnames_ok(labs),conf_names=vecnames_ok(conf),NA_values=identical(unname(is.na(labs)),unname(v<.2)),conf_NA=identical(unname(is.na(conf)),unname(v<.2)),label_values=identical(unname(as.character(labs)),unname(expected)),conf_values=all(abs(unname(conf[!is.na(conf)])-unname(v[v>=.2]))<1e-12))
+ list(pass=all(checks),checks=as.list(checks),old_strict_NA_identical=identical(is.na(labs),v<.2),label_names=names(labs),support_vector_names=names(v),NA_mismatch_indices=which(unname(is.na(labs))!=unname(v<.2)))
+}
+tryCatch({
+ stopifnot(packageDescription('ProjecTILs')$Version=='3.7.0')
+ bc<-paste0('SYNTHETIC_',1:8);sm<-matrix(0,7,8,dimnames=list(LETTERS[1:7],NULL));sm[1,]<-.8;sm[2,]<-.2;sm[,2]<-c(.5,.5,rep(0,5));sm[,3]<-rep(1/7,7)
+ lab<-c('A','A',NA,rep('A',5));cf<-c(.8,.5,NA,rep(.8,5));cap0<-list(comb.nn=sm,query_order=bc)
+ toy<-CreateSeuratObject(counts=matrix(1,3,8,dimnames=list(c('FA','FB','FC'),bc)));toy<-AddMetaData(toy,lab,'functional.cluster');toy<-AddMetaData(toy,cf,'functional.cluster.conf')
+ base<-list(labs=toy$functional.cluster,conf=toy$functional.cluster.conf,cell_order=colnames(toy),cap=cap0,barcodes=bc)
+ cases<-list(named=base,unnamed=modifyList(base,list(labs=unname(base$labs),conf=unname(base$conf))),bad_order=modifyList(base,list(cell_order=rev(bc))),bad_capture=modifyList(base,list(cap=list(comb.nn=sm,query_order=rev(bc)))))
+ for(field in c('labs','conf')){
+  bad<-base
+  if(field=='labs')bad$labs[1]<-'B' else bad$conf[1]<-.5
+  cases[[paste0('bad_',field)]]<-bad
+ }
+ bad<-base;bad$labs[3]<-'A';cases$bad_NA<-bad
+ bad<-base;names(bad$labs)<-rev(bc);cases$bad_names<-bad
+ fx<-lapply(cases,function(x)do.call(check_output,x));js(fx,'preflight/export_fixture.json')
+ stopifnot(fx$named$pass,fx$unnamed$pass,!fx$named$old_strict_NA_identical,all(!vapply(fx[setdiff(names(fx),c('named','unnamed'))],function(x)x$pass,TRUE)))
+ js(list(status='PASS',R=as.character(getRversion()),SeuratObject=as.character(packageVersion('SeuratObject')),real_RDS_reads=0),'preflight/export_fixture_pass.json')
+ phase<-'checkpoint_input'
+ cp<-file.path(run,'env_ir2/resume01/version01/projected_checkpoint.rds');stopifnot(file.size(cp)==1331113710)
+ cp_sha<-digest::digest(file=cp,algo='sha256');js(list(path=cp,bytes=file.size(cp),sha256=cp_sha,measured_at_recovery=TRUE),'preflight/checkpoint_input_lock.json')
+ state<-readRDS(cp);js(list(projected_checkpoint_reads=1,canonical_reads=0,reference_source_reads=0,pid=Sys.getpid()),'preflight/read_receipt.json')
+ stopifnot(setequal(names(state),c('projected','ref')));projected<-state$projected;ref<-state$ref;rm(state);gc()
+ barcodes<-read.csv(file.path(run,'input/query_barcode_order_lock.csv'),stringsAsFactors=FALSE)$barcode
+ pca<-read.csv(file.path(run,'mapping/query_pca.csv'),check.names=FALSE,stringsAsFactors=FALSE);um<-read.csv(file.path(run,'mapping/query_umap.csv'),check.names=FALSE,stringsAsFactors=FALSE);ru<-read.csv(file.path(run,'mapping/reference_umap.csv'),check.names=FALSE,stringsAsFactors=FALSE)
+ stopifnot(ncol(projected)==16323,ncol(ref)==10045,identical(colnames(projected),barcodes),identical(pca$barcode,barcodes),identical(um$barcode,barcodes),identical(ru$reference_barcode,colnames(ref)))
+ # Exact checkpoint values are authoritative; CSV roundtrip error recorded, not changed.
+ diffs<-c(query_pca=max(abs(as.matrix(pca[,-1])-Embeddings(projected,'pca'))),query_umap=max(abs(as.matrix(um[,-1])-Embeddings(projected,'umap'))),reference_umap=max(abs(as.matrix(ru[,-c(1,2)])-Embeddings(ref,'umap'))))
+ coordinate_frames<-list(query_pca=data.frame(barcode=barcodes,Embeddings(projected,'pca'),check.names=FALSE),query_umap=data.frame(barcode=barcodes,Embeddings(projected,'umap'),check.names=FALSE),reference_umap=data.frame(reference_barcode=colnames(ref),label=ref$functional.cluster,Embeddings(ref,'umap'),check.names=FALSE))
+ exact<-vapply(names(coordinate_frames),function(n){tmp<-file.path(d,'preflight',paste0(n,'_reexport.csv'));write.csv(coordinate_frames[[n]],tmp,row.names=FALSE,na='NA');identical(digest::digest(file=tmp,algo='sha256'),digest::digest(file=file.path(run,'mapping',paste0(n,'.csv')),algo='sha256'))},TRUE)
+ js(list(CSV_numeric_roundtrip_differences=as.list(diffs),original_export_bytes_identical=as.list(exact),checkpoint_unchanged=TRUE),'preflight/coordinate_check.json');stopifnot(all(exact))
+ original<-ProjecTILs::cellstate.predict;capture.env<-new.env(parent=emptyenv());hookenv<-new.env(parent=environment(original));hookenv$.capture_sink<-capture.env;hooked<-original;environment(hooked)<-hookenv
+ parts<-as.list(body(original));idx<-which(vapply(parts,function(x)identical(x,quote(rownames(comb.nn)<-row.names(ext.nn))),TRUE));stopifnot(length(idx)==1)
+ insertion<-quote(.capture_sink$last<-list(comb.nn=comb.nn,nn.toref=nn.toref,nn.self=nn.self,labels=labels,levs=levs,query_order=row.names(query.space)))
+ body(hooked)<-as.call(append(parts,list(insertion),after=idx))
+ frozen<-fromJSON(file.path(run,'implementation_and_input_lock.json'));stopifnot(digest::digest(deparse(original),algo='sha256')==frozen$author_function_sha256,digest::digest(deparse(hooked),algo='sha256')==frozen$hook_function_sha256)
+ phase<-'classification_recovery';set.seed(20260911);rng_before<-.Random.seed
+ predicted<-hooked(ref,projected,reduction='pca',ndim=50,k=5,min.confidence=.2,nn.decay=.1,labels.col='functional.cluster')
+ cap<-capture.env$last
+ saveRDS(list(labels=predicted$functional.cluster,confidence=predicted$functional.cluster.conf,barcodes=colnames(predicted),cap=cap,RNG_before=rng_before,RNG_after=.Random.seed),file.path(d,'classification_raw_checkpoint.rds'),compress=FALSE)
+ js(list(classifier_calls=1,seed=20260911,pid=Sys.getpid(),raw_checkpoint_sha256=digest::digest(file=file.path(d,'classification_raw_checkpoint.rds'),algo='sha256')),'preflight/classification_receipt.json')
+ result<-check_output(predicted$functional.cluster,predicted$functional.cluster.conf,colnames(predicted),cap,barcodes);js(result,'preflight/names_vs_values_check.json');stopifnot(result$pass)
+ phase<-'export'
+ mat<-t(cap$comb.nn);ord<-t(apply(mat,1,function(x)order(-x,seq_along(x))));top1<-ord[,1];top2<-ord[,2];i<-seq_len(nrow(mat));v1<-mat[cbind(i,top1)];v2<-mat[cbind(i,top2)];ties<-apply(mat,1,function(x)paste(colnames(mat)[abs(x-max(x))<=1e-12],collapse=';'))
+ predictions<-data.frame(barcode=barcodes,author_label=as.character(predicted$functional.cluster),author_confidence=predicted$functional.cluster.conf,raw_top1=colnames(mat)[top1],top1_support=v1,top2=colnames(mat)[top2],top2_support=v2,margin=v1-v2,top_tie=grepl(';',ties,fixed=TRUE),tie_labels=ties,reference_distance_min=apply(cap$nn.toref$distance,1,min),reference_distance_mean=rowMeans(cap$nn.toref$distance),reference_distance_median=apply(cap$nn.toref$distance,1,median),OOD_status='NOT_CALIBRATED',check.names=FALSE)
+ stopifnot(!file.exists(file.path(run,'mapping/author_predictions.csv')))
+ csv(predictions,'mapping/author_predictions.csv');csv(data.frame(barcode=barcodes,mat,check.names=FALSE),'mapping/class_support.csv')
+ csv(data.frame(barcode=barcodes,cap$nn.toref$index,check.names=FALSE),'mapping/nn_toref_indices.csv');csv(data.frame(barcode=barcodes,cap$nn.toref$distance,check.names=FALSE),'mapping/nn_toref_distances.csv');csv(data.frame(barcode=barcodes,cap$nn.self$index,check.names=FALSE),'mapping/nn_self_indices.csv');csv(data.frame(barcode=barcodes,cap$nn.self$distance,check.names=FALSE),'mapping/nn_self_distances.csv');csv(data.frame(index=seq_len(ncol(ref)),barcode=colnames(ref),label=ref$functional.cluster),'mapping/reference_index_labels.csv')
+ write_json(list(label_order=cap$levs,query_joint_n=16323,seed=20260911,RNG=RNGkind(),raw_support_is_probability=FALSE),file.path(run,'mapping/support_semantics.json'),auto_unbox=TRUE,pretty=TRUE)
+ qpath<-'/home/data/t130627/coronary_Tcell/atlas/objects/atlas_CD8_only_provisional_v1.rds';rpath<-'/home/data/t130627/coronary_Tcell/atlas/data/references/HUMAN_CD8_STATE_REFERENCE_01_v1/R1/CD8T_human_ref_v1.rds'
+ hq<-digest::digest(file=qpath,algo='sha256');hr<-digest::digest(file=rpath,algo='sha256');stopifnot(hq==frozen$query_sha256,hr==frozen$reference_sha256,digest::digest(file=cp,algo='sha256')==cp_sha)
+ write_json(list(query_sha256=hq,reference_sha256=hr,unchanged=TRUE,observed_at_recovery=TRUE),file.path(run,'input/source_post.json'),auto_unbox=TRUE,pretty=TRUE)
+ write_json(list(status='M1_COMPLETE',pid=Sys.getpid(),query_n=16323,original_query_reads=1,original_reference_reads=1,recovery_checkpoint_reads=1,recovery_classifier_calls=1,source_unchanged=TRUE,no_membership_changes=TRUE),file.path(run,'mapping/sealed.json'),auto_unbox=TRUE,pretty=TRUE)
+},error=function(e){js(list(phase=phase,error=conditionMessage(e),calls=capture.output(sys.calls())),'logs/error.json');quit(status=1)})

@@ -1,0 +1,57 @@
+args <- commandArgs(trailingOnly=TRUE)
+Sys.setenv(OMP_NUM_THREADS=4,OPENBLAS_NUM_THREADS=4,MKL_NUM_THREADS=4)
+suppressPackageStartupMessages({library(Seurat);library(Matrix);library(RANN);library(jsonlite)})
+out <- args[2]; dir.create(out,recursive=TRUE,showWarnings=FALSE)
+writej <- function(x,f) write_json(x,file.path(out,f),auto_unbox=TRUE,pretty=TRUE,na="null")
+run_space <- function(counts,depth,nfeatures=2000,npcs=30,k=20) {
+  stopifnot(all(depth>0),all(!grepl("^HLA[-_]",rownames(counts))),length(depth)==ncol(counts))
+  keep <- Matrix::rowSums(counts>0)>=3
+  counts <- counts[keep,,drop=FALSE]
+  obj <- CreateSeuratObject(counts=counts,min.cells=0,min.features=0)
+  # Use the frozen full endogenous library denominator, not this feature-restricted sum.
+  norm <- counts %*% Diagonal(x=500000/depth); norm@x <- log1p(norm@x)
+  obj <- SetAssayData(obj,layer="data",new.data=norm)
+  obj <- FindVariableFeatures(obj,selection.method="vst",nfeatures=nfeatures,verbose=FALSE)
+  obj <- ScaleData(obj,features=VariableFeatures(obj),verbose=FALSE)
+  obj <- RunPCA(obj,features=VariableFeatures(obj),npcs=npcs,seed.use=260657,verbose=FALSE)
+  emb <- Embeddings(obj,"pca")
+  nn <- RANN::nn2(emb,k=k+1,eps=0)
+  idx <- t(vapply(seq_len(nrow(emb)),function(i) head(nn$nn.idx[i,nn$nn.idx[i,]!=i],k),integer(k)))
+  stopifnot(ncol(idx)==k,all(idx!=row(idx)),all(is.finite(emb)))
+  list(embedding=emb,neighbors=idx,hvg=VariableFeatures(obj),pca_stdev=Stdev(obj,"pca"),eligible_features=rownames(obj))
+}
+if(args[1]=="preflight") {
+  set.seed(260657)
+  x<-matrix(rpois(800*120,lambda=rep(exp(seq(-2,3,length.out=800)),120)),800,120)
+  rownames(x)<-paste0("SYN",seq_len(nrow(x)));colnames(x)<-paste0("C",seq_len(ncol(x)))
+  a<-run_space(as(x,"dgCMatrix"),colSums(x)+100,100,30,20)
+  stopifnot(nrow(a$embedding)==120,ncol(a$embedding)==30,length(a$hvg)==100)
+  versions<-setNames(lapply(c("Seurat","SeuratObject","Matrix","RANN","jsonlite","ggplot2"),function(p) as.character(packageVersion(p))),c("Seurat","SeuratObject","Matrix","RANN","jsonlite","ggplot2"))
+  writej(list(status="PASS",synthetic_only=TRUE,R=R.version.string,versions=versions,libraries=.libPaths(),seed=260657,threads_max=4,dimensions=c(120,30),neighbors=20),"R_preflight.json")
+} else if(args[1]=="space") {
+  stopifnot(!file.exists(file.path(out,"space_complete.json")))
+  stopifnot(fromJSON(file.path(out,"R_preflight.json"))$status=="PASS")
+  stage<-fromJSON(file.path(out,"staging_manifest.json"))
+  genes<-readLines(file.path(out,"space_features.txt"),warn=FALSE)
+  meta<-read.csv(file.path(out,"blind_cells.csv"),check.names=FALSE)
+  mats<-list()
+  for(i in seq_len(nrow(stage))) {
+    r<-stage[i,]; con<-file(r$binary,"rb"); vals<-readBin(con,integer(),n=length(genes)*r$n_cells,size=4,endian="little");close(con)
+    stopifnot(length(vals)==length(genes)*r$n_cells)
+    m<-matrix(vals,nrow=length(genes),byrow=TRUE)
+    rm(vals); mats[[i]]<-as(m,"dgCMatrix");rm(m);gc(FALSE)
+  }
+  counts<-do.call(cbind,mats);rm(mats);gc(FALSE)
+  rownames(counts)<-genes;colnames(counts)<-meta$blind_id
+  stopifnot(ncol(counts)==7690,length(genes)==nrow(counts))
+  a<-run_space(counts,meta$endogenous_reads)
+  rm(counts);gc(FALSE)
+  write.csv(data.frame(blind_id=rownames(a$embedding),a$embedding),file.path(out,"pca_coordinates.csv"),row.names=FALSE)
+  write.csv(data.frame(blind_id=meta$blind_id,a$neighbors),file.path(out,"neighbors_index.csv"),row.names=FALSE)
+  write.csv(data.frame(feature=a$hvg),file.path(out,"hvg2000.csv"),row.names=FALSE)
+  qc<-data.frame(pc=seq_len(ncol(a$embedding)),depth_rho=apply(a$embedding,2,function(x) cor(x,log1p(meta$endogenous_reads),method="spearman")),nfeature_rho=apply(a$embedding,2,function(x) cor(x,meta$detected_endogenous_features,method="spearman")))
+  write.csv(qc,file.path(out,"pca_depth_association.csv"),row.names=FALSE)
+  same<-vapply(seq_len(nrow(meta)),function(i) mean(meta$plate[a$neighbors[i,]]==meta$plate[i]),numeric(1))
+  write.csv(data.frame(blind_id=meta$blind_id,plate=meta$plate,same_plate_neighbor_fraction=same),file.path(out,"neighborhood_plate_context.csv"),row.names=FALSE)
+  writej(list(status="PASS",cells=nrow(meta),eligible_features=length(a$eligible_features),hvg=length(a$hvg),pcs=ncol(a$embedding),k=20,median_same_plate_neighbor_fraction=median(same),seed=260657,no_clustering=TRUE,no_HLA=TRUE),"space_complete.json")
+} else stop("unknown mode")

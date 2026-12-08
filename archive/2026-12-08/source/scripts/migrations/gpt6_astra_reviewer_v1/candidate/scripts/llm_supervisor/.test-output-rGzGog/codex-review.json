@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "evidence_mode": "OFFLINE_TEST_DOUBLE",
+  "requested_model": "gpt-6-astra",
+  "observed_model": null,
+  "model_verification": "NOT_VERIFIED_SDK_TURN_HAS_NO_MODEL_FIELD",
+  "reasoning_effort": "xhigh",
+  "sandbox_mode": "read-only",
+  "approval_policy": "never",
+  "network_access_enabled": false,
+  "web_search_mode": "disabled",
+  "sdk_version": "test-sdk",
+  "cli_override_path": null,
+  "cli_version": null,
+  "cli_version_status": "NOT_VERIFIED",
+  "task_file": "scripts\\llm_supervisor\\.test-output-rGzGog\\synthetic-task.md",
+  "candidate_files": [
+    "scripts\\llm_supervisor\\.test-output-rGzGog\\synthetic-candidate.md"
+  ],
+  "status": "REVIEW_TEXT_RETURNED",
+  "thread_id": "synthetic-thread",
+  "elapsed_ms": 0,
+  "usage": null,
+  "scientific_acceptance": "NOT_PERFORMED"
+}

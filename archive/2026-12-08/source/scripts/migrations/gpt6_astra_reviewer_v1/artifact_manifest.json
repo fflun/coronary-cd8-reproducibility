@@ -1,0 +1,251 @@
+{
+  "schema_version": 1,
+  "status": "CANDIDATE_READY_FOR_REVIEW / NOT_APPLIED",
+  "base_path": "C:\\Users\\CYZ20\\Documents\\单细胞测序",
+  "excludes": [
+    "scripts/migrations/gpt6_astra_reviewer_v1/artifact_manifest.json"
+  ],
+  "note": "Manifest excludes itself to avoid a recursive hash. Synthetic test outputs are retained; they are not live model or scientific evidence.",
+  "artifacts": [
+    {
+      "path": "scripts/migrations/gpt6_astra_reviewer_v1/acceptance_cases.json",
+      "bytes": 3629,
+      "sha256": "712476c50b0a71d2c5e3a9bad489e8afb8f535f76c2fce6fda11cd132b2d20cb"
+    },
+    {
+      "path": "scripts/migrations/gpt6_astra_reviewer_v1/baseline/AGENTS.md",
+      "bytes": 6368,
+      "sha256": "3426330bb3d8a24d99bbdc0ebde93bb2d6c72c6ad4e85448d7a97c6d2577f62b"
+    },
+    {
+      "path": "scripts/migrations/gpt6_astra_reviewer_v1/baseline/PROJECT_CONTEXT.md",
+      "bytes": 6410,
+      "sha256": "395d78c3e4407af6b540e59973e266f6128809d02ed80ca96e67daa80a86dd76"
+    },
+    {
+      "path": "scripts/migrations/gpt6_astra_reviewer_v1/baseline/README.md",
+      "bytes": 1832,
+      "sha256": "eee65a37c0b1f154b3ccb7b95579be5f0f68578260dd51039e1db50eda2804f4"
+    },
+    {
+      "path": "scripts/migrations/gpt6_astra_reviewer_v1/baseline/reports/tasks/HUMAN-CD8-REFERENCE-MAP-01-ENV-IR2_executor_addendum_v1.md",
+      "bytes": 7913,
+      "sha256": "7fbea004bb093b201c9cf37de37f3dc84e19151f0625e7061b51c5c7b6e9ab1b"
+    },
+    {
+      "path": "scripts/migrations/gpt6_astra_reviewer_v1/baseline/reports/tasks/HUMAN-CD8-REFERENCE-MAP-01_executor_task_v1.md",
+      "bytes": 18136,
+      "sha256": "0c26c125c1fd9e208b6a49abc8ef784d83c5392f2a65688d11c484c80d278cf1"
+    },
+    {
+      "path": "scripts/migrations/gpt6_astra_reviewer_v1/baseline/scripts/llm_supervisor/package.json",
+      "bytes": 306,
+      "sha256": "019854e064fd9fdb26ad35c38878a8759bd7575e653808b444d1ef1c8aed4052"
+    },
+    {
+      "path": "scripts/migrations/gpt6_astra_reviewer_v1/baseline/scripts/llm_supervisor/README.md",
+      "bytes": 2398,
+      "sha256": "71e26640b4f2cbb6fa0cc2c9b5312748b4551e8966257c8d0fd2652125525cf5"
+    },
+    {
+      "path": "scripts/migrations/gpt6_astra_reviewer_v1/baseline/scripts/llm_supervisor/supervisor.mjs",
+      "bytes": 11967,
+      "sha256": "d381cc0f85a904a62265c6522a6e874702d6e85d3fadcbcbf7038f032743d764"
+    },
+    {
+      "path": "scripts/migrations/gpt6_astra_reviewer_v1/baseline/scripts/llm_supervisor/supervisor.test.mjs",
+      "bytes": 1033,
+      "sha256": "58f71c2d68a78e64f3e3e07e53d52c54e36791565b1a19690c121baf3d430447"
+    },
+    {
+      "path": "scripts/migrations/gpt6_astra_reviewer_v1/baseline/STATUS.md",
+      "bytes": 230406,
+      "sha256": "0a71a2c1f454df451ef4a240b67ff671197b8f2bb0229e423b0e895dbdb1bd0a"
+    },
+    {
+      "path": "scripts/migrations/gpt6_astra_reviewer_v1/baseline.json",
+      "bytes": 4069,
+      "sha256": "49c14b2ba7bc92a43e285bdcffd255fcaa59dfe750aba28d2274d025ab82ac2e"
+    },
+    {
+      "path": "scripts/migrations/gpt6_astra_reviewer_v1/build_candidate.py",
+      "bytes": 10252,
+      "sha256": "a5b090c8fa390696deca99974418ef3413d55de330c16e06307bd90eecde08e0"
+    },
+    {
+      "path": "scripts/migrations/gpt6_astra_reviewer_v1/candidate/scripts/llm_supervisor/.test-output-0aM09P/codex-review-failure.json",
+      "bytes": 810,
+      "sha256": "f195df62616ac6ca8cba092d9e9a29e61c6f35c7d8162f64a505391e541addfb"
+    },
+    {
+      "path": "scripts/migrations/gpt6_astra_reviewer_v1/candidate/scripts/llm_supervisor/.test-output-0aM09P/codex-review-request.json",
+      "bytes": 715,
+      "sha256": "0da0c41ae5ef32f494fdc5bbc1337bf5aec5113e63bbd36efbf48cf0ef9a50d5"
+    },
+    {
+      "path": "scripts/migrations/gpt6_astra_reviewer_v1/candidate/scripts/llm_supervisor/.test-output-7r1xZZ/codex-review-request.json",
+      "bytes": 715,
+      "sha256": "b1dd9cc9d79f5523afd753ecf749253f2c3a3ac795502173002930ddda2496d1"
+    },
+    {
+      "path": "scripts/migrations/gpt6_astra_reviewer_v1/candidate/scripts/llm_supervisor/.test-output-7r1xZZ/codex-review.json",
+      "bytes": 990,
+      "sha256": "2ce1ca671cc321feb280aab4f0c0f0880b187e2e6f871ce99da88ca89e93c53d"
+    },
+    {
+      "path": "scripts/migrations/gpt6_astra_reviewer_v1/candidate/scripts/llm_supervisor/.test-output-7r1xZZ/codex-review.md",
+      "bytes": 28,
+      "sha256": "09636adc54006022c59c2682f77704068c11d6f4cad802595237eafcc6891179"
+    },
+    {
+      "path": "scripts/migrations/gpt6_astra_reviewer_v1/candidate/scripts/llm_supervisor/.test-output-bWbGIl/codex-review-failure.json",
+      "bytes": 810,
+      "sha256": "1b16dcf633c69f597221de7e4e1c0536f86c14a96c1d18ff1228a308b26275ef"
+    },
+    {
+      "path": "scripts/migrations/gpt6_astra_reviewer_v1/candidate/scripts/llm_supervisor/.test-output-bWbGIl/codex-review-request.json",
+      "bytes": 715,
+      "sha256": "a7623d95c1ec320ea6cb0b81eca8ddff72c989ac93fc66bef366325f11515d46"
+    },
+    {
+      "path": "scripts/migrations/gpt6_astra_reviewer_v1/candidate/scripts/llm_supervisor/.test-output-bWbGIl/codex-review.md",
+      "bytes": 10,
+      "sha256": "6e9621c2d7a929e19144bef5d0a45bd6e4992fbb0f13ce4dbc0ab0c794c5fb48"
+    },
+    {
+      "path": "scripts/migrations/gpt6_astra_reviewer_v1/candidate/scripts/llm_supervisor/.test-output-dZtyqR/codex-review-request.json",
+      "bytes": 11,
+      "sha256": "b5ff06b2c3fd99b23d7c7fb12ac274ab100028c4b0b1ff22436fe8fe26fa013b"
+    },
+    {
+      "path": "scripts/migrations/gpt6_astra_reviewer_v1/candidate/scripts/llm_supervisor/.test-output-rGzGog/codex-review-request.json",
+      "bytes": 696,
+      "sha256": "96487189ce155dae0bc2f752b82281fbf88a417246cc4bf0d89da9565eebe219"
+    },
+    {
+      "path": "scripts/migrations/gpt6_astra_reviewer_v1/candidate/scripts/llm_supervisor/.test-output-rGzGog/codex-review.json",
+      "bytes": 815,
+      "sha256": "3dcda199b903cf49c935f261015e4d34764a846b23ccc1e20ef8bd631ed0bc78"
+    },
+    {
+      "path": "scripts/migrations/gpt6_astra_reviewer_v1/candidate/scripts/llm_supervisor/.test-output-rGzGog/codex-review.md",
+      "bytes": 25,
+      "sha256": "dd8f022acd26e430eec7412666be9c1249c8b400282c031d31b93cb5b383a54c"
+    },
+    {
+      "path": "scripts/migrations/gpt6_astra_reviewer_v1/candidate/scripts/llm_supervisor/.test-output-V05SOZ/codex-review-failure.json",
+      "bytes": 810,
+      "sha256": "d432f9fc32a9eae448382efccfcea6266680f56dad6a270c141bc0205de0a3b0"
+    },
+    {
+      "path": "scripts/migrations/gpt6_astra_reviewer_v1/candidate/scripts/llm_supervisor/.test-output-V05SOZ/codex-review-request.json",
+      "bytes": 715,
+      "sha256": "3a05b89356b1e6cd0f496d22eb729f34216eef13cbf379f1c7e32c56584ee1db"
+    },
+    {
+      "path": "scripts/migrations/gpt6_astra_reviewer_v1/candidate/scripts/llm_supervisor/package.json",
+      "bytes": 306,
+      "sha256": "019854e064fd9fdb26ad35c38878a8759bd7575e653808b444d1ef1c8aed4052"
+    },
+    {
+      "path": "scripts/migrations/gpt6_astra_reviewer_v1/candidate/scripts/llm_supervisor/README.md",
+      "bytes": 4009,
+      "sha256": "f4ef3553bbc2224a93a654ce5dbd1777260be24aa745c73ccb441c6122df2582"
+    },
+    {
+      "path": "scripts/migrations/gpt6_astra_reviewer_v1/candidate/scripts/llm_supervisor/supervisor.mjs",
+      "bytes": 16062,
+      "sha256": "ff6fc6491d38fa3176472b039dfb1238eddc0eec20ef274f5fad54c315187bd2"
+    },
+    {
+      "path": "scripts/migrations/gpt6_astra_reviewer_v1/candidate/scripts/llm_supervisor/supervisor.test.mjs",
+      "bytes": 6351,
+      "sha256": "b1a622308e3dd73e243eed2ed2c713e3c82020965508af6bde4f3a7ef6a8ebfe"
+    },
+    {
+      "path": "scripts/migrations/gpt6_astra_reviewer_v1/candidate.patch",
+      "bytes": 14708,
+      "sha256": "50e309b57e3e102e2cca83ded6b6d4c63b7edee53088150770c439276830ef9b"
+    },
+    {
+      "path": "scripts/migrations/gpt6_astra_reviewer_v1/evidence/baseline_tests.log",
+      "bytes": 328,
+      "sha256": "ac7d9a436bdf1022d0f4ab60a397caed8d4fe23e2d419eb7bbf3e08bc6be18cf"
+    },
+    {
+      "path": "scripts/migrations/gpt6_astra_reviewer_v1/evidence/candidate_syntax.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "scripts/migrations/gpt6_astra_reviewer_v1/evidence/candidate_tests.log",
+      "bytes": 848,
+      "sha256": "08f4e8359c44533bd0eaea4bdc9d24181c86af9b93bf18fcac8aeed652fede80"
+    },
+    {
+      "path": "scripts/migrations/gpt6_astra_reviewer_v1/evidence/final_integrity.json",
+      "bytes": 1520,
+      "sha256": "ce15692a271b11d00e58be92aa9b246e5c70e6d63da3b775b08829d8dc977fad"
+    },
+    {
+      "path": "scripts/migrations/gpt6_astra_reviewer_v1/evidence/installed_sdk_import_only.log",
+      "bytes": 66,
+      "sha256": "6f0b01988a5ef603a59d071895a8e117232eedb6c5344c28a9317c6b89b9fdf5"
+    },
+    {
+      "path": "scripts/migrations/gpt6_astra_reviewer_v1/evidence/patch_apply_check.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "scripts/migrations/gpt6_astra_reviewer_v1/evidence/patch_reconstruct.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "scripts/migrations/gpt6_astra_reviewer_v1/evidence/verification.json",
+      "bytes": 8325,
+      "sha256": "7f89635af06c79670ef0a49e787fd39aa0a807c85fa4c12432da8c3d18010aa4"
+    },
+    {
+      "path": "scripts/migrations/gpt6_astra_reviewer_v1/patch-check/scripts/llm_supervisor/package.json",
+      "bytes": 306,
+      "sha256": "019854e064fd9fdb26ad35c38878a8759bd7575e653808b444d1ef1c8aed4052"
+    },
+    {
+      "path": "scripts/migrations/gpt6_astra_reviewer_v1/patch-check/scripts/llm_supervisor/README.md",
+      "bytes": 4086,
+      "sha256": "3d65e3afec7bbcd60bd5fb6696c45731f12de6580b0b5277c8e4301c34f40df6"
+    },
+    {
+      "path": "scripts/migrations/gpt6_astra_reviewer_v1/patch-check/scripts/llm_supervisor/supervisor.mjs",
+      "bytes": 16456,
+      "sha256": "69bb1caf10d00ffc4f0fb31da7cd807c628bf52f7ef265dd433fdfc173858184"
+    },
+    {
+      "path": "scripts/migrations/gpt6_astra_reviewer_v1/patch-check/scripts/llm_supervisor/supervisor.test.mjs",
+      "bytes": 6481,
+      "sha256": "6fe47cc0b120d67667831479f5f0e0f8b3c3e5758a5ec6646043a56b29e108fd"
+    },
+    {
+      "path": "scripts/migrations/gpt6_astra_reviewer_v1/preexisting_working_changes.patch",
+      "bytes": 5315,
+      "sha256": "f4a3ee05f4ab6a0f13ac49cf125abffb262970a5f9e7027b93099f69ac625703"
+    },
+    {
+      "path": "scripts/migrations/gpt6_astra_reviewer_v1/seal_package.py",
+      "bytes": 2584,
+      "sha256": "d0f5928d6194dc1f038529407f1a9b7db57f959bd0f63fa4d01f456b54eef258"
+    },
+    {
+      "path": "scripts/migrations/gpt6_astra_reviewer_v1/verify_candidate.py",
+      "bytes": 4942,
+      "sha256": "bf91249aa04c3c91dc02a09b7818ff552012c4ac6016b0524f15f1ad2beacd60"
+    },
+    {
+      "path": "reports/migrations/GPT6_ASTRA_REVIEWER_CANDIDATE_v1.md",
+      "bytes": 10841,
+      "sha256": "f0ac533608f29c409cbfe01c4f0d776cadd6402d9951036b5af0c95f1ef0a10d"
+    }
+  ]
+}

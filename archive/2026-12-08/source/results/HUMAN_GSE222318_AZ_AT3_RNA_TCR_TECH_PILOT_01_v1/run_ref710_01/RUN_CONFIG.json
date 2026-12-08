@@ -1,0 +1,83 @@
+{
+  "task": "HUMAN_GSE222318_AZ_AT3_RNA_TCR_TECH_PILOT_01_v1",
+  "user": "Sentinel_6cd397d836f481919e54080d5a0b9257",
+  "timestamp": "2026-10-20T02:39:17.735082+00:00",
+  "status": "AUTHORIZED_INPUT_PREPARATION_REFERENCE_PENDING",
+  "sample": "AZ-AT3",
+  "gsm": "GSM6919834",
+  "biosample": "SAMN32616744",
+  "tcr_run": "SRR22999300",
+  "preferred_cellranger": "5.0.1",
+  "reference": "refdata-cellranger-vdj-GRCh38-alts-ensembl-7.1.0",
+  "data_files": [
+    {
+      "sample": "AZ-AT3",
+      "run": "SRR22999300",
+      "modality": "TCR",
+      "url": "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR229/000/SRR22999300/SRR22999300_1.fastq.gz",
+      "bytes": "1973258398",
+      "publisher_md5": "04123b5fb109ad7ce67e9cff147b61b1",
+      "body_downloaded": "False",
+      "body_checksum_verified": "False",
+      "status": "PUBLIC_CATALOGUE_ENDPOINT; HEAD only if separately receipted"
+    },
+    {
+      "sample": "AZ-AT3",
+      "run": "SRR22999300",
+      "modality": "TCR",
+      "url": "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR229/000/SRR22999300/SRR22999300_2.fastq.gz",
+      "bytes": "1897639299",
+      "publisher_md5": "da7b8bbf50c1b29b4fa0755a6971d1f2",
+      "body_downloaded": "False",
+      "body_checksum_verified": "False",
+      "status": "PUBLIC_CATALOGUE_ENDPOINT; HEAD only if separately receipted"
+    },
+    {
+      "sample": "AZ-AT3",
+      "run": "GSE222318",
+      "modality": "RNA_counts_matrix",
+      "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE222nnn/GSE222318/suppl/GSE222318_Raw_gene_counts_matrix.csv.gz",
+      "bytes": "257796927",
+      "publisher_md5": null
+    }
+  ],
+  "total_data_bytes": 4128694624,
+  "gex_rebuild_authorized": false,
+  "biological_analysis_authorized": false,
+  "install_requires_source_terms_review": true,
+  "remote": "/home/data/t130627/coronary_Tcell/atlas/results/HUMAN_GSE222318_AZ_AT3_RNA_TCR_TECH_PILOT_01_v1/run_ref710_01",
+  "connection_policy": "One retry after 60 seconds only for transient transport failure; hard auth/hostkey stop; uncertain mutation inspect before retry",
+  "approved_cellranger": "5.0.1",
+  "reference_change_authorization": "Sentinel_55904bd0ce0c81919e808131fc177ce2",
+  "software_executable": "/home/data/t130627/coronary_Tcell/atlas/results/HUMAN_GSE222318_AZ_AT3_RNA_TCR_TECH_PILOT_01_v1/run01/software/cellranger-5.0.1/cellranger",
+  "run_id": "AZ_AT3_CR501_REF710",
+  "original_frozen_config_unchanged": true,
+  "resources": {
+    "localcores": 8,
+    "localmem_GB": 48,
+    "nested_threads": 1
+  },
+  "expected_reference_md5": "65b5b033723b07fc1bb5375e5645761c",
+  "reference_parse_and_minimal_preflight_required": true,
+  "historical_preferred_cellranger": "5.0.0",
+  "reference_path": "/home/data/t130627/coronary_Tcell/atlas/results/HUMAN_GSE222318_AZ_AT3_RNA_TCR_TECH_PILOT_01_v1/run_ref710_01/reference/refdata-cellranger-vdj-GRCh38-alts-ensembl-7.1.0",
+  "fastq_path": "/home/data/t130627/coronary_Tcell/atlas/results/HUMAN_GSE222318_AZ_AT3_RNA_TCR_TECH_PILOT_01_v1/run_ref710_01/fastqs",
+  "vdj_workdir": "/home/data/t130627/coronary_Tcell/atlas/results/HUMAN_GSE222318_AZ_AT3_RNA_TCR_TECH_PILOT_01_v1/run_ref710_01/runs",
+  "vdj_argv": [
+    "/home/data/t130627/coronary_Tcell/atlas/results/HUMAN_GSE222318_AZ_AT3_RNA_TCR_TECH_PILOT_01_v1/run01/software/cellranger-5.0.1/cellranger",
+    "vdj",
+    "--id=AZ_AT3_CR501_REF710",
+    "--reference=/home/data/t130627/coronary_Tcell/atlas/results/HUMAN_GSE222318_AZ_AT3_RNA_TCR_TECH_PILOT_01_v1/run_ref710_01/reference/refdata-cellranger-vdj-GRCh38-alts-ensembl-7.1.0",
+    "--fastqs=/home/data/t130627/coronary_Tcell/atlas/results/HUMAN_GSE222318_AZ_AT3_RNA_TCR_TECH_PILOT_01_v1/run_ref710_01/fastqs",
+    "--sample=AZ_AT3",
+    "--chain=TR",
+    "--localcores=8",
+    "--localmem=48",
+    "--disable-ui"
+  ],
+  "fastq_filename_adapters": {
+    "SRR22999300_1.fastq.gz": "AZ_AT3_S1_L001_R1_001.fastq.gz",
+    "SRR22999300_2.fastq.gz": "AZ_AT3_S1_L001_R2_001.fastq.gz"
+  },
+  "rna_barcode_bridge": "inputs/AZ_AT3_RNA_COLUMN_BRIDGE.csv"
+}

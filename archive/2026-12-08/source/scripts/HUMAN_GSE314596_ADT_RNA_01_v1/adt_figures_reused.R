@@ -1,0 +1,30 @@
+Sys.setlocale('LC_CTYPE','English_United States.utf8')
+root<-'C:/Users/CYZ20/Documents/\u5355\u7ec6\u80de\u6d4b\u5e8f';run<-normalizePath(commandArgs(TRUE)[1]);scope<-commandArgs(TRUE)[2];td<-file.path(run,'tables',scope);fd<-file.path(run,'figures',scope);dir.create(fd,recursive=TRUE,showWarnings=FALSE)
+.libPaths(c('C:/Users/CYZ20/AppData/Local/R/win-library/4.6',.libPaths()))
+library(jsonlite);cfg<-fromJSON(file.path(run,'config.json'))
+rd<-function(n)read.csv(file.path(td,n),check.names=FALSE)
+cells<-read.csv(gzfile(file.path(td,'cell_values_scores.csv.gz')),check.names=FALSE);labels<-read.csv(gzfile(file.path(td,'cell_labels_all_schemes.csv.gz')))
+gates<-rd('patient_gates.csv');th<-rd('thresholds_qualified.csv');pm<-rd('mixture_parameters.csv');means<-rd('patient_feature_summaries.csv');bic<-rd('BIC.csv')
+lev<-c('PD1low_CD127low','PD1low_CD127high','PD1int_CD127low','PD1int_CD127high','PD1high_CD127low','PD1high_CD127high')
+short<-c('low/L','low/H','int/L','int/H','high/L','high/H');cols<-c('#387a9c','#5cb9ad','#b99b3b','#bd76ae','#be5d50','#7b639e');pcols<-c('#1b6f9a','#e09224','#4a9543','#ac5ba7','#c34747','#424242')
+density2<-function(d,title){x<-d$ADT_CLR_PD1;y<-d$ADT_CLR_CD127;plot(x,y,pch=16,cex=.45,col=adjustcolor('#35576e',.4),xlab='PD1 CLR (natural log)',ylab='CD127 CLR (natural log)',main=title,xlim=c(0,max(x)*1.08),ylim=c(0,max(y)*1.12));if(sd(x)>0&&sd(y)>0){z<-tryCatch(MASS::kde2d(x,y,n=65),error=function(e){cat('CONTOUR_UNAVAILABLE',title,conditionMessage(e),'\n');NULL});if(!is.null(z))contour(z,add=TRUE,drawlabels=FALSE,col='#888888',lwd=.7)}}
+pdf(file.path(fd,'01_all_thresholds_on_PD1_CD127.pdf'),width=11,height=8.5)
+for(p in cfg$patients){d<-cells[cells$patient==p,];layout(matrix(1:2,1,2),widths=c(4,1.6));par(mar=c(5,5,4,1),xpd=FALSE);density2(d,paste(p,'frozen ',scope,' CD8 n =',nrow(d)));qq<-gates[gates$patient==p,];cc<-rainbow(nrow(qq),s=.65,v=.65);for(j in seq_len(nrow(qq))){if(is.finite(qq$PD1_lower[j]))abline(v=qq$PD1_lower[j],col=cc[j],lty=j%%4+1);if(is.finite(qq$CD127_gate[j]))abline(h=qq$CD127_gate[j],col=cc[j],lty=j%%4+1)};mtext('All fixed schemes; target-cell density contours.',side=1,line=3.5,cex=.75);par(mar=c(1,0,4,1));plot.new();legend('topleft',legend=paste(qq$scheme,ifelse(qq$n_binary_resolved==0,'[unresolved]','')),col=cc,lty=seq_len(nrow(qq))%%4+1,cex=.7,bty='n')}
+dev.off()
+pdf(file.path(fd,'03_marker_fits_and_reference_BIC.pdf'),width=14,height=8.5)
+for(p in cfg$patients){dd<-read.csv(gzfile(file.path(run,'patients',p,'fit_population_CLR.csv.gz')));par(mfrow=c(2,4),mar=c(4,4,3,1),oma=c(1,0,3,0));for(m in c(names(cfg$core_ADT),names(cfg$reference_ADT))){x<-dd[[m]];den<-density(x,from=0);plot(den,main=m,xlab='CLR (natural log)',ylab='Density',lwd=2,col='#444444');if(sum(dd$target)>1)lines(density(x[dd$target],from=0),col='#21908d',lwd=2);grid<-den$x
+ for(k in 2:3){pp<-pm[pm$patient==p&pm$fit==paste('TR',m,k,sep='_'),];if(nrow(pp)){yv<-sapply(seq_len(nrow(pp)),function(j)pp$lambda[j]*dnorm(grid,pp$mu[j],pp$sd[j]));lines(grid,rowSums(yv),col=if(k==2)'#ce7525'else'#8464aa',lty=k);}}
+ if(m%in%names(cfg$core_ADT)){vv<-pm[pm$patient==p&pm$fit==paste0('Vallejo_',m),];if(nrow(vv)){yv<-sapply(seq_len(nrow(vv)),function(j)vv$lambda[j]*dnorm(grid/log(2),vv$mu[j],vv$sd[j])/log(2));lines(grid,rowSums(yv),col='#b13f59',lty=4)};qq<-th[th$patient==p&th$marker==m&th$kind=='3SD',];for(t in qq$threshold_CLR_ln[is.finite(qq$threshold_CLR_ln)])abline(v=t,lty=3,col='#999999')}
+ bb<-bic[bic$patient==p&bic$marker==m,];mtext(sprintf('G1 %.1f | G2 %.1f | G3 %.1f',bb$BIC1,bb$BIC2,bb$BIC3),side=1,line=2.8,cex=.65);mtext(paste('n=',length(x),' zeros=',sum(x==0),' eligible=',paste(c(2,3)[c(bb$eligible2,bb$eligible3)],collapse=',')),side=3,line=.2,cex=.7)
+ };mtext(paste(p,'source sample black; frozen CD8 teal; TR G2 orange/G3 purple; Vallejo red (includes failed convergence fits as diagnostics)'),outer=TRUE,side=3,line=1,cex=.85)}
+dev.off()
+joined<-merge(labels,cells,by=c('cell_key','patient'),sort=FALSE)
+boxfeature<-function(d,f,title){vals<-lapply(lev,function(g)d[d$phenotype==g,f]);nn<-sapply(vals,function(v)sum(is.finite(v)));if(any(nn>0)){boxplot(vals,names=paste0(short,'\nn=',nn),col=adjustcolor(cols,.7),outline=FALSE,ylim=range(unlist(vals),finite=TRUE),las=2,main=title,ylab=if(grepl('ADT',f))'CLR ln'else if(grepl('RNA_log',f))'ln(1+CP10k)'else'Patient CD8 midrank score',cex.axis=.65);for(j in 1:6){v<-vals[[j]];points(rep(j,length(v)),v,pch=16,col=adjustcolor(cols[j],.2),cex=.28)}}else{plot.new();title(title);text(.5,.5,'UNRESOLVED / NO EVALUABLE CELLS')};if(f%in%c('ADT_CLR_PD1','ADT_CLR_CD127'))mtext('GROUP-DEFINING: not validation',side=3,line=.2,cex=.65,col='#b13f59')}
+coref<-c(paste0('ADT_CLR_',names(cfg$core_ADT)),paste0('RNA_log_',names(cfg$core_ADT)))
+pdf(file.path(fd,'04_Cai_style_four_ADT_and_paired_RNA.pdf'),width=14,height=9)
+for(s in cfg$schemes){d<-joined[joined$scheme==s&joined$grouping=='three_level6',];par(mfrow=c(2,4),mar=c(7,4,3,1),oma=c(1,0,3,0));for(f in coref)boxfeature(d,f,if(grepl('RNA_log_',f))cfg$RNA_pairs[[sub('RNA_log_','',f)]]else sub('ADT_CLR_','',f));mtext(paste(scope,s,'| Top: measured ADT; bottom: same-cell RNA'),outer=TRUE,side=3,line=1,font=2);mtext('Cell-level exploratory. All two-sided Wilcoxon tests + global BH in tables; patient dependence ignored here.',outer=TRUE,side=1,cex=.8)}
+dev.off()
+pdf(file.path(fd,'06_RNA_programs_all_schemes.pdf'),width=13,height=9)
+features<-c(names(cfg$old_programs),paste0('D_',names(cfg$discovery_programs)))
+for(s in cfg$schemes)for(k in seq(1,length(features),by=6)){d<-joined[joined$scheme==s&joined$grouping=='three_level6',];par(mfrow=c(2,3),mar=c(7,4,3,1),oma=c(1,0,3,0));for(f in features[k:min(k+5,length(features))])boxfeature(d,f,f);mtext(paste(scope,s,'RNA programs: frozen genes / patient frozen CD8 score reference'),outer=TRUE,side=3,line=1,font=2);mtext('PDCD1/IL7R overlaps are documented; expression association is not independent identity validation.',outer=TRUE,side=1,cex=.8)}
+dev.off()

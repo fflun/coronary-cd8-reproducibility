@@ -1,0 +1,8 @@
+Sys.setlocale('LC_CTYPE','English_United States.utf8')
+root<-normalizePath(commandArgs(TRUE)[1])
+.libPaths(c(file.path(dirname(root),'HUMAN_CD8_MYC_VALIDATION_01_v1/R-library'),'C:/Users/CYZ20/AppData/Local/R/win-library/4.6',.libPaths()))
+library(jsonlite)
+m<-readRDS(file.path(root,'GSE314596/FULL_MODEL.rds'))
+x<-list(status='READ_ONLY_DIAGNOSTIC_NO_REFIT',common_NB_dispersion=m$fit$dispersion,ql_df_prior_range=range(m$fit$df.prior),ql_residual_adjusted_range=range(m$fit$df.residual.adj),R=R.version.string,BLAS=extSoftVersion()['BLAS'],old_common_NB_dispersion=0.013070898288782369,model_coefficients_dim=dim(m$fit$coefficients),old_fit_source='Linux R4.5.3 OpenBLAS0.3.26',note='Same counts/design/mask/TMM validated before fit. Platform numerical behavior is a hypothesis until original-environment reproduction confirms.')
+write_json(x,file.path(root,'receipts/P16_LOCAL_NUMERIC_DIAGNOSIS.json'),pretty=TRUE,auto_unbox=TRUE,digits=16)
+cat(toJSON(x,auto_unbox=TRUE,digits=16))

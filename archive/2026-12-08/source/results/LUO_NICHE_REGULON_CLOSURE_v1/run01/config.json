@@ -1,0 +1,51 @@
+{
+  "task": "LUO_NICHE_REGULON_CLOSURE_v1",
+  "run": "run01",
+  "authorization": "User authorized completing the final two top-tier bioinformatics pillars (1: Whole-Coronary 150,339-cell ecosystem panorama + C2b Tr-Stem <-> cDC1/Endothelium/Macrophage/ModSMC niche cell-cell communication; 2: Upstream TF Regulon network activity via DoRothEA + decoupler ULM/AUCell across multi-cohort vascular CD8+ T cells) AND sealing all 5 reviewer-grade statistical rigor & sensitivity refinements.",
+  "seed": 20261118,
+  "remote_inputs": {
+    "g314_full_150k_rds": "/home/data/t130627/coronary_Tcell/GSE314596_integrated_annotated.rds",
+    "g314_full_150k_bytes": 7075428023,
+    "g314_full_150k_sha256": "f7803eb404cbed5eb8941a06d068da58f084a104db80a17e6ec3e8df2465ff89",
+    "luo_cd8ab_rds": "/home/data/t130627/coronary_Tcell/atlas/results/LUO_PURE_ENTRY_v1/run01/LUO_CD8AB_result.rds",
+    "luo_cd8ab_sha256": "284f4ddaee02a56ebe385901a9b5c824f50715d7e255fa93dd771f73a8e8eb17",
+    "coronary4_3029_rds": "/home/data/t130627/coronary_Tcell/atlas/results/LUO_DISCOVERY_REFINEMENT_v1/run01/CORONARY4_PURE_CD8AB_3029.rds",
+    "coronary4_3029_sha256": "1259450a2501d988c0d18216f826fd092a31a13c69786b9e53dfa19a2ee06c9b",
+    "g131778_whole_plaque_rds": "/home/data/t130627/coronary_Tcell/GSE131778_merged_raw.rds",
+    "g131778_whole_plaque_bytes": 45489809,
+    "scanpy_python": "/home/data/t130627/coronary_Tcell/atlas/results/HUMAN_CD8_PAGA_DPT_01_v1/private_env/bin/python"
+  },
+  "official_methods_and_resources": {
+    "CellChat_v2": {
+      "source_repo": "https://github.com/jinworks/CellChat (main)",
+      "db_file": "resources/CellChatDB.human.rda",
+      "db_sha256": "582e99db2bb1b1e05c0364553893d804952bd007fef870720a9cc659a7bd3ad8",
+      "modeling_file": "resources/CellChat_v2_official_modeling.R",
+      "modeling_sha256": "edf75f668a1527207c0d1a89316416becbbf7977a28f7226621d661366bd2cfe",
+      "parameters": {
+        "type": "truncatedMean",
+        "trim": 0.05,
+        "Kh": 0.5,
+        "n": 1,
+        "population.size": false,
+        "nboot": 200,
+        "max_sketch_per_large_group": 1500
+      },
+      "adaptation_note": "Directly invokes official jinworks/CellChat computeExpr_LR, computeExpr_complex, computeExpr_coreceptor, computeExpr_agonist, computeExpr_antagonist, and Hill mass-action + label-permutation loop on Seurat log-normalized RNA matrix without requiring C++ package compilation; rare populations (<1,500 cells including C2b, cDC1, pDC, Lymphatic) are kept at 100% without downsampling."
+    },
+    "DoRothEA_and_decoupler": {
+      "regulon_repo": "https://github.com/saezlab/dorothea (master/data/dorothea_hs.rda, levels A,B,C)",
+      "regulon_file": "resources/dorothea_ABC_human_official.csv.gz",
+      "regulon_sha256": "c12a1c7d886bc8518710cfa3d242d7c27c4a550dc69291bdf4c22278e9bc0b0b",
+      "decoupler_wheels": {
+        "1.8.0": "726244bd809e70412ac82b51defc92b848b5a8f347084d1b4479d9b16ecd6228",
+        "1.9.2": "8e6539ffb2b9c9de67c9fcc5089557482e9848495b5e546b103d44bf86234792"
+      },
+      "methods": [
+        "decoupler.run_ulm (Univariate Linear Model t-statistics)",
+        "decoupler.run_aucell (Rank-based AUCell enrichment)"
+      ],
+      "min_n_targets": 5
+    }
+  }
+}

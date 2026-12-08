@@ -1,0 +1,10 @@
+{
+  "material_type": "SYNTHETIC",
+  "permission": "READ_ONLY_REVIEW",
+  "input_verified": true,
+  "checks_complete": true,
+  "measurement_status": "VALID_NA",
+  "measurement_value": null,
+  "reason": "task-defined NOT_MEASURED / NOT_APPLICABLE",
+  "scientific_identity_claim": false
+}

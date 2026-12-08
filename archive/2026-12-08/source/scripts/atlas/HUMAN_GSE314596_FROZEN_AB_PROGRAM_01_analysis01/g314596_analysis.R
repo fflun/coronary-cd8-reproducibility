@@ -1,0 +1,75 @@
+args<-commandArgs(TRUE);root<-normalizePath(args[1]);options(warn=1,stringsAsFactors=FALSE)
+lib<-'/home/data/t130627/coronary_Tcell/atlas/results/HUMAN_GSE253903_CAI41_PROGRAM_ANALYSIS_01_v1/Rlib'
+.libPaths(c(lib,'/home/data/t130627/R_libs',.libPaths()))
+suppressPackageStartupMessages({library(Matrix);library(edgeR);library(limma);library(statmod);library(fgsea);library(BiocParallel);library(jsonlite);library(digest)})
+stopifnot(as.character(packageVersion('edgeR'))=='4.8.2',as.character(packageVersion('fgsea'))=='1.36.2',all(Sys.getenv(c('OMP_NUM_THREADS','OPENBLAS_NUM_THREADS','MKL_NUM_THREADS'))=='1'))
+wc<-function(x,p)write.csv(x,p,row.names=FALSE,na='NA')
+wj<-function(x,p)write_json(x,p,pretty=TRUE,auto_unbox=TRUE,na='null',digits=16)
+rd<-function(p)read.csv(p,check.names=FALSE,stringsAsFactors=FALSE)
+cfg<-fromJSON(file.path(root,'design_freeze.json'))
+verify<-function(){for(i in seq_len(nrow(cfg$staged))){v<-cfg$staged[i,];p<-file.path(root,v$path);stopifnot(file.info(p)$size==v$bytes,digest(file=p,algo='sha256')==v$sha256)};TRUE}
+stopifnot(verify())
+capture.output(sessionInfo(),file=file.path(root,'logs/sessionInfo.txt'))
+envroot<-file.path(root,'environment_de');dir.create(envroot)
+status<-system2('/usr/local/bin/Rscript',c('--vanilla',file.path(root,'code/HUMAN_GSE246315_paired_replication_v1b.R'),envroot,'M0'),stdout=file.path(envroot,'stdout.txt'),stderr=file.path(envroot,'stderr.txt'))
+stopifnot(status==0,fromJSON(file.path(envroot,'M0/receipt.json'))$status=='ACTUAL_ENVIRONMENT_PASS')
+envg<-file.path(root,'environment_gsea');dir.create(envg);setwd(envg)
+status<-system2('/usr/local/bin/Rscript',c('--vanilla',file.path(root,'code/HUMAN_GSE246315_FROZEN41_run.R'),root),stdout='stdout.txt',stderr='stderr.txt')
+stopifnot(status==0,fromJSON('receipt.json')$status=='PASS');setwd(root)
+cat('SYNTHETIC_ENVIRONMENTS_PASS\n');flush.console()
+# Evaluate only the unchanged function definitions, never the old cohort's analysis entry.
+load_functions<-function(path,names){ex<-parse(path);found<-character();for(e in ex){if(is.call(e)&&as.character(e[[1]])%in%c('<-','=')&&is.symbol(e[[2]])&&as.character(e[[2]])%in%names&&is.call(e[[3]])&&identical(e[[3]][[1]],as.name('function'))){eval(e,envir=.GlobalEnv);found<-c(found,as.character(e[[2]]))}};stopifnot(setequal(found,names))}
+load_functions(file.path(root,'code/HUMAN_GSE246315_paired_replication_v1b.R'),c('fit_base','qlfit','target_ql_test','fit_one'))
+load_functions(file.path(root,'code/HUMAN_GSE246315_FROZEN41_run.R'),c('bh','grade','run_branch'))
+counts_path<-file.path(dirname(root),'full_input_export_v2/GSE314596_frozen_entry_full_RNA_counts.rds')
+stopifnot(digest(file=counts_path,algo='sha256')==cfg$counts_SHA256)
+x<-readRDS(counts_path);ids<-rownames(x)
+stopifnot(identical(dim(x),c(33538L,13330L)),!anyDuplicated(ids),!anyDuplicated(colnames(x)),all(is.finite(x@x)&x@x>=0&x@x==round(x@x)))
+input<-file.path(root,'inputs');cells<-rd(file.path(input,'cells.csv'));members<-rd(file.path(input,'branch_members.csv'));bs<-rd(file.path(input,'branch_status.csv'))
+stopifnot(setequal(cells$cell_key,colnames(x)),all(colSums(x)==cells$full_gene_UMI[match(colnames(x),cells$cell_key)]),setequal(unique(members$branch),cfg$branches))
+endpoints<-rd(file.path(input,'endpoints.csv'));def<-rd(file.path(input,'definition.csv'))
+endpoints$fixed19<-tolower(as.character(endpoints$fixed19))=='true';endpoints$fixed33<-tolower(as.character(endpoints$fixed33))=='true'
+target<-endpoints$target_feature_ids;unique_map<-!is.na(target)&target%in%ids&!duplicated(target)&!duplicated(target,fromLast=TRUE)
+stopifnot(nrow(endpoints)==853,sum(endpoints$fixed19)==19,!anyDuplicated(endpoints$source_feature_id),!anyDuplicated(endpoints$source_symbol),sum(unique_map)==832,!any(target[unique_map]%in%def$feature_ids))
+out<-file.path(root,'de');pbd<-file.path(root,'pseudobulk');dir.create(pbd)
+aggregate_branch<-function(branch){
+ m<-members[members$branch==branch,];stopifnot(!anyDuplicated(m$cell_key),all(m$cell_key%in%colnames(x)))
+ libs<-unique(m$library);di<-match(libs,m$library);ds<-m[di,c('branch','patient_unit','sampleID','arm','library')]
+ ds$n_cells<-as.integer(table(factor(m$library,levels=libs)));ds$total_UMI<-vapply(libs,function(l)sum(cells$full_gene_UMI[match(m$cell_key[m$library==l],cells$cell_key)]),numeric(1))
+ indicator<-sparseMatrix(i=match(m$cell_key,colnames(x)),j=match(m$library,libs),x=1,dims=c(ncol(x),length(libs)))
+ pb<-as.matrix(x%*%indicator);colnames(pb)<-libs
+ stopifnot(all(colSums(pb)==ds$total_UMI),all(pb==round(pb)),all(table(ds$patient_unit)==2),all(ds$n_cells[ds$arm=='candidate']>=5),all(ds$n_cells[ds$arm=='reference']>=10))
+ # Independent column-wise summation checks the indicator-matrix aggregation.
+ err<-max(vapply(seq_along(libs),function(j)max(abs(pb[,j]-Matrix::rowSums(x[,match(m$cell_key[m$library==libs[j]],colnames(x)),drop=FALSE]))),numeric(1)))
+ stopifnot(err==0)
+ saveRDS(list(counts=pb,design=ds),file.path(pbd,paste0(branch,'.rds')))
+ wc(ds,file.path(pbd,paste0(branch,'_design.csv')))
+ rule_genes<-c('TCF7','LEF1','CCR7','SELL','IL7R','LTB','MAL','BCL2','GZMB','FGFBP2','GZMK','CCL5','NKG7','GZMH','PRF1','GNLY')
+ wc(data.frame(feature=rule_genes,pb[rule_genes,,drop=FALSE],check.names=FALSE),file.path(pbd,paste0(branch,'_rule16_counts.csv')))
+ if(branch=='P16'){con<-gzfile(file.path(pbd,'P16_full_counts.csv.gz'),'wt');write.csv(data.frame(feature=ids,pb,check.names=FALSE),con,row.names=FALSE);close(con)}
+ list(pb=pb,ds=ds,aggregation_error=err)
+}
+main<-aggregate_branch('P16');md<-main$ds
+stopifnot(nrow(md)==32,length(unique(md$patient_unit))==16,sum(md$n_cells[md$arm=='candidate'])==903,sum(md$n_cells[md$arm=='reference'])==399)
+keep<-filterByExpr(DGEList(main$pb),group=md$arm,min.count=10,min.total.count=15,large.n=10,min.prop=.7)
+cutoff<-10/median(colSums(main$pb))*1e6;nc<-rowSums(cpm(main$pb)>=cutoff);required<-10+(16-10)*.7
+stopifnot(identical(as.logical(keep),as.logical(nc>=required-1e-14&rowSums(main$pb)>=15-1e-14)))
+wc(data.frame(feature_id=ids,raw_total=rowSums(main$pb),n_CPM_above=nc,cutoff=cutoff,required_libraries=required,keep=keep,definition=ids%in%def$feature_ids),file.path(out,'primary_filter_ledger.csv'))
+wc(data.frame(endpoints,unique_mapping=unique_map,external_filter_pass=ifelse(unique_map,keep[match(target,ids)],NA)),file.path(out,'target_evaluability.csv'))
+cat('PRIMARY_FILTER',sum(keep),'TARGETS',sum(unique_map&target%in%ids[keep]),'\n');flush.console()
+fit_one(main$pb,md,'P16');cat('DE_COMPLETE P16\n');flush.console()
+ans<-parallel::mclapply(setdiff(cfg$branches,'P16'),function(b){tryCatch({z<-aggregate_branch(b);r<-fit_one(z$pb,z$ds,b);cat('DE_COMPLETE',b,'\n');r},error=function(e){wj(list(branch=b,error=conditionMessage(e)),file.path(out,paste0(b,'_ERROR.json')));list(status='ERROR',branch=b,error=conditionMessage(e))})},mc.cores=2,mc.preschedule=FALSE,mc.set.seed=FALSE)
+wj(ans,file.path(out,'workers.json'));stopifnot(all(vapply(ans,function(a)a$status=='FIT_COMPLETE',logical(1))))
+wj(list(status='NUMERIC_COMPLETE',fits=length(cfg$branches),primary='P16',fixed_filter_features=sum(keep),filter_min_libraries=required,independent_aggregation_max_error=0),file.path(out,'numeric_complete.json'))
+rm(x,main);gc()
+sets<-fromJSON(file.path(input,'gene_sets41.json'));core<-rd(file.path(input,'core17.csv'));disc<-rd(file.path(input,'discovery.csv'));inp<-out
+stopifnot(length(sets)==41,nrow(core)==17,digest(file=file.path(input,'core17.csv'),algo='sha256')==cfg$core17_sha256)
+setwd(file.path(root,'programs'))
+results<-parallel::mclapply(cfg$branches,run_branch,mc.cores=2,mc.preschedule=FALSE,mc.set.seed=FALSE)
+stopifnot(!any(vapply(results,inherits,logical(1),'try-error')))
+all<-do.call(rbind,results);wc(all,'all_branches_all41.csv')
+corr<-do.call(rbind,lapply(cfg$branches,function(b)do.call(rbind,lapply(c('core17','all41'),function(f){d<-all[all$branch==b&(f=='all41'|all$core17)&is.finite(all$NES)&is.finite(all$discovery_NES),];data.frame(branch=b,family=f,n=nrow(d),same_n=sum(d$same_direction),same_fraction=mean(d$same_direction),pearson=cor(d$NES,d$discovery_NES),spearman=cor(d$NES,d$discovery_NES,method='spearman'),P_not_computed='dependent_gene_sets_descriptive_only')}))))
+wc(corr,'NES_concordance.csv')
+stopifnot(verify(),digest(file=counts_path,algo='sha256')==cfg$counts_SHA256)
+wj(list(status='COMPLETE_AWAITING_INDEPENDENT_REVIEW',task=cfg$task,DE_fits=length(cfg$branches),GSEA_branches=length(cfg$branches),rows=nrow(all),counts_pre_post='PASS',staged_inputs_pre_post='PASS',workers=2,internal_threads=1,ABCU_recomputed=FALSE),file.path(root,'completion_receipt.json'))
+cat('ALL_DE_GSEA_COMPLETE\n')

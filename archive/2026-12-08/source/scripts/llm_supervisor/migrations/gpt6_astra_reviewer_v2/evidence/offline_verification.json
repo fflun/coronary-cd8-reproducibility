@@ -1,0 +1,195 @@
+{
+  "checked_at": "2026-09-11T08:49:08.944366+00:00",
+  "status": "OFFLINE_REVIEW_REQUIRED",
+  "checks": [
+    {
+      "name": "v1_p1_esm_failure",
+      "argv": [
+        "C:\\Program Files\\nodejs\\node.EXE",
+        "--input-type=module",
+        "-e",
+        "import {createRequire} from \"node:module\";const r=createRequire(process.argv[1]);try{r.resolve(\"@openai/codex-sdk\");process.exitCode=2;}catch(e){console.log(JSON.stringify({code:e.code,message:e.message}));process.exitCode=e.code===\"ERR_PACKAGE_PATH_NOT_EXPORTED\"?1:3;}",
+        "file:///C:/Users/CYZ20/Documents/%E5%8D%95%E7%BB%86%E8%83%9E%E6%B5%8B%E5%BA%8F/scripts/llm_supervisor/supervisor.mjs"
+      ],
+      "expected_exit": 1,
+      "exit_code": 1,
+      "passed": true
+    },
+    {
+      "name": "baseline_tests",
+      "argv": [
+        "C:\\Program Files\\nodejs\\node.EXE",
+        "--test",
+        "C:\\Users\\CYZ20\\Documents\\单细胞测序\\scripts\\llm_supervisor\\migrations\\gpt6_astra_reviewer_v2\\baseline\\scripts\\llm_supervisor\\supervisor.test.mjs"
+      ],
+      "expected_exit": 0,
+      "exit_code": 0,
+      "passed": true
+    },
+    {
+      "name": "candidate_tests",
+      "argv": [
+        "C:\\Program Files\\nodejs\\node.EXE",
+        "--test",
+        "C:\\Users\\CYZ20\\Documents\\单细胞测序\\scripts\\llm_supervisor\\migrations\\gpt6_astra_reviewer_v2\\candidate\\scripts\\llm_supervisor\\supervisor.test.mjs"
+      ],
+      "expected_exit": 0,
+      "exit_code": 0,
+      "passed": true
+    },
+    {
+      "name": "acceptance_oracle_tests",
+      "argv": [
+        "C:\\Program Files\\nodejs\\node.EXE",
+        "--test",
+        "C:\\Users\\CYZ20\\Documents\\单细胞测序\\scripts\\llm_supervisor\\migrations\\gpt6_astra_reviewer_v2\\acceptance_oracle.test.mjs"
+      ],
+      "expected_exit": 0,
+      "exit_code": 0,
+      "passed": true
+    },
+    {
+      "name": "real_sdk_initialization",
+      "argv": [
+        "C:\\Program Files\\nodejs\\node.EXE",
+        "C:\\Users\\CYZ20\\Documents\\单细胞测序\\scripts\\llm_supervisor\\migrations\\gpt6_astra_reviewer_v2\\real_sdk_init_check.mjs"
+      ],
+      "expected_exit": 0,
+      "exit_code": 0,
+      "passed": true
+    },
+    {
+      "name": "syntax_supervisor.mjs",
+      "argv": [
+        "C:\\Program Files\\nodejs\\node.EXE",
+        "--check",
+        "C:\\Users\\CYZ20\\Documents\\单细胞测序\\scripts\\llm_supervisor\\migrations\\gpt6_astra_reviewer_v2\\candidate\\scripts\\llm_supervisor\\supervisor.mjs"
+      ],
+      "expected_exit": 0,
+      "exit_code": 0,
+      "passed": true
+    },
+    {
+      "name": "syntax_reviewer-runtime.mjs",
+      "argv": [
+        "C:\\Program Files\\nodejs\\node.EXE",
+        "--check",
+        "C:\\Users\\CYZ20\\Documents\\单细胞测序\\scripts\\llm_supervisor\\migrations\\gpt6_astra_reviewer_v2\\candidate\\scripts\\llm_supervisor\\reviewer-runtime.mjs"
+      ],
+      "expected_exit": 0,
+      "exit_code": 0,
+      "passed": true
+    },
+    {
+      "name": "baseline_patch_check",
+      "argv": [
+        "git",
+        "apply",
+        "--check",
+        "--directory=scripts/llm_supervisor/migrations/gpt6_astra_reviewer_v2/patch_check_baseline",
+        "C:\\Users\\CYZ20\\Documents\\单细胞测序\\scripts\\llm_supervisor\\migrations\\gpt6_astra_reviewer_v2\\candidate_v2.patch"
+      ],
+      "expected_exit": 0,
+      "exit_code": 0,
+      "passed": true
+    },
+    {
+      "name": "baseline_patch_rebuild",
+      "argv": [
+        "git",
+        "apply",
+        "--directory=scripts/llm_supervisor/migrations/gpt6_astra_reviewer_v2/patch_check_baseline",
+        "C:\\Users\\CYZ20\\Documents\\单细胞测序\\scripts\\llm_supervisor\\migrations\\gpt6_astra_reviewer_v2\\candidate_v2.patch"
+      ],
+      "expected_exit": 0,
+      "exit_code": 0,
+      "passed": true
+    },
+    {
+      "name": "v1_patch_check",
+      "argv": [
+        "git",
+        "apply",
+        "--check",
+        "--directory=scripts/llm_supervisor/migrations/gpt6_astra_reviewer_v2/patch_check_v1",
+        "C:\\Users\\CYZ20\\Documents\\单细胞测序\\scripts\\llm_supervisor\\migrations\\gpt6_astra_reviewer_v2\\v1_to_v2.patch"
+      ],
+      "expected_exit": 0,
+      "exit_code": 0,
+      "passed": true
+    },
+    {
+      "name": "v1_patch_rebuild",
+      "argv": [
+        "git",
+        "apply",
+        "--directory=scripts/llm_supervisor/migrations/gpt6_astra_reviewer_v2/patch_check_v1",
+        "C:\\Users\\CYZ20\\Documents\\单细胞测序\\scripts\\llm_supervisor\\migrations\\gpt6_astra_reviewer_v2\\v1_to_v2.patch"
+      ],
+      "expected_exit": 0,
+      "exit_code": 0,
+      "passed": true
+    }
+  ],
+  "patch_reconstruction": [
+    {
+      "base": "baseline",
+      "file": "README.md",
+      "text_equal": true
+    },
+    {
+      "base": "baseline",
+      "file": "supervisor.mjs",
+      "text_equal": true
+    },
+    {
+      "base": "baseline",
+      "file": "supervisor.test.mjs",
+      "text_equal": true
+    },
+    {
+      "base": "baseline",
+      "file": "reviewer-runtime.mjs",
+      "text_equal": true
+    },
+    {
+      "base": "v1",
+      "file": "README.md",
+      "text_equal": true
+    },
+    {
+      "base": "v1",
+      "file": "supervisor.mjs",
+      "text_equal": true
+    },
+    {
+      "base": "v1",
+      "file": "supervisor.test.mjs",
+      "text_equal": true
+    },
+    {
+      "base": "v1",
+      "file": "reviewer-runtime.mjs",
+      "text_equal": true
+    }
+  ],
+  "source_control_sdk_checked": 13,
+  "source_control_sdk_drift": [
+    "STATUS.md"
+  ],
+  "v1_items_checked": 49,
+  "v1_drift": [],
+  "requested_model": "gpt-6-astra",
+  "requested_reasoning_effort": "xhigh",
+  "candidate_compatible_with_astra": "OFFLINE_INITIALIZATION_ONLY",
+  "actual_astra_invocation_verified": false,
+  "observed_model": null,
+  "model_behavior_evaluation": "NOT_RUN",
+  "runtime_sandbox_and_mcp_enforcement": "UNVERIFIED",
+  "live_model_calls": 0,
+  "science_runs": 0,
+  "server_connections": 0,
+  "rds_reads": 0,
+  "production_entry_adopted": false,
+  "existing_executor_modified": false
+}

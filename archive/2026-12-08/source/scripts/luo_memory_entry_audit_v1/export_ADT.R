@@ -1,0 +1,28 @@
+args<-commandArgs(TRUE);root<-args[1];cache<-args[2]
+.libPaths(c('/home/data/t130627/R_libs',.libPaths()))
+suppressPackageStartupMessages({library(Matrix);library(jsonlite);library(digest)})
+stopifnot(fromJSON(file.path(root,'preflight.json'))$status=='PREFLIGHT_PASS')
+before<-digest(file=cache,algo='sha256');o<-readRDS(cache)
+stopifnot(is.list(o),all(c('assays','metadata','source_sha256')%in%names(o)))
+stopifnot(o$source_sha256=='f7803eb404cbed5eb8941a06d068da58f084a104db80a17e6ec3e8df2465ff89')
+counts<-o$assays$ADT$counts;dat<-o$assays$ADT$data
+stopifnot(nrow(counts)==279,ncol(counts)==150339,identical(colnames(counts),colnames(dat)))
+req<-read.csv(file.path(root,'requested.csv'),check.names=FALSE);panel<-read.csv(file.path(root,'panel_presence.csv'))
+stopifnot(!anyDuplicated(req$barcode),!anyDuplicated(req$source_cell_key),nrow(req)==41401)
+ix<-match(req$source_cell_key,colnames(counts));stopifnot(!anyNA(ix))
+mi<-match(req$source_cell_key,o$metadata$source_cell_key);stopifnot(!anyNA(mi),all(req$sample_batch==paste0('GSE314596_',o$metadata$sampleID[mi])))
+features<-c('CD3D.1','CD4.1','CD8A.1','CD8B.1','CCR7.1','SELL.1','IL7R.1','CD45RA')
+avail<-data.frame(feature=features,present=features%in%rownames(counts));write.csv(avail,file.path(root,'marker_availability.csv'),row.names=FALSE)
+features<-features[features%in%rownames(counts)]
+denom_features<-panel$feature[panel$in_CLR_denominator];stopifnot(length(denom_features)==270,all(denom_features%in%rownames(counts)))
+denom<-exp(Matrix::colSums(log1p(counts[denom_features,ix,drop=FALSE]))/270)
+denom_original<-exp(Matrix::colSums(log1p(counts[,ix,drop=FALSE]))/279)
+cc<-as.matrix(counts[features,ix,drop=FALSE]);z<-log1p(sweep(cc,2,denom,'/'))
+original<-log1p(sweep(cc,2,denom_original,'/'));err<-max(abs(original-as.matrix(dat[features,ix,drop=FALSE])))
+stopifnot(err<1e-10,all(is.finite(z)),all(cc>=0))
+out<-req;out$author_cell_type<-o$metadata$cell.type[mi];out$ADT_UMI<-Matrix::colSums(counts[,ix,drop=FALSE])
+for(g in features){out[[paste0('counts_',g)]]<-cc[g,];out[[paste0('CLR_',g)]]<-z[g,]}
+con<-gzfile(file.path(root,'ADT_cells.csv.gz'),'wt');write.csv(out,con,row.names=FALSE);close(con)
+after<-digest(file=cache,algo='sha256');stopifnot(before==after)
+write_json(list(status='READ_ONLY_ADT_EXPORT_COMPLETE',n_cells=nrow(out),source_sha256=o$source_sha256,cache_sha256=before,cache_unchanged=before==after,source_data_CLR_reconstruction_max_error=err,normalization='one nonisotype CLR from raw ADT counts; 270 denominator features',present_markers=features,missing_markers=avail$feature[!avail$present],no_new_gates=TRUE),file.path(root,'receipt.json'),pretty=TRUE,auto_unbox=TRUE,digits=16)
+cat('ADT_EXPORT_COMPLETE\n')

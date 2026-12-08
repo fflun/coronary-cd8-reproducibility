@@ -1,0 +1,97 @@
+# AZ-AT3 wrapper around official Seurat and locked DoubletFinder package APIs.
+# No scientific core rewritten. See RUN_CONFIG.json and sources/*PROVENANCE.json.
+args<-commandArgs(trailingOnly=TRUE);setwd(args[1])
+library(Seurat);library(Matrix);library(DoubletFinder);library(jsonlite);library(ggplot2)
+RhpcBLASctl::blas_set_num_threads(1);RhpcBLASctl::omp_set_num_threads(1)
+future::plan("sequential")
+cfg<-read_json("RUN_CONFIG.json",simplifyVector=TRUE)
+set.seed(cfg$seed)
+write_receipt<-function(status,stage,extra=list()){
+ write_json(c(list(status=status,stage=stage,time=as.character(Sys.time())),extra),
+            "receipts/RNA_STAGE.json",auto_unbox=TRUE,pretty=TRUE)
+}
+process<-function(o){
+ o<-NormalizeData(o,scale.factor=10000,verbose=FALSE)
+ o<-FindVariableFeatures(o,selection.method="vst",nfeatures=2000,verbose=FALSE)
+ o<-ScaleData(o,verbose=FALSE)
+ o<-RunPCA(o,npcs=30,seed.use=222318,verbose=FALSE)
+ o<-FindNeighbors(o,dims=1:30,verbose=FALSE)
+ o<-FindClusters(o,resolution=.5,random.seed=222318,verbose=FALSE)
+ o
+}
+tryCatch({
+ stopifnot(read_json("preflight/RESULT.json")$status=="PASS",
+           read_json("receipts/EXTRACTION_COMPLETE.json")$status=="PASS")
+ stopifnot(!file.exists("objects/ALLCELL_SINGLET.rds"))
+ write_receipt("RUNNING","LOAD_QC")
+ x<-as(readMM(gzfile("inputs/AZ_AT3_counts.mtx.gz")),"dgCMatrix")
+ rownames(x)<-readLines("inputs/AZ_AT3_genes.tsv");colnames(x)<-readLines("inputs/AZ_AT3_barcodes.tsv")
+ md<-read.csv("tables/RNA_COUNT_QC_RECONCILIATION.csv",stringsAsFactors=FALSE,check.names=FALSE)
+ rownames(md)<-md$author_cell_key
+ stopifnot(identical(colnames(x),rownames(md)))
+ o<-CreateSeuratObject(x,meta.data=md,min.cells=0,min.features=0,project="AZ-AT3")
+ write.csv(data.frame(original_gene=rownames(x),seurat_gene=rownames(o)),
+           "tables/GENE_NAME_MAPPING.csv",row.names=FALSE)
+ stopifnot(all(o$nCount_RNA==md$computed_nCount),all(o$nFeature_RNA==md$computed_nFeature))
+ rm(x);gc()
+ o<-subset(o,cells=rownames(md)[md$computed_nFeature>800 & md$computed_nFeature<6000 & md$computed_percent_mt<10])
+ stopifnot(ncol(o)==read_json("receipts/EXTRACTION_COMPLETE.json")$qc_pass)
+ write_receipt("RUNNING","QC_PCA",list(qc_cells=ncol(o)))
+ o<-process(o)
+ write_receipt("RUNNING","DOUBLET_PARAM_SWEEP",list(qc_cells=ncol(o),workers=4))
+ sweep<-paramSweep(o,PCs=1:30,sct=FALSE,num.cores=4)
+ bc<-find.pK(summarizeSweep(sweep,GT=FALSE))
+ write.csv(bc,"tables/DOUBLET_PK_SWEEP.csv",row.names=FALSE)
+ saveRDS(sweep,"objects/DOUBLET_PARAM_SWEEP.rds")
+ valid<-bc[is.finite(bc$BCmetric),]
+ stopifnot(nrow(valid)>0)
+ valid$pK_numeric<-as.numeric(as.character(valid$pK))
+ valid<-valid[order(-valid$BCmetric,valid$pK_numeric),]
+ pk<-valid$pK_numeric[1];nexp<-round(ncol(o)*(.008*6030/1000))
+ hom<-modelHomotypic(o$seurat_clusters);nadj<-round(nexp*(1-hom))
+ write_receipt("RUNNING","DOUBLET_CLASSIFICATION",list(pK=pk,nExp=nexp,nExp_homotypic=nadj))
+ o<-doubletFinder(o,PCs=1:30,pN=.25,pK=pk,nExp=nexp,sct=FALSE)
+ c1<-grep("^DF.classifications",colnames(o[[]]),value=TRUE);stopifnot(length(c1)==1)
+ pann<-grep("^pANN",colnames(o[[]]),value=TRUE);stopifnot(length(pann)==1)
+ o$DF_primary<-o[[c1]][,1]
+ o$DF_pANN<-o[[pann]][,1]
+ o<-doubletFinder(o,PCs=1:30,pN=.25,pK=pk,nExp=nadj,reuse.pANN=pann,sct=FALSE)
+ c2<-setdiff(grep("^DF.classifications",colnames(o[[]]),value=TRUE),c1)
+ o$DF_homotypic<-if(length(c2)==1)o[[c2]][,1] else o$DF_primary
+ write.csv(o[[]],"tables/QC_PASS_DOUBLET_LABELS.csv")
+ saveRDS(o,"objects/QC_DOUBLET.rds")
+ write_json(list(pK=pk,pN=.25,assumed_doublet_rate=.008*6030/1000,
+                 nExp=nexp,homotypic_proportion=hom,nExp_adjusted=nadj,
+                 primary=as.list(table(o$DF_primary)),sensitivity=as.list(table(o$DF_homotypic))),
+            "receipts/DOUBLET_COMPLETE.json",auto_unbox=TRUE,pretty=TRUE)
+ qplot<-VlnPlot(o,features=c("nFeature_RNA","nCount_RNA","computed_percent_mt"),group.by="DF_primary",pt.size=0)
+ ggsave("figures/01_QC_doublet.png",qplot,width=11,height=4,dpi=200)
+ ggsave("figures/01_QC_doublet.pdf",qplot,width=11,height=4)
+ o<-subset(o,cells=colnames(o)[o$DF_primary=="Singlet"])
+ o<-process(o)
+ o<-RunUMAP(o,dims=1:30,seed.use=222318,verbose=FALSE)
+ saveRDS(o,"objects/ALLCELL_SINGLET.rds")
+ write.csv(o[[]],"tables/ALLCELL_METADATA.csv")
+ write.csv(Embeddings(o,"umap"),"tables/ALLCELL_UMAP.csv")
+ write_receipt("RUNNING","ALLCELL_MARKERS",list(singlets=ncol(o),clusters=length(levels(Idents(o)))))
+ markers<-FindAllMarkers(o,only.pos=TRUE,min.pct=.1,logfc.threshold=.25,test.use="wilcox",verbose=FALSE)
+ write.csv(markers,"tables/ALLCELL_MARKERS.csv",row.names=FALSE)
+ top<-do.call(rbind,lapply(split(markers,markers$cluster),function(d)head(d[order(-d$avg_log2FC),],30)))
+ write.csv(top,"tables/ALLCELL_TOP30.csv",row.names=FALSE)
+ panel<-c("CD3D","CD3E","TRAC","CD247","CD8A","CD8B","CD4","IL7R","LTB","TCF7","CCR7",
+          "KLRD1","NKG7","GNLY","FCGR3A","FCER1G","TYROBP","LST1","LYZ","CTSS",
+          "MS4A1","CD79A","CD74","JCHAIN","MZB1","TPSAB1","KIT",
+          "PECAM1","VWF","KDR","EMCN","ACTA2","MYH11","TAGLN","CNN1","COL1A1","DCN","LUM",
+          "MKI67","TOP2A","PPBP","PF4","HBB")
+ panel<-intersect(panel,rownames(o));d<-DotPlot(o,features=panel)$data
+ write.csv(d,"tables/ALLCELL_PANEL.csv",row.names=FALSE)
+ p<-DimPlot(o,label=TRUE,repel=TRUE)+ggtitle("AZ-AT3 RNA QC + DoubletFinder primary singlets")
+ ggsave("figures/02_ALLCELL_clusters.png",p,width=8,height=6,dpi=220)
+ ggsave("figures/02_ALLCELL_clusters.pdf",p,width=8,height=6)
+ p<-DotPlot(o,features=panel)+RotatedAxis()+ggtitle("Multi-marker annotation evidence; cluster average and detected fraction")
+ ggsave("figures/03_ALLCELL_markers.png",p,width=15,height=6,dpi=220)
+ ggsave("figures/03_ALLCELL_markers.pdf",p,width=15,height=6)
+ writeLines(capture.output(sessionInfo()),"reports/RNA_SESSIONINFO.txt")
+ write_receipt("PASS","ALLCELL_REVIEW_READY",list(qc_cells=nrow(read.csv("tables/QC_PASS_DOUBLET_LABELS.csv")),
+                 singlets=ncol(o),clusters=as.list(table(Idents(o))),markers=nrow(markers)))
+},error=function(e){write_receipt("FAILED","RNA",list(error=conditionMessage(e)));stop(e)})

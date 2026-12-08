@@ -1,0 +1,43 @@
+{
+  "task": "HUMAN-GSE314596-CLINICAL-REGRESSION-01",
+  "frozen_at": "2026-10-17T08:10:51.501171+00:00",
+  "metrics": [
+    "A_pct",
+    "B_pct",
+    "D_memory_progenitor_associated",
+    "D_cytotoxic",
+    "D_exhaustion_associated",
+    "D_MYC",
+    "D_central_memory",
+    "D_Tpex"
+  ],
+  "families": [
+    "disease21_age_sex",
+    "disease21_age_sex_etiology",
+    "all26_age_sex_diagnosis"
+  ],
+  "models": 24,
+  "EF": "percent, no log transform",
+  "reference_sex": "M",
+  "reference_diagnosis": "NICM",
+  "intercept": true,
+  "weights": "none; equal donors",
+  "method": "R stats::lm OLS; classical homoskedastic standard errors; two-sided Student t coefficient tests; confint.lm 95% t CI",
+  "increments": {
+    "A_pct": 5,
+    "B_pct": 5,
+    "all_six_programs": 0.01
+  },
+  "BH": "8 cell_metric P values separately per tier; no covariate P in family",
+  "diagnostic_flags": {
+    "leverage": "2p/n",
+    "cook": "4/n",
+    "studentized": "abs>3",
+    "action": "record only; retain every donor"
+  },
+  "heteroscedasticity": "residual and scale-location plots; no additional auxiliary regression or method switch",
+  "method_source": "Tpex2025 Extended Data Fig8g methodology reimplemented in R; original SPSS syntax not located",
+  "no_extra_models": true,
+  "no_outcome_based_selection": true,
+  "resource": "local 1 process, 1 internal thread; small tabular inputs"
+}

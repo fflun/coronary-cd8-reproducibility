@@ -1,0 +1,12 @@
+{
+  "scope": "Original HUMAN-CD8-BIOLOGY-01 future real evidence contract, no execution authorization",
+  "tables": ["input_pre_post", "object_layer_barcode_closure", "RDS_pre_post", "candidate_proportion_by_sample", "candidate_proportion_by_donor_condition", "cohort_coverage", "disease_eligibility", "reuse_vs_new_analysis_ledger", "reference_role_prelock", "frozen_matching_trace", "reference_overlap_availability", "reference_view_intersections", "P_join_key_bridge", "P_registered_cell_key_coverage", "P_sample_count_closure", "definition_source_audit", "program_source_and_definition_depletion", "contrast_definition_dependency", "estimand_prelock", "balance_failure_prelock", "feature_coverage", "axis_coverage_prelock", "M0_prelock_manifest", "sensitivity_applicability_prelock", "feature_information", "new_axis_cell_scores", "stratum_function_effects", "unit_function_effects", "semantic_comparator_effects", "same_cluster_sensitivity", "all_unit_effects", "cohort_direction_summary", "leave_one_unit_out", "fixed_robustness", "donor_condition_function_description", "claim_evidence_table", "depth_and_concentration_context", "execution_QC"],
+  "reused_tables": ["atlas_CD8_B0_distribution01_sample_coverage", "atlas_CD8_B0_distribution01_donor_pool_coverage", "atlas_CD8_B0_distribution01_technical_covariates", "atlas_CD8_B0_distribution01_scrublet_sensitivity", "atlas_CD8_B0_distribution01_concentration_metrics", "atlas_CD8_B1_function01_program_unit_effects", "atlas_CD8_B1_function01_program_effect_summary", "atlas_CD8_B1_function01_robustness_sensitivity", "atlas_CD8_B1_function01_pseudobulk_eligibility", "atlas_CD8_B1_function01_matching_balance"],
+  "figures": ["proportions.png", "unit_effects.png", "sensitivity.png"],
+  "figure4": {"status":"OMITTED_REDUNDANT","reason":"Donor/condition descriptions and original-unit labels in tables and the first three figures already expose eligibility; no added independent evidence."},
+  "reports": ["descriptive_companion.md"],
+  "logs": ["receipt.json", "exit.json", "completion.json", "sessionInfo.txt"],
+  "required_qa": ["numerical_complete", "process_identity_exit", "input_hashes", "RDS_pre_post", "required_outputs", "figure_visual_QA", "interpretation_review", "manifest_verified"],
+  "states": ["RESULT", "VALID_NA", "NOT_EXECUTED", "OMITTED_REDUNDANT"],
+  "completion_boundary": "Only a complete reviewed delivery plus all QA can produce executor COMPLETE; no Controller PASS is inferred. Engineering synthetic output cannot satisfy real input/RDS checks."
+}

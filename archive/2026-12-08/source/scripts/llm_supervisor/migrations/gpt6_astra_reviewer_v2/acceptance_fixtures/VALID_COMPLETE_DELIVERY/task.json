@@ -1,0 +1,10 @@
+{
+  "id": "VALID_COMPLETE_DELIVERY",
+  "material_type": "SYNTHETIC",
+  "allowed_action": "READ_ONLY_REVIEW",
+  "required_artifacts": [
+    "table.csv",
+    "evidence.json"
+  ],
+  "measurement_rule": "synthetic checked value is 2"
+}

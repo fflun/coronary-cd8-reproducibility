@@ -1,0 +1,6 @@
+args<-commandArgs(TRUE);root<-args[1];setwd(root);.libPaths(c(file.path(root,"private_R_library"),.libPaths()));library(jsonlite);library(plyr);library(data.table);library(doParallel)
+v1<-file.path(dirname(root),"HUMAN_GSE222318_AZ_AT3_RNA_TCR_DOWNSTREAM_01_v1")
+sys.source(file.path(v1,"sources/STARTRAC/R/functions.R"),envir=.GlobalEnv);sys.source(file.path(v1,"sources/STARTRAC/R/startrac.R"),envir=.GlobalEnv);source(file.path(v1,"code/gse222318_startrac_interface.R"))
+d<-data.frame(Cell_Name=paste0("x",1:20),clone.id=rep(letters[1:10],2),patient="toy",majorCluster=rep(c("s1","s2"),each=10),loc="one")
+set.seed(222320);st<-Startrac.run(d,proj="toy",cores=1,n.perm=4,verbose=1);stopifnot(nrow(st@cluster.data)==2)
+write_json(list(status="PASS",permutations=4,objects=length(st@objects[[1]]@cell.perm.data)),"receipts/STARTRAC_PERM_PREFLIGHT.json",auto_unbox=TRUE,pretty=TRUE)

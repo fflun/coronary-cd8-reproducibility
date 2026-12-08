@@ -1,0 +1,101 @@
+{
+  "task": "AZ_AT3_IDENTITY_STATE_TCR_02_v1",
+  "seed": 222320,
+  "query": "T_SUBSET_ANNOTATED.rds:2190 existing T/NK review cells; no reclustering",
+  "reference": "celldex MonacoImmuneData default pinned 2024-02-26",
+  "SingleR": {
+    "main_and_fine": true,
+    "genes": "de",
+    "de.method": "classic",
+    "quantile": 0.8,
+    "fine.tune": true,
+    "prune": true,
+    "BPPARAM": "SerialParam"
+  },
+  "strict": "main pruned CD8+ T cells AND fine pruned one of four CD8 types AND >=2 of CD3D/CD3E/TRAC detected AND >=2 of CD8A/CD8B/RUNX3 detected AND no CD4 multi-marker or gamma-delta conflict",
+  "broad": "raw main label CD8+ T cells AND raw fine one of four CD8 types AND >=2 T markers; identity confidence and conflicts retained",
+  "conflicts": {
+    "CD4": "CD4 detected AND >=1 of CD40LG/ZBTB7B",
+    "gamma_delta": "TRDC detected AND >=1 of TRGC1/TRGC2"
+  },
+  "scores": {
+    "method": "Seurat AddModuleScore",
+    "nbin": 24,
+    "ctrl": 100,
+    "seed": 222320,
+    "coverage_min_fraction": 0.8,
+    "programs": {
+      "naive_memory": [
+        "TCF7",
+        "LEF1",
+        "CCR7",
+        "SELL",
+        "IL7R",
+        "CD27",
+        "CD28",
+        "BCL2"
+      ],
+      "activation": [
+        "CD69",
+        "IL2RA",
+        "TNFRSF9",
+        "TNF",
+        "FOS",
+        "JUN",
+        "CISH"
+      ],
+      "cytotoxicity": [
+        "CCL5",
+        "NKG7",
+        "PRF1",
+        "GZMB",
+        "GZMH",
+        "GNLY",
+        "CTSW"
+      ],
+      "checkpoint": [
+        "PDCD1",
+        "TOX",
+        "TIGIT",
+        "LAG3",
+        "HAVCR2",
+        "ENTPD1",
+        "CXCL13"
+      ],
+      "cycling": [
+        "MKI67",
+        "TOP2A",
+        "STMN1",
+        "TYMS"
+      ],
+      "heat_shock": [
+        "HSPA1A",
+        "HSPA1B",
+        "HSP90AA1",
+        "DNAJB1",
+        "HSPH1"
+      ]
+    }
+  },
+  "stemlike_candidate": "strict identity AND TCF7 detected AND >=3 naive_memory genes detected AND >=2 checkpoint genes detected AND naive_memory score>0 AND checkpoint score>0; operational candidate only, not Tpex identification",
+  "stop_group": {
+    "RNA_min": 30,
+    "paired_min": 20,
+    "reason": "predefined pragmatic descriptive minimum; no biological validated threshold"
+  },
+  "clone": "reuse exact V1 main paired chain rules; recompute sizes within each set",
+  "STARTRAC": {
+    "commit": "97ca76952cbb9fb241db89f48a49c9c43f37feb9",
+    "n.perm": 200,
+    "cores": 1,
+    "normEntropy": false,
+    "patient": "AZ-AT3"
+  },
+  "sampling": {
+    "equal_cells_per_eligible_state": true,
+    "replicates": 100,
+    "seed": 222320
+  },
+  "state_groups": "original C0-C3 among original pool; reference four CD8 labels for all new CD8; keep analyses separate",
+  "scope": "one donor, descriptive conditional permutation; no donor-level significance, antigen, differentiation direction or migration claim"
+}

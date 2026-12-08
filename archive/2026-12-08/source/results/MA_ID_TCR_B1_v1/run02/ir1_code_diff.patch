@@ -1,0 +1,43 @@
+--- C:\Users\CYZ20\Documents\单细胞测序\scripts\governance\MA_ID_TCR_B1_executor_v1.py
++++ C:\Users\CYZ20\Documents\单细胞测序\scripts\governance\MA_ID_TCR_B1_executor_ir1_v1.py
+@@ -6,7 +6,7 @@
+ from collections import Counter, defaultdict
+ from datetime import datetime, timezone
+ ROOT=Path(__file__).resolve().parents[2]
+-RUN=ROOT/'results/MA_ID_TCR_B1_v1/run01'
++RUN=ROOT/'results/MA_ID_TCR_B1_v1/run02'
+ OLD=ROOT/'results/MA_ID_TCR_INPUT_01_v1/run01'
+ ALLOW='barcode contig_id is_cell high_confidence productive full_length chain v_gene j_gene c_gene raw_clonotype_id raw_consensus_id'.split()
+ FLAGS='is_cell high_confidence productive full_length'.split()
+@@ -82,11 +82,13 @@
+ 
+ def main():
+     RUN.mkdir(parents=True,exist_ok=False)
+-    log('AUTHORIZED by current user: 授权执行 MA-ID-TCR-B1，严格按冻结任务书完成后停止，不扩大来源或升级Tpex身份。 Local serial CPU<=2 memory budget2GB; no server/network; no duplicate Python/Rscript seen in preflight.')
++    log('IR1 current user: 执行 MA-ID-TCR-B1-IR1，按冻结附录恢复原B1，完成后停止。 Parent authorization:  授权执行 MA-ID-TCR-B1，严格按冻结任务书完成后停止，不扩大来源或升级Tpex身份。 Local serial CPU<=2 memory budget2GB; no server/network; no duplicate Python/Rscript seen in preflight.')
+     freeze=json.loads((ROOT/'results/tables/MA-ID-TCR-B1_task_freeze_v1.json').read_text(encoding='utf-8-sig'))
+     manifest=json.loads((ROOT/'results/tables/MA-ID-TCR-B1_input_manifest_v1.json').read_text(encoding='utf-8-sig'))
+     inputs=manifest['inputs']+[freeze[k] for k in ['taskbook','input_manifest','design_checks','freeze_script']]
+     fp=ROOT/'results/tables/MA-ID-TCR-B1_task_freeze_v1.json';inputs.append(dict(path=str(fp.relative_to(ROOT)),bytes=fp.stat().st_size,sha256=sha(fp)))
++    from MA_ID_TCR_B1_ir1_checks_v1 import extend_inputs, key_gate
++    inputs=extend_inputs(inputs, ROOT, RUN, ck, sha)
+     pre=[]
+     for r in inputs:
+         p=ROOT/r['path'];h=sha(p);s=p.stat().st_size
+@@ -120,6 +122,7 @@
+     for r in schema:fields[r['archive_member']].add(r['field_name'])
+     contigs=[];access=[]
+     payload=ROOT/'data/raw/MA_ID_TCR_INPUT_01/figshare_21900735_v2/contig_annotations.zip'
++    key_gate(ROOT,RUN,payload,members,targets,fields,ck,write,sha,log)
+     with zipfile.ZipFile(payload) as z:
+         for member in sorted(members):
+             with z.open(member) as f:
+@@ -127,7 +130,7 @@
+                 ck('schema unchanged '+member,set(norm)==fields[member] and len(norm)==len(set(norm)))
+                 ck('allowed fields present '+member,set(ALLOW)<=set(norm) and 'cdr3' not in norm and 'cdr3_nt' not in norm)
+                 ix={k:norm.index(k) for k in ALLOW};retained=0
+-                for n,row in enumerate(rr,1):
++                for n,row in enumerate(rr,2):
+                     if (member,n) not in targets:continue
+                     t=targets[(member,n)]
+                     ck('source key '+member+':'+str(n),row[ix['barcode']]==t['source_barcode'] and row[ix['contig_id']]==t['contig_id'])

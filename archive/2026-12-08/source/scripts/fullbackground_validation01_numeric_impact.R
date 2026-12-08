@@ -1,0 +1,12 @@
+Sys.setlocale('LC_CTYPE','English_United States.utf8');root<-normalizePath(commandArgs(TRUE)[1])
+.libPaths(c(file.path(dirname(root),'HUMAN_CD8_MYC_VALIDATION_01_v1/R-library'),'C:/Users/CYZ20/AppData/Local/R/win-library/4.6',.libPaths()));library(jsonlite)
+a<-readRDS(file.path(root,'GSE314596_local_numeric_difference/FULL_MODEL.rds'))
+b<-readRDS(file.path(root,'GSE314596/FULL_MODEL.rds'))
+stopifnot(identical(a$y$counts,b$y$counts),identical(a$mask,b$mask),identical(a$design,b$design),isTRUE(all.equal(a$y$samples$norm.factors,b$y$samples$norm.factors,tolerance=1e-12)))
+x<-a$test$table;y<-b$test$table;stopifnot(identical(rownames(x),rownames(y)))
+ix<-!rownames(x)%in%a$definition_ids;x<-x[ix,];y<-y[ix,]
+q1<-p.adjust(x$PValue,'BH');q2<-p.adjust(y$PValue,'BH')
+stats<-do.call(rbind,lapply(c('logFC','logCPM','F','PValue'),function(k)data.frame(statistic=k,max_abs=max(abs(x[[k]]-y[[k]])),max_scaled=max(abs(x[[k]]-y[[k]])/pmax(1,abs(y[[k]]))),max_relative_excluding_abs_lt1e_12=max(abs(x[[k]]-y[[k]])/pmax(1e-12,abs(y[[k]]))))))
+write.csv(stats,file.path(root,'receipts/P16_PLATFORM_ERROR_SCALES.csv'),row.names=FALSE)
+z<-list(status='ORIGINAL_ENVIRONMENT_REPRODUCED_OLD_TABLE',data_model_same=TRUE,counts_identical=TRUE,design_identical=TRUE,filter_mask_identical=TRUE,TMM_same=TRUE,nondefinition_genes=nrow(x),rank_order_identical=identical(order(-x$logFC,rownames(x),method='radix'),order(-y$logFC,rownames(y),method='radix')),logFC_spearman=cor(x$logFC,y$logFC,method='spearman'),logFC_sign_changes=sum(sign(x$logFC)!=sign(y$logFC)),raw_P_005_crossings=sum((x$PValue<.05)!=(y$PValue<.05)),BH_q_005_crossings=sum((q1<.05)!=(q2<.05)),max_q_abs_difference=max(abs(q1-q2)),windows_dispersion=a$fit$dispersion,original_environment_dispersion=b$fit$dispersion,old_dispersion=0.013070898288782369,acceptance_tolerance='abs(new-old)<=1e-8*max(1,abs(old)); original rule unchanged',interpretation='Platform/runtime-associated numerical difference localized to fitted common dispersion and downstream solver. Not a scientific exclusion criterion. No sign/rank/threshold changes if corresponding counts are zero. Accepted model is original-environment one; no tolerance relaxation; both retained.',exact_low_level_math_cause='NOT_ISOLATED; Windows R4.6.1 versus Linux R4.5.3/OpenBLAS environment bundle differs',DE_fits_total_this_task=3,P8_fits=1,P16_fits=2)
+write_json(z,file.path(root,'receipts/P16_PLATFORM_IMPACT.json'),pretty=TRUE,auto_unbox=TRUE,digits=16);cat(toJSON(z,auto_unbox=TRUE,digits=16))

@@ -1,0 +1,194 @@
+{
+  "changed_paths": [
+    "STATUS.md"
+  ],
+  "status_old_bytes_preserved": true,
+  "classification": "OBSERVED_STATUS_ADMINISTRATIVE_ADDITION_OUTSIDE_REVIEWER_BRANCH",
+  "basis": "Byte-line diff contains only insertions; reviewer source, SDK and v1 evidence unchanged. No scientific interpretation or Controller authorship independently audited.",
+  "handling": "Do not rewrite baseline, root STATUS, Executor or scientific artifacts; preserve original OFFLINE_REVIEW_REQUIRED receipt. Isolated synthetic reviewer smoke does not depend on this Human status.",
+  "smoke_impact": "No blocker for isolated synthetic reviewer-only smoke; not a blanket waiver for production adoption",
+  "details": [
+    {
+      "path": "scripts/llm_supervisor/supervisor.mjs",
+      "before": {
+        "path": "scripts/llm_supervisor/supervisor.mjs",
+        "bytes": 11967,
+        "sha256": "d381cc0f85a904a62265c6522a6e874702d6e85d3fadcbcbf7038f032743d764"
+      },
+      "after": {
+        "path": "scripts/llm_supervisor/supervisor.mjs",
+        "bytes": 11967,
+        "sha256": "d381cc0f85a904a62265c6522a6e874702d6e85d3fadcbcbf7038f032743d764"
+      },
+      "unchanged": true
+    },
+    {
+      "path": "scripts/llm_supervisor/supervisor.test.mjs",
+      "before": {
+        "path": "scripts/llm_supervisor/supervisor.test.mjs",
+        "bytes": 1033,
+        "sha256": "58f71c2d68a78e64f3e3e07e53d52c54e36791565b1a19690c121baf3d430447"
+      },
+      "after": {
+        "path": "scripts/llm_supervisor/supervisor.test.mjs",
+        "bytes": 1033,
+        "sha256": "58f71c2d68a78e64f3e3e07e53d52c54e36791565b1a19690c121baf3d430447"
+      },
+      "unchanged": true
+    },
+    {
+      "path": "scripts/llm_supervisor/README.md",
+      "before": {
+        "path": "scripts/llm_supervisor/README.md",
+        "bytes": 2398,
+        "sha256": "71e26640b4f2cbb6fa0cc2c9b5312748b4551e8966257c8d0fd2652125525cf5"
+      },
+      "after": {
+        "path": "scripts/llm_supervisor/README.md",
+        "bytes": 2398,
+        "sha256": "71e26640b4f2cbb6fa0cc2c9b5312748b4551e8966257c8d0fd2652125525cf5"
+      },
+      "unchanged": true
+    },
+    {
+      "path": "scripts/llm_supervisor/package.json",
+      "before": {
+        "path": "scripts/llm_supervisor/package.json",
+        "bytes": 306,
+        "sha256": "019854e064fd9fdb26ad35c38878a8759bd7575e653808b444d1ef1c8aed4052"
+      },
+      "after": {
+        "path": "scripts/llm_supervisor/package.json",
+        "bytes": 306,
+        "sha256": "019854e064fd9fdb26ad35c38878a8759bd7575e653808b444d1ef1c8aed4052"
+      },
+      "unchanged": true
+    },
+    {
+      "path": "AGENTS.md",
+      "before": {
+        "path": "AGENTS.md",
+        "bytes": 6368,
+        "sha256": "3426330bb3d8a24d99bbdc0ebde93bb2d6c72c6ad4e85448d7a97c6d2577f62b"
+      },
+      "after": {
+        "path": "AGENTS.md",
+        "bytes": 6368,
+        "sha256": "3426330bb3d8a24d99bbdc0ebde93bb2d6c72c6ad4e85448d7a97c6d2577f62b"
+      },
+      "unchanged": true
+    },
+    {
+      "path": "STATUS.md",
+      "before": {
+        "path": "STATUS.md",
+        "bytes": 230406,
+        "sha256": "0a71a2c1f454df451ef4a240b67ff671197b8f2bb0229e423b0e895dbdb1bd0a"
+      },
+      "after": {
+        "path": "STATUS.md",
+        "bytes": 231920,
+        "sha256": "fdd7a4de6279b1c026a93c1385bbb3a2f75d7bda17cce5afeaf548f4db0cc6a9"
+      },
+      "unchanged": false
+    },
+    {
+      "path": "README.md",
+      "before": {
+        "path": "README.md",
+        "bytes": 1832,
+        "sha256": "eee65a37c0b1f154b3ccb7b95579be5f0f68578260dd51039e1db50eda2804f4"
+      },
+      "after": {
+        "path": "README.md",
+        "bytes": 1832,
+        "sha256": "eee65a37c0b1f154b3ccb7b95579be5f0f68578260dd51039e1db50eda2804f4"
+      },
+      "unchanged": true
+    },
+    {
+      "path": "PROJECT_CONTEXT.md",
+      "before": {
+        "path": "PROJECT_CONTEXT.md",
+        "bytes": 6410,
+        "sha256": "395d78c3e4407af6b540e59973e266f6128809d02ed80ca96e67daa80a86dd76"
+      },
+      "after": {
+        "path": "PROJECT_CONTEXT.md",
+        "bytes": 6410,
+        "sha256": "395d78c3e4407af6b540e59973e266f6128809d02ed80ca96e67daa80a86dd76"
+      },
+      "unchanged": true
+    },
+    {
+      "path": "reports/tasks/HUMAN-CD8-REFERENCE-MAP-01_executor_task_v1.md",
+      "before": {
+        "path": "reports/tasks/HUMAN-CD8-REFERENCE-MAP-01_executor_task_v1.md",
+        "bytes": 18136,
+        "sha256": "0c26c125c1fd9e208b6a49abc8ef784d83c5392f2a65688d11c484c80d278cf1"
+      },
+      "after": {
+        "path": "reports/tasks/HUMAN-CD8-REFERENCE-MAP-01_executor_task_v1.md",
+        "bytes": 18136,
+        "sha256": "0c26c125c1fd9e208b6a49abc8ef784d83c5392f2a65688d11c484c80d278cf1"
+      },
+      "unchanged": true
+    },
+    {
+      "path": "reports/tasks/HUMAN-CD8-REFERENCE-MAP-01-ENV-IR2_executor_addendum_v1.md",
+      "before": {
+        "path": "reports/tasks/HUMAN-CD8-REFERENCE-MAP-01-ENV-IR2_executor_addendum_v1.md",
+        "bytes": 7913,
+        "sha256": "7fbea004bb093b201c9cf37de37f3dc84e19151f0625e7061b51c5c7b6e9ab1b"
+      },
+      "after": {
+        "path": "reports/tasks/HUMAN-CD8-REFERENCE-MAP-01-ENV-IR2_executor_addendum_v1.md",
+        "bytes": 7913,
+        "sha256": "7fbea004bb093b201c9cf37de37f3dc84e19151f0625e7061b51c5c7b6e9ab1b"
+      },
+      "unchanged": true
+    },
+    {
+      "path": "scripts/llm_supervisor/node_modules/@openai/codex-sdk/package.json",
+      "before": {
+        "path": "scripts/llm_supervisor/node_modules/@openai/codex-sdk/package.json",
+        "bytes": 1955,
+        "sha256": "57c43de5a288e80cd30f0d7530429fff4312ab20f88fe1cc4e3371b9969cf6d0"
+      },
+      "after": {
+        "path": "scripts/llm_supervisor/node_modules/@openai/codex-sdk/package.json",
+        "bytes": 1955,
+        "sha256": "57c43de5a288e80cd30f0d7530429fff4312ab20f88fe1cc4e3371b9969cf6d0"
+      },
+      "unchanged": true
+    },
+    {
+      "path": "scripts/llm_supervisor/node_modules/@openai/codex-sdk/dist/index.d.ts",
+      "before": {
+        "path": "scripts/llm_supervisor/node_modules/@openai/codex-sdk/dist/index.d.ts",
+        "bytes": 10017,
+        "sha256": "645a9b5d5db25981ae0b451905c12ba43bf2d7ae2f176698b0e794187d83643d"
+      },
+      "after": {
+        "path": "scripts/llm_supervisor/node_modules/@openai/codex-sdk/dist/index.d.ts",
+        "bytes": 10017,
+        "sha256": "645a9b5d5db25981ae0b451905c12ba43bf2d7ae2f176698b0e794187d83643d"
+      },
+      "unchanged": true
+    },
+    {
+      "path": "scripts/llm_supervisor/node_modules/@openai/codex-sdk/dist/index.js",
+      "before": {
+        "path": "scripts/llm_supervisor/node_modules/@openai/codex-sdk/dist/index.js",
+        "bytes": 16641,
+        "sha256": "0970cdd99525e6675804b81a3dc7197a682cfeda140a929839bdbfd3b6f02434"
+      },
+      "after": {
+        "path": "scripts/llm_supervisor/node_modules/@openai/codex-sdk/dist/index.js",
+        "bytes": 16641,
+        "sha256": "0970cdd99525e6675804b81a3dc7197a682cfeda140a929839bdbfd3b6f02434"
+      },
+      "unchanged": true
+    }
+  ]
+}

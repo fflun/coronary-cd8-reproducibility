@@ -1,0 +1,46 @@
+{
+  "checked_at": "2026-09-11T08:50:39.260142+00:00",
+  "status": "V2_OFFLINE_PASS_WITH_DISCLOSED_STATUS_ADDITION",
+  "P1": "FIXED_OFFLINE_REAL_SDK_INITIALIZATION",
+  "P2": "POSITIVE_AND_NEGATIVE_ACCEPTANCE_ORACLE_VALIDATED_OFFLINE",
+  "baseline_tests": {
+    "passed": 4,
+    "total": 4
+  },
+  "candidate_tests": {
+    "passed": 19,
+    "total": 19
+  },
+  "acceptance_oracle_tests": {
+    "passed": 5,
+    "total": 5
+  },
+  "source_control_sdk_checked": 13,
+  "unchanged_count": 12,
+  "observed_drift": [
+    "STATUS.md"
+  ],
+  "v1_checked": 49,
+  "v1_drift": [],
+  "requested_model": "gpt-6-astra",
+  "requested_reasoning_effort": "xhigh",
+  "candidate_compatible_with_astra": "OFFLINE_SDK_INITIALIZATION_AND_CONFIG_ONLY",
+  "actual_astra_invocation_verified": false,
+  "observed_model": null,
+  "single_smoke_code_prerequisites_met": true,
+  "single_smoke_authorized_now": false,
+  "remaining_code_blockers": [],
+  "unverified": [
+    "actual model availability/identity",
+    "CLI inference compatibility",
+    "runtime sandbox/MCP enforcement",
+    "Astra semantic judgment"
+  ],
+  "next_stage_limits": "One separately authorized reviewer-only synthetic smoke after confirming isolation/config; no DeepSeek main entry, no scientific data, no retry or adoption.",
+  "production_entry_adopted": false,
+  "existing_executor_modified": false,
+  "live_model_calls": 0,
+  "server_connections": 0,
+  "rds_reads": 0,
+  "science_runs": 0
+}

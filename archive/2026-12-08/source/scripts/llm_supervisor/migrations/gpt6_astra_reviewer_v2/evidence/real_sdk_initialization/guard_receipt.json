@@ -1,0 +1,27 @@
+{
+  "status": "REAL_SDK_INITIALIZATION_PASS",
+  "sdk_version": "0.147.0",
+  "requested_model": "gpt-6-astra",
+  "requested_reasoning_effort": "xhigh",
+  "candidate_compatible_with_astra": "OFFLINE_INITIALIZATION_ONLY",
+  "actual_astra_invocation_verified": false,
+  "model_call_attempts": 0,
+  "selected_cli": "C:\\Users\\CYZ20\\Documents\\单细胞测序\\scripts\\llm_supervisor\\node_modules\\@openai\\.codex-win32-x64-OwfnHD1D\\vendor\\x86_64-pc-windows-msvc\\bin\\codex.exe",
+  "cli_version": "codex-cli 0.147.0",
+  "version_probes": [
+    {
+      "path": "C:\\Users\\CYZ20\\Documents\\单细胞测序\\scripts\\llm_supervisor\\node_modules\\@openai\\codex-win32-x64\\vendor\\x86_64-pc-windows-msvc\\bin\\codex.exe",
+      "args": [
+        "--version"
+      ]
+    },
+    {
+      "path": "C:\\Users\\CYZ20\\Documents\\单细胞测序\\scripts\\llm_supervisor\\node_modules\\@openai\\.codex-win32-x64-OwfnHD1D\\vendor\\x86_64-pc-windows-msvc\\bin\\codex.exe",
+      "args": [
+        "--version"
+      ]
+    }
+  ],
+  "sdk_thread_id": null,
+  "limits": "CLI inference, account access and runtime tool/sandbox enforcement remain UNVERIFIED"
+}

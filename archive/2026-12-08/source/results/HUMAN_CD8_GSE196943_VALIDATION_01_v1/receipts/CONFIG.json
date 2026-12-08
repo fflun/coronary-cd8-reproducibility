@@ -1,0 +1,16 @@
+{
+  "status": "INPUT_TRACE_ONLY_SCIENTIFIC_ENTRY_HOLD",
+  "identity": "unique exact count-vector SHA256 across all 20672 retained original genes; no positional/fuzzy joining",
+  "overlap": "16691 explicitly common genes, no absent-gene zero imputation",
+  "workers": 1,
+  "internal_threads": 1,
+  "memory_budget_GiB": null,
+  "memory_limit_enforced": false,
+  "reason_sequential": "Dependency-ordered forensic comparison; parallel object loads add memory without useful benefit",
+  "preserved": "original counts, RDS, labels, A/B definitions, thresholds, paired model, 25 exclusions, GSEA family",
+  "DE_starts": 0,
+  "GSEA_starts": 0,
+  "new_QC_starts": 0,
+  "new_clustering_starts": 0,
+  "memory_budget_note": "Only worker/thread count persisted at start; no numeric total-memory budget or hard cap persisted before execution"
+}

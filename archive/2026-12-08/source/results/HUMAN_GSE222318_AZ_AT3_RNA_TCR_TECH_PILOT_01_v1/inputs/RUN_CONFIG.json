@@ -1,0 +1,50 @@
+{
+  "task": "HUMAN_GSE222318_AZ_AT3_RNA_TCR_TECH_PILOT_01_v1",
+  "user": "Sentinel_6cd397d836f481919e54080d5a0b9257",
+  "timestamp": "2026-10-20T02:39:17.735082+00:00",
+  "status": "ENVIRONMENT_PREPARATION",
+  "sample": "AZ-AT3",
+  "gsm": "GSM6919834",
+  "biosample": "SAMN32616744",
+  "tcr_run": "SRR22999300",
+  "preferred_cellranger": "5.0.0",
+  "reference": "EXACT_HUMAN_TR_REFERENCE_PENDING",
+  "data_files": [
+    {
+      "sample": "AZ-AT3",
+      "run": "SRR22999300",
+      "modality": "TCR",
+      "url": "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR229/000/SRR22999300/SRR22999300_1.fastq.gz",
+      "bytes": "1973258398",
+      "publisher_md5": "04123b5fb109ad7ce67e9cff147b61b1",
+      "body_downloaded": "False",
+      "body_checksum_verified": "False",
+      "status": "PUBLIC_CATALOGUE_ENDPOINT; HEAD only if separately receipted"
+    },
+    {
+      "sample": "AZ-AT3",
+      "run": "SRR22999300",
+      "modality": "TCR",
+      "url": "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR229/000/SRR22999300/SRR22999300_2.fastq.gz",
+      "bytes": "1897639299",
+      "publisher_md5": "da7b8bbf50c1b29b4fa0755a6971d1f2",
+      "body_downloaded": "False",
+      "body_checksum_verified": "False",
+      "status": "PUBLIC_CATALOGUE_ENDPOINT; HEAD only if separately receipted"
+    },
+    {
+      "sample": "AZ-AT3",
+      "run": "GSE222318",
+      "modality": "RNA_counts_matrix",
+      "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE222nnn/GSE222318/suppl/GSE222318_Raw_gene_counts_matrix.csv.gz",
+      "bytes": "257796927",
+      "publisher_md5": null
+    }
+  ],
+  "total_data_bytes": 4128694624,
+  "gex_rebuild_authorized": false,
+  "biological_analysis_authorized": false,
+  "install_requires_source_terms_review": true,
+  "remote": "/home/data/t130627/coronary_Tcell/atlas/results/HUMAN_GSE222318_AZ_AT3_RNA_TCR_TECH_PILOT_01_v1/run01",
+  "connection_policy": "One retry after 60 seconds only for transient transport failure; hard auth/hostkey stop; uncertain mutation inspect before retry"
+}

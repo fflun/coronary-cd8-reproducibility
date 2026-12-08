@@ -1,0 +1,21 @@
+args<-commandArgs(TRUE);root<-normalizePath(args[1]);lib<-file.path(root,'Rlib');dir.create(lib,showWarnings=FALSE)
+.libPaths(c(lib,.libPaths()));options(warn=1)
+Sys.setenv(MAKEFLAGS='-j1',OMP_NUM_THREADS=1,OPENBLAS_NUM_THREADS=1,MKL_NUM_THREADS=1)
+for(n in c('fastmatch_1.1-8.tar.gz','fgsea_1.36.2.tar.gz')) {
+  pkg<-strsplit(n,'_',fixed=TRUE)[[1]][1]
+  ver<-sub('.tar.gz','',strsplit(n,'_',fixed=TRUE)[[1]][2],fixed=TRUE)
+  if(!requireNamespace(pkg,quietly=TRUE)||packageVersion(pkg)!=package_version(ver)||!startsWith(find.package(pkg),lib))
+    install.packages(file.path(root,'resources',n),repos=NULL,type='source',lib=lib,Ncpus=1)
+}
+library(fgsea);library(BiocParallel);library(jsonlite)
+stopifnot(packageVersion('fgsea')==package_version('1.36.2'),packageVersion('fastmatch')==package_version('1.1-8'))
+stopifnot(startsWith(find.package('fgsea'),lib),startsWith(find.package('fastmatch'),lib))
+scores<-setNames(seq(3,-3,length.out=100),paste0('synthetic',1:100))
+sets<-list(positive=names(scores)[1:10],negative=names(scores)[91:100],too_small=names(scores)[1:4])
+set.seed(25390341)
+ans<-fgseaSimple(sets,scores,nperm=10000,minSize=5,maxSize=500,scoreType='std',gseaParam=1,BPPARAM=SerialParam())
+stopifnot(nrow(ans)==2,ans[pathway=='positive',NES]>0,ans[pathway=='negative',NES]<0,all(is.finite(ans$pval)),all(abs(ans$padj-p.adjust(ans$pval,'BH'))<1e-12))
+stopifnot(14/143<.1,15/143>=.1,46/467<.1,47/467>=.1)
+capture.output(sessionInfo(),file='sessionInfo.txt')
+write_json(list(status='PASS',real_data_read=FALSE,fgsea=as.character(packageVersion('fgsea')),fastmatch=as.character(packageVersion('fastmatch')),library=lib,nperm=10000,seed=25390341,synthetic_tests=c('positive_negative_direction','size_filter','finite_p','BH','detection_boundary'),packages=as.list(sapply(c('Rcpp','BH','data.table','BiocParallel','ggplot2','cowplot','fastmatch','Matrix','scales','SeuratObject','jsonlite','digest','fgsea'),function(x)as.character(packageVersion(x))))), 'receipt.json',auto_unbox=TRUE,pretty=TRUE)
+cat('ENVIRONMENT_SYNTHETIC_PASS\n')

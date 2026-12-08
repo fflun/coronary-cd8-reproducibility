@@ -1,0 +1,82 @@
+args<-commandArgs(TRUE);phase<-args[1];out<-normalizePath(args[2]);setwd(out)
+parent<-'/home/data/t130627/coronary_Tcell/atlas/results/HUMAN_CD8_LUO_TARGET_FUNCTION_COMPARISON_01_v1/run01'
+.libPaths(c(file.path(parent,'task_library'),'/home/data/t130627/coronary_Tcell/atlas/results/HUMAN_GSE222318_AZ_AT3_CD8_IDENTITY_STATE_TCR_02_v1/private_R_library',.libPaths()))
+options(warn=1,timeout=90);Sys.setenv(OMP_NUM_THREADS=1,OPENBLAS_NUM_THREADS=1,MKL_NUM_THREADS=1)
+suppressPackageStartupMessages({library(clusterProfiler);library(data.table);library(jsonlite);library(digest)})
+data.table::setDTthreads(1);set.seed(20261021)
+check<-function(v,label){if(!isTRUE(v))stop(paste('CHECK_FAIL',label));cat('PASS',label,'\n')}
+wc<-function(x,f)fwrite(x,f,na='NA')
+load_cache<-function(){env<-get('get_KEGG_Env',asNamespace('clusterProfiler'))();list2env(readRDS('KEGG_cache.rds'),envir=env)}
+ora<-function(g,u)enrichKEGG(gene=g,organism='hsa',keyType='kegg',universe=u,pvalueCutoff=1,qvalueCutoff=1,pAdjustMethod='BH',minGSSize=10,maxGSSize=500,use_internal_data=FALSE)
+if(phase=='preflight'){
+ check(!file.exists('preflight.json'),'preflight_not_repeated')
+ check(as.character(packageVersion('clusterProfiler'))=='4.18.4','original_clusterProfiler_version')
+ links<-read.delim('resources/pathway_hsa_links.tsv',header=FALSE,sep='\t',colClasses='character',quote='',check.names=FALSE)
+ names<-read.delim('resources/pathway_hsa_names.tsv',header=FALSE,sep='\t',colClasses='character',quote='',check.names=FALSE)
+ check(ncol(links)==2&&all(grepl('^path:hsa[0-9]{5}$',links[,1]))&&all(grepl('^hsa:[0-9]+$',links[,2])),'official_link_schema_human')
+ check(ncol(names)==2&&all(grepl('^hsa[0-9]{5}$',names[,1]))&&!anyDuplicated(names[,1]),'official_name_schema')
+ # Exactly reproduce installed download.KEGG.Path parsing; only transport is offline.
+ links[,1]<-gsub('[^:]+:','',links[,1]);links[,2]<-gsub('[^:]+:','',links[,2])
+ names[,2]<-sub('\\s-\\s[^-]+$','',names[,2])
+ omitted<-links[!links[,1]%in%names[,1],,drop=FALSE]
+ links<-links[links[,1]%in%names[,1],,drop=FALSE]
+ check(!anyDuplicated(links),'link_pairs_unique')
+ cache<-list(organism='hsa',`_type_`='KEGG',KEGGPATHID2NAME=names,KEGGPATHID2EXTID=links)
+ saveRDS(cache,'KEGG_cache.rds');load_cache()
+ wc(as.data.table(links),'KEGG_pathway_genes.csv');wc(as.data.table(names),'KEGG_pathway_names.csv');wc(as.data.table(omitted),'resource_links_without_names_excluded.csv')
+ capture.output(clusterProfiler::enrichKEGG,get('download.KEGG.Path',asNamespace('clusterProfiler')),get('download_KEGG',asNamespace('clusterProfiler')),get('kegg_category_data',asNamespace('clusterProfiler')),get('enricher_internal',asNamespace('DOSE')),file='actual_KEGG_method_source.txt')
+ # Synthetic ORA has a closed-form hypergeometric answer, no study input.
+ terms<-data.frame(term=rep(c('t1','t2'),each=10),gene=as.character(1:20))
+ er<-enricher(gene=as.character(1:5),universe=as.character(1:30),TERM2GENE=terms,pvalueCutoff=1,qvalueCutoff=1,minGSSize=10,maxGSSize=500,pAdjustMethod='BH')
+ check(!is.null(er)&&abs(er@result$pvalue[1]-phyper(4,10,10,5,lower.tail=FALSE))<1e-12,'synthetic_ORA_hypergeometric')
+ sizes<-table(links[,1]);term<-sort(names(sizes)[sizes>=10&sizes<=500])[1]
+ example<-head(sort(links[links[,1]==term,2]),12)
+ er2<-ora(example,unique(links[,2]));check(!is.null(er2)&&nrow(er2@result)>0,'enrichKEGG_offline_interface')
+ check(all(abs(er2@result$p.adjust-p.adjust(er2@result$pvalue,'BH'))<1e-12),'synthetic_KEGG_BH')
+ capture.output(sessionInfo(),file='preflight_sessionInfo.txt')
+ write_json(list(status='PASS',time=as.character(Sys.time()),study_expression_read=FALSE,study_DE_read=FALSE,clusterProfiler=as.character(packageVersion('clusterProfiler')),DOSE=as.character(packageVersion('DOSE')),cache_sha256=digest(file='KEGG_cache.rds',algo='sha256'),pathways=nrow(names),gene_pathway_pairs=nrow(links),excluded_links_absent_from_names=nrow(omitted),resource_date_text=readLines('resources/pathway_release.txt'),adaptation='Official REST files parsed exactly as installed download.KEGG.Path and injected into its supported session cache; same enrichKEGG algorithm and frozen parameters',workers=1,inner_threads=1,memory_GiB=4),'preflight.json',pretty=TRUE,auto_unbox=TRUE)
+ quit(status=0)
+}
+check(phase=='compute','compute_phase');check(file.exists('preflight.json'),'preflight_required')
+check(!file.exists('science_started.json')&&!file.exists('numeric_complete.json'),'no_duplicate_compute')
+pf<-fromJSON('preflight.json');check(pf$status=='PASS','preflight_pass')
+check(digest(file='KEGG_cache.rds',algo='sha256')==pf$cache_sha256,'frozen_KEGG_snapshot')
+expected<-fromJSON('input_expected.json');for(i in seq_len(nrow(expected)))check(digest(file=expected$path[i],algo='sha256')==expected$sha256[i],paste('input_hash',basename(expected$path[i])))
+before<-vapply(expected$path,function(p)digest(file=p,algo='sha256'),character(1))
+write_json(list(time=as.character(Sys.time()),phase='KEGG_ONLY',DE_rerun=FALSE,GO_rerun=FALSE,expression_read=FALSE),'science_started.json',pretty=TRUE,auto_unbox=TRUE)
+load_cache();cache<-readRDS('KEGG_cache.rds')
+main<-fread(file.path(parent,'DE_10_vs_rest.csv'))
+mapping<-fread(file.path(parent,'main_ID_mapping.csv'),colClasses=list(character=c('ENTREZID','SYMBOL')))
+sel<-fread(file.path(parent,'main_DE_ID_selection.csv'),colClasses=list(character=c('ENTREZID','gene')))
+tested<-main[is.finite(p_val),gene];um<-mapping[mapping_status=='UNIQUE'&!is.na(ENTREZID)&SYMBOL%in%tested];ug<-unique(um$ENTREZID)
+check(length(tested)==4538&&length(ug)==4451,'frozen_tested_background_4538_4451')
+check(nrow(sel)==204&&sum(sel$direction=='up')==155&&sum(sel$direction=='down')==49&&!any(sel$direction_conflict),'frozen_155_49_selection')
+check(setequal(sel$gene,main[DE_selected==TRUE,gene]),'frozen_selection_consistency')
+dbgenes<-unique(cache$KEGGPATHID2EXTID[,2]);dbbg<-intersect(ug,dbgenes)
+coverage<-copy(mapping);coverage[,KEGG_mapped:=!is.na(ENTREZID)&ENTREZID%in%dbgenes];coverage[,KEGG_background:=mapping_status=='UNIQUE'&SYMBOL%in%tested&KEGG_mapped]
+wc(coverage,'KEGG_gene_coverage.csv');wc(data.table(ENTREZID=dbbg),'KEGG_effective_background.csv')
+sizes<-as.data.table(cache$KEGGPATHID2EXTID);setnames(sizes,c('ID','ENTREZID'))
+sizes<-sizes[ENTREZID%in%ug,.(background_overlap=uniqueN(ENTREZID)),by=ID]
+sizes[,size_eligible:=background_overlap>=10&background_overlap<=500];wc(sizes,'KEGG_background_pathway_sizes.csv')
+families<-list();hits<-list();results<-list()
+for(direction0 in c('up','down')){
+ input<-unique(sel[direction==direction0&!direction_conflict,ENTREZID]);e<-ora(input,ug)
+ ans<-if(is.null(e))data.table(ID=character(),Description=character(),pvalue=numeric(),p.adjust=numeric(),geneID=character(),Count=integer())else as.data.table(e@result)
+ ans[,`:=`(direction=direction0,database='KEGG',family=paste0(direction0,'_KEGG'))]
+ if(nrow(ans)){
+  check(all(abs(ans$p.adjust-p.adjust(ans$pvalue,'BH'))<1e-10,na.rm=TRUE),paste(direction0,'BH'))
+  check(setequal(e@universe,dbbg),paste(direction0,'universe'))
+  h<-rbindlist(lapply(seq_len(nrow(ans)),function(i)data.table(family=paste0(direction0,'_KEGG'),ID=ans$ID[i],Description=ans$Description[i],ENTREZID=strsplit(ans$geneID[i],'/')[[1]])))
+  h<-merge(h,um[,.(gene=SYMBOL,ENTREZID)],by='ENTREZID',allow.cartesian=TRUE)
+  h<-merge(h,main[,.(gene,avg_log2FC,p_val_adj,annotation_related,previously_scored,lineage_related)],by='gene',allow.cartesian=TRUE);hits[[direction0]]<-h
+ }
+ families[[direction0]]<-data.table(family=paste0(direction0,'_KEGG'),input_DE_ids=length(input),mapped_input_ids=length(intersect(input,dbgenes)),background_RNA=length(tested),unique_mapped_background=length(ug),KEGG_background=length(dbbg),tested_terms=nrow(ans),BH_lt_0_05=sum(ans$p.adjust<0.05,na.rm=TRUE),status=if(nrow(ans))'EVALUATED'else'NO_TESTABLE_TERM')
+ wc(ans,paste0('ORA_',direction0,'_KEGG.csv'));if(!is.null(e))saveRDS(e,paste0('ORA_',direction0,'_KEGG.rds'));results[[direction0]]<-ans
+ cat('KEGG_COMPLETE',direction0,nrow(ans),sum(ans$p.adjust<0.05,na.rm=TRUE),'\n')
+}
+wc(rbindlist(results,fill=TRUE),'KEGG_all_results.csv');wc(rbindlist(hits,fill=TRUE),'KEGG_hit_genes.csv');wc(rbindlist(families),'KEGG_family_summary.csv')
+after<-vapply(expected$path,function(p)digest(file=p,algo='sha256'),character(1));check(identical(before,after),'frozen_inputs_unchanged')
+wc(data.table(path=expected$path,before_sha256=before,after_sha256=after,unchanged=before==after),'input_integrity_post.csv')
+check(digest(file='KEGG_cache.rds',algo='sha256')==pf$cache_sha256,'cache_unchanged')
+capture.output(sessionInfo(),file='scientific_sessionInfo.txt')
+write_json(list(status='KEGG_NUMERIC_COMPLETE',time=as.character(Sys.time()),families=2,expression_read=FALSE,DE_rerun=FALSE,GO_rerun=FALSE,membership_changed=FALSE,source_concentration_and_depth_limitations_retained=TRUE),'numeric_complete.json',pretty=TRUE,auto_unbox=TRUE)

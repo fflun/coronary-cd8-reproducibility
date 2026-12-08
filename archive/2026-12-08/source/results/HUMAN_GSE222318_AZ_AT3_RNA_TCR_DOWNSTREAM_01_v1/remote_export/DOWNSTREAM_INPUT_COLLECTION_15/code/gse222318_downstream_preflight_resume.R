@@ -1,0 +1,28 @@
+args<-commandArgs(trailingOnly=TRUE);setwd(args[1])
+library(jsonlite)
+result<-read_json("preflight/RESULT.json",simplifyVector=FALSE)
+stopifnot(result$Seurat_DoubletFinder_interface=="PASS")
+file.copy("preflight/RESULT.json","preflight/RESULT.initial_failed.json",overwrite=FALSE)
+result$resume_start<-as.character(Sys.time())
+tryCatch({
+  library(methods);library(plyr);library(data.table)
+  sys.source("sources/STARTRAC/R/functions.R",envir=.GlobalEnv)
+  sys.source("sources/STARTRAC/R/startrac.R",envir=.GlobalEnv)
+  source("code/gse222318_startrac_interface.R")
+  syn<-data.frame(Cell_Name=paste0("C",1:12),
+    clone.id=c("a","a","a","b","c","d","a","a","e","f","g","h"),
+    patient="synthetic",majorCluster=rep(c("stateA","stateB"),each=6),loc="one_tissue")
+  st<-Startrac.run(syn,proj="synthetic",cores=1,n.perm=NULL,verbose=1)
+  stopifnot(nrow(st@cluster.data)==2,all(st@cluster.data$NCells==6),nrow(st@pIndex.migr)==0)
+  stopifnot(all(is.finite(st@cluster.data$expa)),all(st@cluster.data$tran>0))
+  write.csv(st@cluster.data,"preflight/synthetic_STARTRAC_cluster.csv",row.names=FALSE)
+  write.csv(st@pIndex.tran,"preflight/synthetic_STARTRAC_shared.csv",row.names=FALSE)
+  result$STARTRAC_single_tissue_interface<-"PASS"
+  result$compatibility_adapter<-"Convert data.frame to data.table at dcast/melt boundary; unmodified official calculations"
+  result$previous_error<-result$error;result$error<-NULL
+  result$status<-"PASS"
+},error=function(e){result$status<<-"FAILED";result$error<<-conditionMessage(e)})
+result$end<-as.character(Sys.time())
+write_json(result,"preflight/RESULT.json",auto_unbox=TRUE,pretty=TRUE)
+writeLines(capture.output(sessionInfo()),"preflight/sessionInfo_STARTRAC.txt")
+if(result$status!="PASS")quit(status=1)

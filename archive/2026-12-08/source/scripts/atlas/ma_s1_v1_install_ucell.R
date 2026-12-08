@@ -1,0 +1,9 @@
+options(warn=1,repos=c(CRAN='https://cloud.r-project.org'),timeout=180)
+lib<-'/home/data/t130627/mouse_aorta_meta_atlas/google38_flash_a1/results/MA_S1_v1/run01/report/task_library'
+dir.create(lib,recursive=TRUE,showWarnings=FALSE);.libPaths(c(lib,.libPaths()))
+if(!requireNamespace('BiocManager',quietly=TRUE))install.packages('BiocManager',lib=lib)
+if(!requireNamespace('UCell',quietly=TRUE))BiocManager::install('UCell',lib=lib,ask=FALSE,update=FALSE,Ncpus=4)
+stopifnot(requireNamespace('UCell',quietly=TRUE))
+cat('UCELL',as.character(packageVersion('UCell')),'PATH',find.package('UCell'),'\n')
+print(formals(UCell::ScoreSignatures_UCell));print(UCell::ScoreSignatures_UCell)
+sessionInfo()

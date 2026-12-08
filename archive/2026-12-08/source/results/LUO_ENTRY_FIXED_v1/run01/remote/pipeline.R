@@ -1,0 +1,78 @@
+args<-commandArgs(TRUE);phase<-args[1];setwd(args[2]);options(warn=1,mc.cores=1)
+.libPaths(c('/home/data/t130627/coronary_Tcell/atlas/results/LUO_UPSTREAM_RECOMPUTE_v1/run01/task_library','/home/data/t130627/R_libs',.libPaths()))
+suppressPackageStartupMessages({library(Seurat);library(harmony);library(Matrix);library(jsonlite);library(data.table);library(digest);library(reticulate)})
+future::plan('sequential');setDTthreads(4);cfg<-fromJSON('config.json');seed<-as.integer(cfg$seed)
+for(e in parse('h30_pipeline_source.R'))if(is.call(e)&&identical(e[[1]],as.name('<-'))&&is.symbol(e[[2]])&&as.character(e[[2]])%in%c('check','step','fit_upstream','fit_umap'))eval(e,.GlobalEnv)
+check(as.character(packageVersion('Seurat'))=='5.6.0','same_Seurat');check(as.character(packageVersion('harmony'))=='2.0.5','same_Harmony')
+use_python(Sys.getenv('RETICULATE_PYTHON'),required=TRUE)
+py_run_string("import umap, numpy, scipy, sklearn, numba, importlib.metadata as md\nassert md.version('umap-learn')=='0.5.12'\nassert numba.get_num_threads()==1")
+json<-function(x,p)write_json(x,p,auto_unbox=TRUE,pretty=TRUE,digits=NA,na='null')
+gz<-function(x,p){con<-gzfile(p,'wt');on.exit(close(con));write.csv(x,con,row.names=FALSE,na='NA')}
+ct<-function(o)GetAssayData(o,assay='RNA',layer='counts')
+dat<-function(o)GetAssayData(o,assay='RNA',layer='data')
+hashes<-function()as.list(vapply(c('pipeline.R','config.json','h30_pipeline_source.R','selected_features.csv','baseline_members.csv','MINUS642_members.csv','PLUS6_members.csv','six_metadata.csv','six_existing_RNA_counts.csv'),function(p)digest(file=p,algo='sha256'),character(1)))
+aggregate<-function(m,md,groups,prefix,logdata=NULL){
+ key<-paste(md$sample_batch,groups,sep='::');lev<-unique(key);ix<-match(key,lev);design<-sparseMatrix(i=seq_along(ix),j=ix,x=1,dims=c(length(ix),length(lev)))
+ raw<-as.matrix(m%*%design);de<-as.matrix((m>0)%*%design);unit<-paste0('U',seq_along(lev));colnames(raw)<-colnames(de)<-unit
+ fwrite(data.frame(unit=unit,sample_batch=md$sample_batch[match(lev,key)],cluster=groups[match(lev,key)],cells=tabulate(ix,nbins=length(lev)),library_size=colSums(raw)),paste0(prefix,'_units.csv'))
+ gz(data.frame(gene=rownames(m),raw,check.names=FALSE),paste0(prefix,'_sum.csv.gz'));gz(data.frame(gene=rownames(m),de,check.names=FALSE),paste0(prefix,'_detected.csv.gz'))
+ if(!is.null(logdata)){
+  av<-sweep(as.matrix(logdata%*%design),2,tabulate(ix,nbins=length(lev)),'/');colnames(av)<-unit;gz(data.frame(gene=rownames(logdata),av,check.names=FALSE),paste0(prefix,'_mean_log.csv.gz'))
+ }
+}
+export_fit<-function(o,prefix){
+ md<-o@meta.data;gz(data.frame(barcode=colnames(o),old_cluster=md$old_cluster,sample_batch=md$sample_batch,new_cluster=o$luo_cluster,Embeddings(o,'luo_umap')),paste0(prefix,'_umap.csv.gz'))
+ for(sp in c('luo_pca','luo_harmony'))gz(data.frame(barcode=colnames(o),Embeddings(o,sp)),paste0(prefix,'_',sp,'.csv.gz'))
+ fwrite(data.frame(gene=VariableFeatures(o)),paste0(prefix,'_hvg.csv'))
+ panel<-intersect(cfg$panel,rownames(o));aggregate(ct(o)[panel,,drop=FALSE],md,o$luo_cluster,paste0(prefix,'_panel'),dat(o)[panel,,drop=FALSE])
+}
+if(phase=='preflight'){
+ check(!file.exists('preflight.json'),'new_preflight');set.seed(seed)
+ m<-Matrix(matrix(rpois(2500*306,1.2),2500,dimnames=list(paste0('SYNG',1:2500),paste0('SYN_C',1:306))),sparse=TRUE)
+ for(i in 1:3)m[((i-1)*70+1):(i*70),((i-1)*100+1):(i*100)]<-m[((i-1)*70+1):(i*70),((i-1)*100+1):(i*100)]+6
+ base<-m[,1:300];minus<-m[,21:300];plus<-cbind(minus,m[,301:306]);check(ncol(minus)==280&&ncol(plus)==286&&Matrix::nnzero(plus[,1:280]-minus)==0,'membership_subtract_append')
+ md<-data.frame(sample_batch=rep(c('SYN_A','SYN_B'),153),old_cluster=rep(c('LUO_V1_C1','LUO_V1_C3','LUO_V1_C7'),each=102),row.names=colnames(m));md<-md[colnames(plus),,drop=FALSE]
+ o<-CreateSeuratObject(plus,meta.data=md,min.cells=0,min.features=0);o<-fit_upstream(o);o<-fit_umap(o)
+ check(identical(ct(o),plus),'synthetic_counts_preserved');check(abs(dat(o)[1,1]-log1p(plus[1,1]/sum(plus[,1])*10000))<1e-8,'lognormalize_arithmetic')
+ # Same-cell normalized expression is independent of which other cells are included.
+ b<-NormalizeData(CreateSeuratObject(base,min.cells=0,min.features=0),verbose=FALSE)
+ check(max(abs(dat(b)[,colnames(minus)]-dat(o)[,colnames(minus)]))<1e-12,'same_gene_same_cell_data_invariant')
+ cfg$panel<-rownames(o)[1:12];export_fit(o,'synthetic');aggregate(ct(o),md,o$old_cluster,'synthetic_fixed')
+ capture.output(sessionInfo(),file='preflight_sessionInfo.txt');json(list(status='PREFLIGHT_PASS',real_data_read=FALSE,hashes=hashes()),'preflight.json');quit(status=0)
+}
+pr<-fromJSON('preflight.json',simplifyVector=FALSE);check(pr$status=='PREFLIGHT_PASS'&&identical(pr$hashes,hashes()),'same_preflight_configuration')
+if(phase=='extract'){
+ check(!file.exists('extract_started.json'),'no_duplicate_extraction')
+ basepath<-file.path(cfg$mapped_run,'MAPPED_result.rds');before<-c(base=digest(file=basepath,algo='sha256'),source=digest(file=cfg$source,algo='sha256'))
+ check(before[['base']]==cfg$baseline_sha&&before[['source']]==cfg$source_sha,'frozen_base_source_hash')
+ json(list(time=as.character(Sys.time()),before=as.list(before)),'extract_started.json')
+ base<-readRDS(basepath);genes<-fread('selected_features.csv')$gene;baseline<-fread('baseline_members.csv')
+ check(identical(rownames(base),genes)&&identical(colnames(base),baseline$barcode),'frozen_gene_and_cell_order')
+ check(digest(file=file.path(cfg$mapped_run,'h30_pipeline_source.R'),algo='sha256')==digest(file='h30_pipeline_source.R',algo='sha256'),'same_H30_functions')
+ minusmd<-as.data.frame(fread('MINUS642_members.csv'));plusmd<-as.data.frame(fread('PLUS6_members.csv'));rownames(minusmd)<-minusmd$barcode;rownames(plusmd)<-plusmd$barcode
+ m<-ct(base)[,minusmd$barcode,drop=FALSE];normsha<-digest(dat(base)[,minusmd$barcode,drop=FALSE],algo='sha256')
+ aggregate(m,minusmd,minusmd$old_cluster,'MINUS642_fixed')
+ pp<-intersect(cfg$panel,genes);gz(data.frame(barcode=colnames(base),library_size=Matrix::colSums(ct(base)),t(as.matrix(ct(base)[pp,,drop=FALSE])),check.names=FALSE),'BASE_panel_counts.csv.gz')
+ saveRDS(list(counts=m,metadata=minusmd,common_normalized_sha=normsha),'MINUS642_input.rds')
+ six<-as.data.frame(fread('six_metadata.csv'));check(nrow(six)==6&&all(!six$barcode%in%colnames(base)),'six_not_in_baseline');rm(base);gc()
+ step('Read_existing_source_once_for_six');src<-readRDS(cfg$source);rawids<-sub('^atlas_GSE314596_','',six$barcode)
+ check(all(rawids%in%colnames(src))&&!anyDuplicated(rawids),'six_exact_source_barcodes')
+ check(all(as.character(src@meta.data[rawids,'sample_batch'])==six$sample_batch),'six_exact_sample_batches')
+ sixcounts<-ct(src)[genes,rawids,drop=FALSE];colnames(sixcounts)<-six$barcode
+ reference<-as.data.frame(fread('six_existing_RNA_counts.csv'));check(identical(reference$barcode,six$barcode),'six_reference_order')
+ pp<-intersect(colnames(reference)[-1],genes);check(Matrix::nnzero(sixcounts[pp,,drop=FALSE]-t(as.matrix(reference[,pp,drop=FALSE])))==0,'six_existing_panel_exact')
+ check(all(sixcounts@x>=0&sixcounts@x==floor(sixcounts@x)),'six_integer_counts')
+ gz(data.frame(gene=genes,as.matrix(sixcounts),check.names=FALSE),'six_full_gene_counts.csv.gz')
+ rm(src);gc();expanded<-cbind(m,sixcounts);check(identical(colnames(expanded),plusmd$barcode),'PLUS6_order')
+ saveRDS(list(counts=expanded,metadata=plusmd,common_normalized_sha=normsha),'PLUS6_input.rds')
+ after<-c(base=digest(file=basepath,algo='sha256'),source=digest(file=cfg$source,algo='sha256'));check(identical(before,after),'old_objects_unchanged')
+ json(list(status='EXTRACT_COMPLETE',BASE=13330,MINUS642=ncol(m),PLUS6=ncol(expanded),genes=nrow(m),six_panel_values=length(pp)*6,counts_common_exact=TRUE,source_before_after=as.list(after),normalized_common_sha=normsha),'extract_done.json');quit(status=0)
+}
+check(phase%in%c('MINUS642','PLUS6'),'known_arm');check(file.exists('extract_done.json'),'extracted_inputs');check(!file.exists(paste0(phase,'_started.json')),'no_duplicate_fit')
+json(list(time=as.character(Sys.time())),paste0(phase,'_started.json'));input<-paste0(phase,'_input.rds');inputsha<-digest(file=input,algo='sha256');x<-readRDS(input);countsha<-digest(x$counts,algo='sha256');expectednorm<-x$common_normalized_sha
+o<-CreateSeuratObject(x$counts,meta.data=x$metadata,min.cells=0,min.features=0);rm(x);gc();o<-fit_upstream(o);o<-fit_umap(o)
+common<-fread('MINUS642_members.csv')$barcode;check(digest(dat(o)[,common,drop=FALSE],algo='sha256')==expectednorm,'shared_cells_normalized_data_exactly_equal_BASE')
+check(digest(ct(o),algo='sha256')==countsha,'counts_preserved_after_fit');check(identical(rownames(o),fread('selected_features.csv')$gene),'all_14275_rows_preserved')
+export_fit(o,phase);saveRDS(o,paste0(phase,'_result.rds'));capture.output(sessionInfo(),file=paste0(phase,'_sessionInfo.txt'))
+check(digest(file=input,algo='sha256')==inputsha,'input_unchanged')
+json(list(status='FIT_COMPLETE',arm=phase,cells=ncol(o),genes=nrow(o),clusters=length(unique(o$luo_cluster)),counts_sha=countsha,object_sha=digest(file=paste0(phase,'_result.rds'),algo='sha256'),shared_normalized_sha=expectednorm,input_sha=inputsha),paste0(phase,'_done.json'))

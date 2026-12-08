@@ -1,0 +1,53 @@
+{
+  "task": "HUMAN_GSE222318_AZ_AT3_RNA_TCR_DOWNSTREAM_01_v1",
+  "sample": "AZ-AT3",
+  "seed": 222318,
+  "resources": {
+    "cpu_total": 4,
+    "memory_GB": 32,
+    "nested_threads": 1,
+    "DF_sweep_workers": 4
+  },
+  "qc": {
+    "nFeature_gt": 800,
+    "nFeature_lt": 6000,
+    "percent_mt_lt": 10,
+    "source": "GSE222318 GSM6919834; original submitted metadata conditions"
+  },
+  "rna": {
+    "normalization": "LogNormalize",
+    "scale_factor": 10000,
+    "hvg": 2000,
+    "PCs": 30,
+    "allcell_resolution": 0.5,
+    "T_resolution": 0.4,
+    "CD8_resolution": 0.4,
+    "batch_correction": "none-single-sample"
+  },
+  "doublet": {
+    "method": "DoubletFinder",
+    "version": "2.0.6",
+    "commit": "1b244d8f0d54b4b1cb4365639931bbb16f01e1cd",
+    "pN": 0.25,
+    "pK": "official full paramSweep; maximum finite BCmetric, smaller pK on exact ties",
+    "rate_assumption": "0.008 per 1000 captured RNA metadata cells (6030), not measured loading",
+    "primary": "unadjusted expected-rate singlets; homotypic-adjusted label retained as sensitivity"
+  },
+  "tcr": {
+    "include": "RNA QC-pass DoubletFinder primary singlet CD8; high_confidence+productive+full_length TRA/TRB",
+    "paired_primary": "one distinct productive TRB and one or two distinct productive TRA; no automatic double-alpha removal",
+    "multi_beta": "flag and exclude paired primary; retain RNA",
+    "clone_primary": "exact sorted set of chain V/J/CDR3 nucleotide identities, paired TRA+TRB, sample-scoped",
+    "clone_sensitivity": "one TRB V/J/CDR3 nucleotide identity, primary paired cells",
+    "native_clone": "retain raw Cell Ranger clonotype label as reference only",
+    "expanded": "at least2 eligible CD8 cells per primary clone",
+    "sharing": "same eligible clone observed in different annotated CD8 states; association only",
+    "STARTRAC_commit": "97ca76952cbb9fb241db89f48a49c9c43f37feb9",
+    "migration": "not applicable single tissue",
+    "permutations": null
+  },
+  "original_FASTQ_writes": false,
+  "CellRanger_reruns": false,
+  "other_samples": false,
+  "annotation": "cluster markers + multi-gene panels + ambiguity flags; no TCF7-only Tpex"
+}

@@ -1,0 +1,44 @@
+{
+  "seed": 20261208,
+  "dims": 30,
+  "nfeatures": 2000,
+  "scale_factor": 10000,
+  "k_anchor": 5,
+  "k_score": 30,
+  "k_weight": 50,
+  "n_trees": 50,
+  "holdout_donors": [
+    "GSE314596_WashU1",
+    "GSE314596_sample14",
+    "GSE314596_sample20",
+    "GSE314596_sample25",
+    "GSE314596_sample36",
+    "GSE314596_sample43",
+    "GSE314596_sample48"
+  ],
+  "holdout_max_cells_per_label_per_donor": 80,
+  "task": "GSE253903_C2_STAGE_B_20261208_v1",
+  "authorization": "2026-12-08 user authorized GSE253903 Stage B only",
+  "query_cells": 2698,
+  "reference_cells": 45820,
+  "reference_CD8": 15973,
+  "reference_C2": 2153,
+  "confidence": 0.5,
+  "candidate_thresholds": [
+    8,
+    10
+  ],
+  "stage_C_authorized": false,
+  "blind": "No disease column in computation; stable anonymous patient IDs. Historical groups previously known.",
+  "resources": {
+    "workers": 1,
+    "math_threads": 2,
+    "max_CPU": 4,
+    "memory_budget_GiB": 10,
+    "available_GiB_before": 10.09,
+    "reason": "Sequential branches avoid repeated large reference allocation; 12 sample readers sequential to bound memory"
+  },
+  "gene_universe": "Full 13777-gene frozen T/NK parent export, NOT old 13762-gene query intersection. Full parent export manifest/source hash retained. C2-only14275 RNA export is not full T/NK and will not substitute reference.",
+  "validation": "Reuse only if exact shared genes and reference/method hashes match; otherwise fixed original holdout once",
+  "stop": "Complete Stage B and stop; insufficient coverage is deliverable, no fallback or Stage C"
+}

@@ -1,0 +1,140 @@
+{
+  "task": "LUO_SAMPLE_UPSTREAM_v1",
+  "date": "2026-10-26",
+  "parent": "/home/data/t130627/coronary_Tcell/atlas/results/LUO_UPSTREAM_RECOMPUTE_v1/run01",
+  "source_sha256": "691461d12906bd5c969ac31211fe2fcb16543c929bad5cc8a06444ec2d12fa0d",
+  "python": "/home/data/t130627/coronary_Tcell/atlas/results/HUMAN_CD8_PAGA_DPT_01_v1/private_env/bin/python",
+  "seed": 20260827,
+  "minimum_sample_cells": 200,
+  "hvg": 2000,
+  "pcs": 30,
+  "k": 20,
+  "resolution": 0.6,
+  "umap": {
+    "n_neighbors": 30,
+    "min_dist": 0.3,
+    "spread": 1.0,
+    "metric": "cosine",
+    "n_epochs": 500,
+    "learning_rate": 1.0,
+    "repulsion_strength": 1.0,
+    "negative_sample_rate": 5,
+    "set_op_mix_ratio": 1.0,
+    "local_connectivity": 1.0
+  },
+  "resources": {
+    "cpu_total": 4,
+    "R_workers": 2,
+    "UMAP_workers": 2,
+    "threads_per_worker": 1,
+    "memory_GiB": 24
+  },
+  "marker_panel": [
+    "TCF7",
+    "LEF1",
+    "SELL",
+    "CCR7",
+    "IL7R",
+    "CD44",
+    "NKG7",
+    "GZMK",
+    "GZMB",
+    "CCL5",
+    "PRF1",
+    "CTSW",
+    "CD3D",
+    "CD3E",
+    "CD3G",
+    "CD8A",
+    "CD8B",
+    "CD4",
+    "TRDC",
+    "TRGC1",
+    "KLRD1",
+    "FCGR3A",
+    "SLC4A10",
+    "ZBTB16",
+    "LYZ",
+    "LST1",
+    "MS4A1",
+    "MKI67",
+    "TOP2A",
+    "ISG15",
+    "IFIT1",
+    "HLA-DRA",
+    "HLA-DRB1",
+    "PDCD1",
+    "TOX",
+    "LAG3",
+    "HAVCR2",
+    "HSPA2",
+    "ATF3",
+    "NR4A3",
+    "FOS",
+    "JUN",
+    "HSP90AA1",
+    "HSPA1A",
+    "DDIT3",
+    "DUSP1"
+  ],
+  "programs": {
+    "memory": [
+      "TCF7",
+      "LEF1",
+      "CCR7",
+      "SELL",
+      "IL7R"
+    ],
+    "cytotoxic": [
+      "NKG7",
+      "GZMB",
+      "PRF1",
+      "CCL5",
+      "GNLY"
+    ],
+    "stress": [
+      "FOS",
+      "JUN",
+      "DUSP1",
+      "ATF3",
+      "NR4A3",
+      "HSPA2",
+      "DDIT3"
+    ],
+    "IFN": [
+      "IFIT1",
+      "ISG15",
+      "MX1"
+    ],
+    "cycling": [
+      "MKI67",
+      "TOP2A"
+    ]
+  },
+  "arms": [
+    "LOCAL",
+    "GLOBAL_PCA",
+    "GLOBAL_HARMONY"
+  ],
+  "fixed_label_pairs": [
+    [
+      "LUO_V1_C1",
+      "LUO_V1_C3"
+    ],
+    [
+      "LUO_V1_C2",
+      "LUO_V1_C5"
+    ],
+    [
+      "LUO_V1_C0",
+      "LUO_V1_C6"
+    ],
+    [
+      "LUO_V1_C7",
+      "LUO_V1_C9"
+    ]
+  ],
+  "pair_min_cells": 10,
+  "descriptive_cluster_min_cells": 20,
+  "scope": "fixed existing cell membership; no new formal annotation or rescue"
+}

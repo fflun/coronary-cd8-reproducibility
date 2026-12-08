@@ -1,0 +1,21 @@
+.libPaths(c('/home/data/t130627/coronary_Tcell/atlas/results/LUO_UPSTREAM_RECOMPUTE_v1/run01/task_library','/home/data/t130627/R_libs',.libPaths()))
+options(warn=1,mc.cores=1)
+tryCatch({
+ suppressPackageStartupMessages({library(Seurat);library(Matrix);library(jsonlite);library(digest)})
+ set.seed(20261208);s<-Matrix(matrix(rpois(1000,.6),100,10),sparse=TRUE)
+ o<-NormalizeData(CreateSeuratObject(s),verbose=FALSE);stopifnot(all(is.finite(GetAssayData(o,layer='data')@x)))
+ saveRDS(list(counts=s,data=GetAssayData(o,layer='data')),'synthetic.rds');stopifnot(identical(readRDS('synthetic.rds')$counts,s))
+ write_json(list(status='PASS',real_data_read=FALSE,R=R.version.string,Seurat=as.character(packageVersion('Seurat'))),'remote_preflight.json',auto_unbox=TRUE,pretty=TRUE)
+ src<-'/home/data/t130627/coronary_Tcell/atlas/results/LUO_PURE_ENTRY_v1/run01/LUO_CD8AB_result.rds'
+ expected<-'284f4ddaee02a56ebe385901a9b5c824f50715d7e255fa93dd771f73a8e8eb17'
+ before<-digest(file=src,algo='sha256');stopifnot(before==expected)
+ cells<-read.csv('frozen_C2.csv',stringsAsFactors=FALSE)$barcode;stopifnot(length(cells)==2153,!anyDuplicated(cells))
+ obj<-readRDS(src);stopifnot(ncol(obj)==16657,all(cells%in%colnames(obj)))
+ m<-GetAssayData(obj,assay='RNA',layer='counts')[,cells,drop=FALSE];d<-GetAssayData(obj,assay='RNA',layer='data')[,cells,drop=FALSE]
+ stopifnot(nrow(m)==14275,identical(dimnames(m),dimnames(d)))
+ saveRDS(list(counts=m,data=d),'frozen_C2_RNA14275.rds',compress='gzip')
+ stopifnot(digest(file=src,algo='sha256')==before)
+ write_json(list(status='PASS',source=src,source_sha256=before,cells=ncol(m),genes=nrow(m),export_sha256=digest(file='frozen_C2_RNA14275.rds',algo='sha256')),'remote_export_done.json',auto_unbox=TRUE,pretty=TRUE)
+ capture.output(sessionInfo(),file='remote_sessionInfo.txt')
+},error=function(e){write_json(list(status='FAIL',error=conditionMessage(e)),'remote_failed.json',pretty=TRUE,auto_unbox=TRUE);stop(e)})
+

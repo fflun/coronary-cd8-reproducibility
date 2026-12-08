@@ -1,0 +1,11 @@
+--- Cai_runGSEA_original
++++ Cai_runGSEA_adapted
+@@ -8,7 +8,7 @@
+     names(entrez_id_map) <- names(stats)
+   }
+   stats <- stats[!duplicated(names(stats))]
+-  gsea_results <- fgsea(pathways=gene_sets, stats=stats, nperm=10000)
++  gsea_results <- fgsea::fgsea(pathways=gene_sets, stats=stats, nperm=10000, minSize=5, maxSize=500, scoreType='std', gseaParam=1, BPPARAM=BiocParallel::SerialParam())
+   if (convert_to_entrez) {
+     gsea_results$leadingEdge %>% 
+       lapply(function(x) unname(entrez_id_map[x])) ->

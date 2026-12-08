@@ -1,0 +1,193 @@
+{
+  "checked_at": "2026-09-11T08:26:22.103573+00:00",
+  "candidate_status": "CANDIDATE_READY_FOR_REVIEW",
+  "changed_paths_in_candidate": [
+    "scripts/llm_supervisor/README.md",
+    "scripts/llm_supervisor/supervisor.mjs",
+    "scripts/llm_supervisor/supervisor.test.mjs"
+  ],
+  "checks": [
+    {
+      "name": "baseline_tests",
+      "argv": [
+        "C:\\Program Files\\nodejs\\node.EXE",
+        "--test",
+        "C:\\Users\\CYZ20\\Documents\\单细胞测序\\scripts\\migrations\\gpt6_astra_reviewer_v1\\baseline\\scripts\\llm_supervisor\\supervisor.test.mjs"
+      ],
+      "cwd": "C:\\Users\\CYZ20\\Documents\\单细胞测序",
+      "exit_code": 0,
+      "log": "C:\\Users\\CYZ20\\Documents\\单细胞测序\\scripts\\migrations\\gpt6_astra_reviewer_v1\\evidence\\baseline_tests.log"
+    },
+    {
+      "name": "candidate_syntax",
+      "argv": [
+        "C:\\Program Files\\nodejs\\node.EXE",
+        "--check",
+        "C:\\Users\\CYZ20\\Documents\\单细胞测序\\scripts\\migrations\\gpt6_astra_reviewer_v1\\candidate\\scripts\\llm_supervisor\\supervisor.mjs"
+      ],
+      "cwd": "C:\\Users\\CYZ20\\Documents\\单细胞测序",
+      "exit_code": 0,
+      "log": "C:\\Users\\CYZ20\\Documents\\单细胞测序\\scripts\\migrations\\gpt6_astra_reviewer_v1\\evidence\\candidate_syntax.log"
+    },
+    {
+      "name": "candidate_tests",
+      "argv": [
+        "C:\\Program Files\\nodejs\\node.EXE",
+        "--test",
+        "C:\\Users\\CYZ20\\Documents\\单细胞测序\\scripts\\migrations\\gpt6_astra_reviewer_v1\\candidate\\scripts\\llm_supervisor\\supervisor.test.mjs"
+      ],
+      "cwd": "C:\\Users\\CYZ20\\Documents\\单细胞测序",
+      "exit_code": 0,
+      "log": "C:\\Users\\CYZ20\\Documents\\单细胞测序\\scripts\\migrations\\gpt6_astra_reviewer_v1\\evidence\\candidate_tests.log"
+    },
+    {
+      "name": "installed_sdk_import_only",
+      "argv": [
+        "C:\\Program Files\\nodejs\\node.EXE",
+        "--input-type=module",
+        "-e",
+        "const m = await import(process.argv[1]); if(typeof m.Codex !== \"function\") throw new Error(\"Missing Codex export\"); console.log(\"SDK_IMPORT_PASS; NO_CLIENT_CONSTRUCTION; NO_THREAD; NO_MODEL_CALL\");",
+        "file:///C:/Users/CYZ20/Documents/%E5%8D%95%E7%BB%86%E8%83%9E%E6%B5%8B%E5%BA%8F/scripts/llm_supervisor/node_modules/%40openai/codex-sdk/dist/index.js"
+      ],
+      "cwd": "C:\\Users\\CYZ20\\Documents\\单细胞测序",
+      "exit_code": 0,
+      "log": "C:\\Users\\CYZ20\\Documents\\单细胞测序\\scripts\\migrations\\gpt6_astra_reviewer_v1\\evidence\\installed_sdk_import_only.log"
+    },
+    {
+      "name": "patch_apply_check",
+      "argv": [
+        "git",
+        "apply",
+        "--check",
+        "--directory=scripts/migrations/gpt6_astra_reviewer_v1/patch-check",
+        "C:\\Users\\CYZ20\\Documents\\单细胞测序\\scripts\\migrations\\gpt6_astra_reviewer_v1\\candidate.patch"
+      ],
+      "cwd": "C:\\Users\\CYZ20\\Documents\\单细胞测序",
+      "exit_code": 0,
+      "log": "C:\\Users\\CYZ20\\Documents\\单细胞测序\\scripts\\migrations\\gpt6_astra_reviewer_v1\\evidence\\patch_apply_check.log"
+    },
+    {
+      "name": "patch_reconstruct",
+      "argv": [
+        "git",
+        "apply",
+        "--directory=scripts/migrations/gpt6_astra_reviewer_v1/patch-check",
+        "C:\\Users\\CYZ20\\Documents\\单细胞测序\\scripts\\migrations\\gpt6_astra_reviewer_v1\\candidate.patch"
+      ],
+      "cwd": "C:\\Users\\CYZ20\\Documents\\单细胞测序",
+      "exit_code": 0,
+      "log": "C:\\Users\\CYZ20\\Documents\\单细胞测序\\scripts\\migrations\\gpt6_astra_reviewer_v1\\evidence\\patch_reconstruct.log"
+    }
+  ],
+  "patch_reconstruction": [
+    {
+      "path": "scripts/llm_supervisor/README.md",
+      "exact_bytes_match": false,
+      "normalized_text_match": true
+    },
+    {
+      "path": "scripts/llm_supervisor/supervisor.mjs",
+      "exact_bytes_match": false,
+      "normalized_text_match": true
+    },
+    {
+      "path": "scripts/llm_supervisor/supervisor.test.mjs",
+      "exact_bytes_match": false,
+      "normalized_text_match": true
+    }
+  ],
+  "source_and_control_integrity": [
+    {
+      "path": "scripts/llm_supervisor/supervisor.mjs",
+      "before_sha256": "d381cc0f85a904a62265c6522a6e874702d6e85d3fadcbcbf7038f032743d764",
+      "after_sha256": "d381cc0f85a904a62265c6522a6e874702d6e85d3fadcbcbf7038f032743d764",
+      "unchanged": true
+    },
+    {
+      "path": "scripts/llm_supervisor/supervisor.test.mjs",
+      "before_sha256": "58f71c2d68a78e64f3e3e07e53d52c54e36791565b1a19690c121baf3d430447",
+      "after_sha256": "58f71c2d68a78e64f3e3e07e53d52c54e36791565b1a19690c121baf3d430447",
+      "unchanged": true
+    },
+    {
+      "path": "scripts/llm_supervisor/README.md",
+      "before_sha256": "71e26640b4f2cbb6fa0cc2c9b5312748b4551e8966257c8d0fd2652125525cf5",
+      "after_sha256": "71e26640b4f2cbb6fa0cc2c9b5312748b4551e8966257c8d0fd2652125525cf5",
+      "unchanged": true
+    },
+    {
+      "path": "scripts/llm_supervisor/package.json",
+      "before_sha256": "019854e064fd9fdb26ad35c38878a8759bd7575e653808b444d1ef1c8aed4052",
+      "after_sha256": "019854e064fd9fdb26ad35c38878a8759bd7575e653808b444d1ef1c8aed4052",
+      "unchanged": true
+    },
+    {
+      "path": "AGENTS.md",
+      "before_sha256": "3426330bb3d8a24d99bbdc0ebde93bb2d6c72c6ad4e85448d7a97c6d2577f62b",
+      "after_sha256": "3426330bb3d8a24d99bbdc0ebde93bb2d6c72c6ad4e85448d7a97c6d2577f62b",
+      "unchanged": true
+    },
+    {
+      "path": "STATUS.md",
+      "before_sha256": "0a71a2c1f454df451ef4a240b67ff671197b8f2bb0229e423b0e895dbdb1bd0a",
+      "after_sha256": "0a71a2c1f454df451ef4a240b67ff671197b8f2bb0229e423b0e895dbdb1bd0a",
+      "unchanged": true
+    },
+    {
+      "path": "README.md",
+      "before_sha256": "eee65a37c0b1f154b3ccb7b95579be5f0f68578260dd51039e1db50eda2804f4",
+      "after_sha256": "eee65a37c0b1f154b3ccb7b95579be5f0f68578260dd51039e1db50eda2804f4",
+      "unchanged": true
+    },
+    {
+      "path": "PROJECT_CONTEXT.md",
+      "before_sha256": "395d78c3e4407af6b540e59973e266f6128809d02ed80ca96e67daa80a86dd76",
+      "after_sha256": "395d78c3e4407af6b540e59973e266f6128809d02ed80ca96e67daa80a86dd76",
+      "unchanged": true
+    },
+    {
+      "path": "reports/tasks/HUMAN-CD8-REFERENCE-MAP-01_executor_task_v1.md",
+      "before_sha256": "0c26c125c1fd9e208b6a49abc8ef784d83c5392f2a65688d11c484c80d278cf1",
+      "after_sha256": "0c26c125c1fd9e208b6a49abc8ef784d83c5392f2a65688d11c484c80d278cf1",
+      "unchanged": true
+    },
+    {
+      "path": "reports/tasks/HUMAN-CD8-REFERENCE-MAP-01-ENV-IR2_executor_addendum_v1.md",
+      "before_sha256": "7fbea004bb093b201c9cf37de37f3dc84e19151f0625e7061b51c5c7b6e9ab1b",
+      "after_sha256": "7fbea004bb093b201c9cf37de37f3dc84e19151f0625e7061b51c5c7b6e9ab1b",
+      "unchanged": true
+    },
+    {
+      "path": "scripts/llm_supervisor/node_modules/@openai/codex-sdk/package.json",
+      "before_sha256": "57c43de5a288e80cd30f0d7530429fff4312ab20f88fe1cc4e3371b9969cf6d0",
+      "after_sha256": "57c43de5a288e80cd30f0d7530429fff4312ab20f88fe1cc4e3371b9969cf6d0",
+      "unchanged": true
+    },
+    {
+      "path": "scripts/llm_supervisor/node_modules/@openai/codex-sdk/dist/index.d.ts",
+      "before_sha256": "645a9b5d5db25981ae0b451905c12ba43bf2d7ae2f176698b0e794187d83643d",
+      "after_sha256": "645a9b5d5db25981ae0b451905c12ba43bf2d7ae2f176698b0e794187d83643d",
+      "unchanged": true
+    },
+    {
+      "path": "scripts/llm_supervisor/node_modules/@openai/codex-sdk/dist/index.js",
+      "before_sha256": "0970cdd99525e6675804b81a3dc7197a682cfeda140a929839bdbfd3b6f02434",
+      "after_sha256": "0970cdd99525e6675804b81a3dc7197a682cfeda140a929839bdbfd3b6f02434",
+      "unchanged": true
+    }
+  ],
+  "live_model_calls": 0,
+  "server_connections": 0,
+  "rds_reads": 0,
+  "science_runs": 0,
+  "existing_task_model_changes": 0,
+  "production_entry_adopted": false,
+  "astra_runtime_compatibility": "NOT_RUN",
+  "semantic_model_evaluation": "NOT_RUN",
+  "sandbox_runtime_enforcement": "NOT_RUN",
+  "limits": [
+    "Offline doubles verify wrapper behavior, not model judgment or sandbox enforcement.",
+    "Installed SDK import and types do not verify account/model availability.",
+    "Only listed small source/control/SDK files were hashed; no RDS or scientific output rehash."
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "task": "LUO_CLOSURE_ERRATA_v2",
+  "run": "run01",
+  "authorization": "User authorized executing Remediation Items 1+2 from the 2026-11-24 independent audit to fix all 4 confirmed issues from 独立验收报告.md (2026-11-20) while preserving prior sealed runs untouched: (1) Fix GSE222318 T_marker_detected integer 0-3 parsing bug -> rebuild Tier 1 (737) TCR clonal sharing, remove false 64.1% dropout & hardcoded <1e-20; (2) Fix ISG+ CD8+ T (188 cells) label mapping -> close all 150,339 whole-coronary cells across 26/26 samples & populate ISG in R1 TF regulons; (3) Upgrade adapted CellChatDB.human communication inference to nboot=1,000 with Phipson-Smyth (exceed+1)/(nboot+1) empirical P-values, BH-FDR, within-donor stratified permutation, per-artery ligand-receptor co-expression support, and transparent method/sampling documentation; (4) Tighten all figure/report claims across S1-S5, R1-R3, and write GPT handoff brief.",
+  "seed": 20261124,
+  "remote_inputs": {
+    "g314_full_150k_rds": "/home/data/t130627/coronary_Tcell/GSE314596_integrated_annotated.rds",
+    "g314_full_150k_bytes": 7075428023,
+    "g314_full_150k_sha256": "f7803eb404cbed5eb8941a06d068da58f084a104db80a17e6ec3e8df2465ff89",
+    "luo_cd8ab_rds": "/home/data/t130627/coronary_Tcell/atlas/results/LUO_PURE_ENTRY_v1/run01/LUO_CD8AB_result.rds",
+    "luo_cd8ab_sha256": "284f4ddaee02a56ebe385901a9b5c824f50715d7e255fa93dd771f73a8e8eb17",
+    "g131778_whole_plaque_rds": "/home/data/t130627/coronary_Tcell/GSE131778_merged_raw.rds",
+    "g131778_whole_plaque_bytes": 45489809,
+    "scanpy_python": "/home/data/t130627/coronary_Tcell/atlas/results/HUMAN_CD8_PAGA_DPT_01_v1/private_env/bin/python"
+  },
+  "cellchat_adapted_params": {
+    "database": "Official jinworks/CellChat CellChatDB.human.rda (3,233 interactions)",
+    "db_sha256": "582e99db2bb1b1e05c0364553893d804952bd007fef870720a9cc659a7bd3ad8",
+    "implementation": "Project-adapted R implementation of CellChat v2 Hill mass-action & complex/cofactor equations (from jinworks/CellChat R/modeling.R); NOT compiled CellChat R package",
+    "type": "truncatedMean",
+    "trim": 0.05,
+    "Kh": 0.5,
+    "n": 1,
+    "population_size": false,
+    "nboot_global": 1000,
+    "nboot_donor_stratified": 1000,
+    "pvalue_formula": "Phipson & Smyth (2010): (exceed + 1) / (nboot + 1); min empirical p = 1/1001 = 0.000999",
+    "max_sketch_per_large_group": 1500,
+    "min_pct": 0.03
+  }
+}
